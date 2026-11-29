@@ -4,6 +4,7 @@ from ui.widgets import check_button
 
 from PIL import ImageTk
 
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.tokens import P, font
@@ -109,6 +110,7 @@ class Preview(tk.Toplevel):
             ttk.Button(zr, text="%d%%" % z, style="Mini.TButton",
                        command=lambda v=z: self.set_zoom(v)).pack(side="left", padx=1)
         self.apply_detail()
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
 
     def sq(self, parent, text, fg=None, size=30):

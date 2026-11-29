@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 
+from ui import busy
 from ui import theme
 from ui.tabs import columns, detector, hotkeys, hsv, screen, signal, ui_app
 from ui.tokens import resize
@@ -42,6 +43,7 @@ class Settings(tk.Toplevel):
                     self.commits.append(c)
             except Exception as e:
                 self.ctx.log("ui", "вкладка %s: %s" % (mod.TITLE, e), "err")
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
 
     def apply(self):

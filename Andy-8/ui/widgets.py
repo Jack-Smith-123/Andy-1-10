@@ -292,7 +292,7 @@ def fit_window(win, body=None, want_w=468, want_h=700, x=0, y=0,
                min_w=420, min_h=470, gap=78):
     win.update_idletasks()
     sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-    need = (body.winfo_reqheight() + 14) if body is not None else want_h
+    need = (body.winfo_reqheight() + 42) if body is not None else want_h
     h = max(min_h, min(int(need), sh - gap))
     w = max(min_w, min(int(want_w), sw - 40))
     win.geometry("%dx%d+%d+%d" % (w, h, x, y))
@@ -301,27 +301,34 @@ def fit_window(win, body=None, want_w=468, want_h=700, x=0, y=0,
 
 
 def flow(frame, pad=2, only=None):
-    """Автоперенос детей фрейма: не влезает в ряд — уходит на следующий.
-    Пересчитывается при любом изменении ширины окна."""
+    # Автоперенос детей фрейма по строкам. Дебаунс через after(), без after_idle-цикла.
     kids = list(frame.winfo_children()) if only is None else list(only)
+    st = getattr(frame, "_flow", None)
+    if st is None:
+        st = {"kids": kids, "key": None, "job": None}
+        frame._flow = st
+        frame.bind("<Configure>", lambda e: st["sched"](), add="+")
+    st["kids"] = kids
+    st["key"] = None
     for w in kids:
         try:
             w.pack_forget()
         except Exception:
             pass
-    st = {"key": None}
 
-    def relayout(_e=None):
+    def relayout():
+        st["job"] = None
         try:
-            alive = [x for x in kids if x.winfo_exists()]
+            if not frame.winfo_exists():
+                return
+            alive = [x for x in st["kids"] if x.winfo_exists()]
         except Exception:
             return
         if not alive:
             return
         avail = frame.winfo_width()
         if avail <= 1:
-            frame.after_idle(relayout)
-            return
+            avail = max(1, frame.winfo_reqwidth())
         rows, cur, used = [], [], 0
         for x in alive:
             try:
@@ -352,8 +359,15 @@ def flow(frame, pad=2, only=None):
                     pass
         for c in range(len(alive) + 2):
             frame.columnconfigure(c, weight=0, uniform="")
-        return None
 
-    frame.bind("<Configure>", relayout, add="+")
-    frame.after_idle(relayout)
+    def sched():
+        if st["job"] is None:
+            try:
+                st["job"] = frame.after(25, relayout)
+            except Exception:
+                st["job"] = None
+
+    st["relayout"] = relayout
+    st["sched"] = sched
+    sched()
     return relayout

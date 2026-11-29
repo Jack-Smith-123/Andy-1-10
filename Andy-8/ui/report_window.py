@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from app import config
 from report import build as rb
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.widgets import check_button, text_area, topmost_ctl
@@ -48,6 +49,7 @@ class Report(tk.Toplevel):
             self.v[k] = var
         flow(fl)
         self.txt = text_area(self, self.ctx.cfg, "none", 28)
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.refresh()
 
@@ -58,9 +60,10 @@ class Report(tk.Toplevel):
 
     def refresh(self):
         sel, mode = self.data.selected_groups()
-        txt = rb.build(self.ctx.cfg, self.data.info, sel,
-                       getattr(getattr(self.data.app, "cap", None), "mon", None),
-                       self.ctx.region, mode)
+        _mon = getattr(getattr(self.data.app, "cap", None), "mon", None)
+        txt = busy.call(self, "отчёт: сборка",
+                        lambda: rb.build(self.ctx.cfg, self.data.info, sel, _mon,
+                                         self.ctx.region, mode))
         self.txt.delete("1.0", "end")
         self.txt.insert("1.0", txt)
         self.txt.see("1.0")

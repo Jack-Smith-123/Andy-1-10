@@ -5,6 +5,7 @@ from tkinter import ttk, filedialog, messagebox
 
 from data import cache, folders, groups as gb, recycle, scan
 from data.helpers import RECYCLE, SHOTS
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.sets_table import SetsTable
@@ -71,6 +72,7 @@ class Data(tk.Toplevel):
         self.sum.pack(anchor="w", padx=8)
         self.hint = ttk.Label(self, text="", style="Dim.TLabel")
         self.hint.pack(anchor="w", padx=8, pady=(0, 4))
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.scan()
 
@@ -136,6 +138,7 @@ class Data(tk.Toplevel):
         self._all = self.files + (self._rf or [])
         self.info = scan.analyze_files(self._all, self.cfg, budget_ms=0)
         self._busy = True
+        busy.show(self, "разбор кадров")
         self._rebuild()
         self._step()
 
@@ -144,6 +147,7 @@ class Data(tk.Toplevel):
         left = sum(1 for f in self._all if f not in self.info)
         if left == 0:
             self._busy = False
+            busy.hide(self, "разбор готов")
             cache.prune(set(self._all))
             cache.save()
             self._rebuild()
@@ -155,6 +159,7 @@ class Data(tk.Toplevel):
         self.info = scan.analyze_files(self._all, self.cfg, budget_ms=24, info=self.info)
         left = sum(1 for f in self._all if f not in self.info)
         self.prog.configure(text="разбор… %d" % left)
+        busy.tick(self, "разбор кадров… осталось %d" % left)
         self._rebuild()
         self._job = self.after(1, self._step)
 

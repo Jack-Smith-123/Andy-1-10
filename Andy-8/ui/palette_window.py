@@ -4,6 +4,7 @@ from tkinter import ttk, filedialog
 import numpy as np
 from PIL import Image
 from app import config
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.tokens import P, font
@@ -74,6 +75,7 @@ class Palette(tk.Toplevel):
         self.sw.bind("<Configure>", lambda e: self.swatches())
         self.cv = tk.Canvas(t3, bg=P["bg"], highlightthickness=0)
         self.cv.pack(fill="both", expand=True)
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
 
     def pick(self):
@@ -108,8 +110,10 @@ class Palette(tk.Toplevel):
         b = self.box()
         reg = self.reg.get()
         bb = None if reg == "весь кадр" else b
-        self.res = pal.analyze(self.im, min_frac=int(self.n["min"].get()) / 10.0,
-                               top=int(self.n["top"].get()), box=bb)
+        mf = int(self.n["min"].get()) / 10.0
+        tp = int(self.n["top"].get())
+        self.res = busy.call(self, "палитра: кластеры цвета",
+                             lambda: pal.analyze(self.im, min_frac=mf, top=tp, box=bb))
         L = pal.report(self.res, str(self.path or "кадр"))
         self.txt.delete("1.0", "end")
         self.txt.insert("1.0", "\n".join(L))

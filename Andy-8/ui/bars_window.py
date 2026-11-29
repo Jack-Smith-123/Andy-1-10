@@ -4,12 +4,13 @@ from tkinter import ttk, filedialog
 import numpy as np
 from PIL import Image
 from app import config
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.tokens import P, font
 from ui.widgets import choice_row, num_row, scroll_pane, style_extras, style_compact, check_button
 from vision import bar as vbar
-from analysis import bars
+from analysis import bars, timing
 
 COLS = ("кадр", "t", "поплX", "рыбаX", "заливX", "зонаL", "зонаR", "совп", "в_зоне")
 SEL = (("band_a", "полоса A", ("green", "blue", "red", "orange", "white")),
@@ -127,6 +128,7 @@ class Bars(tk.Toplevel):
         self.fcv.configure(yscrollcommand=fsb.set)
         fsb.pack(side="right", fill="y")
         self.fcv.pack(side="left", fill="both", expand=True)
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.draw_frame()
 
@@ -185,7 +187,11 @@ class Bars(tk.Toplevel):
             m = re.search(r"длительность=([\d.]+)", open(mp, encoding="utf-8").read())
             if m:
                 dt = float(m.group(1)) / max(1, len(self.ims) - 1)
-        self.res = bars.scan(self.ims, p, dt=dt)
+        times, acc, tsrc = timing.read(self.folder, len(self.ims))
+        self.res = busy.call(self, "полосы: разбор кадров",
+                             lambda: bars.scan(self.ims, p, times=times, acc=acc))
+        if self.res:
+            self.res['tsrc'] = tsrc
         if not self.res:
             self.info.configure(text="ПОЛОСЫ НЕ НАЙДЕНЫ")
             self.ctx.log("bars", "полосы не найдены — снизь порог полосы", "warn")
@@ -200,7 +206,9 @@ class Bars(tk.Toplevel):
         if not self.res:
             self.ctx.log("bars", "сначала Анализ", "warn")
             return
-        best = bars.tune_fill(self.ims, self.res, bars.params(self.commit()))
+        _q = bars.params(self.commit())
+        best = busy.call(self, "подбор заливки",
+                         lambda: bars.tune_fill(self.ims, self.res, _q))
         if not best:
             self.ctx.log("bars", "подбор не удался: нет полосы B", "warn")
             return

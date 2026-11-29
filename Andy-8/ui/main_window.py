@@ -5,6 +5,7 @@ from tkinter import ttk
 from app.hotkeys import Hotkeys
 from app.recorder import Recorder
 from audio.rec import AudioRec
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.data_window import Data
@@ -23,7 +24,7 @@ CELLS = (("frames", "КАДР"), ("fps", "FPS"), ("verdict", "СТАТУС"),
          ("mode", "РЕЖИМ"), ("buf", "БУФЕР"), ("rec", "ЗАПИСЬ"))
 WINS = (("Превью", "open_preview"), ("Настройки", "open_settings"), ("Данные", "open_data"),
         ("Журнал", "open_logs"), ("Полосы", "open_bars"), ("HSV", "open_hsv"),
-        ("Палитра", "open_pal"), ("Профиль", "open_profile"))
+        ("Палитра", "open_pal"), ("Профиль", "open_profile"), ("Физика", "open_phys"))
 
 class App(tk.Tk):
     def __init__(self, ctx):
@@ -117,6 +118,7 @@ class App(tk.Tk):
         self.paint_metrics()
         self.paint_strip()
         self.hk_apply()
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.quit_app)
         fit_window(self, body, want_w=468, min_w=420, min_h=470, gap=78)
         self.after(150, self.tick)
@@ -298,6 +300,14 @@ class App(tk.Tk):
             return
         from ui.logs import Logs
         self.logs = Logs(self)
+
+    def open_phys(self):
+        w = getattr(self, "phys", None)
+        if w:
+            w.close()
+            return
+        from ui.phys_window import Phys
+        self.phys = Phys(self)
 
     def open_profile(self):
         if self.prof:

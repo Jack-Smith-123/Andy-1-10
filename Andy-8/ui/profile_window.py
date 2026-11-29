@@ -2,6 +2,7 @@ import os
 import tkinter as tk
 from tkinter import ttk
 from app import config, profile as pf
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.tokens import P, font
@@ -46,6 +47,7 @@ class Profile(tk.Toplevel):
         self.pick = ttk.Frame(t2)
         self.pick.pack(fill="x")
         self.inp = self._text(t2)
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.build()
 
@@ -72,7 +74,7 @@ class Profile(tk.Toplevel):
     def build(self):
         gs = self.groups()
         m = pf.measure_of(gs) if gs else None
-        txt = pf.dump(self.cfg, measure=m)
+        txt = busy.call(self, "профиль: сборка", lambda: pf.dump(self.cfg, measure=m))
         self.out.delete("1.0", "end")
         self.out.insert("1.0", txt)
         self.einfo.configure(text="%d символов · наборов в замере %d"

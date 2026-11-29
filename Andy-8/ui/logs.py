@@ -2,6 +2,7 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.widgets import text_area
@@ -31,6 +32,7 @@ class Logs(tk.Toplevel):
             line = self.line(rec)
             self.put(self.views["Все"], line, rec["l"])
             self.put(self.views[rec["m"]], line, rec["l"])
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
 
     def add(self, name):

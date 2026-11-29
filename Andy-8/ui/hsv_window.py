@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 from app import config
 from data.helpers import klass
+from ui import busy
 from ui import theme
 from ui.widgets import flow
 from ui.tokens import P, font
@@ -96,6 +97,7 @@ class Hsv(tk.Toplevel):
         self.cv.bind("<Configure>", lambda e: self.plot())
         self.fcv = tk.Canvas(t3, bg=P["bg"], highlightthickness=0)
         self.fcv.pack(fill="both", expand=True)
+        busy.attach(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.draw()
 
@@ -132,16 +134,20 @@ class Hsv(tk.Toplevel):
         return out
 
     def run(self):
-        fr = self.frames()
+        self._step_hint = int(self.n["step"].get())
+        fr = busy.call(self, "HSV: чтение кадров", self.frames)
         if not fr:
             self.ctx.log("hsv", "нет кадров: включи захват или выбери папку", "warn")
             return
         reg, filt = self.v["region"].get(), self.v["filt"].get()
-        self.ms, per = [], {}
-        for im, res in fr:
-            box = hs.region_box(reg, np.asarray(im).shape, res, self.rect())
-            m = hs.measure(np.asarray(im), box, filt)
-            self.ms.append(m)
+        _rect = self.rect()
+        def _job():
+            out = []
+            for im, res in fr:
+                box = hs.region_box(reg, np.asarray(im).shape, res, _rect)
+                out.append(hs.measure(np.asarray(im), box, filt))
+            return out
+        self.ms, per = busy.call(self, "HSV: замер кадров", _job), {}
         title = os.path.basename(self.folder) if self.folder else "текущий кадр"
         L = hs.report(self.ms, title)
         self.groups = {}

@@ -8,15 +8,15 @@
   },
   "screen": {
     "use_region": true,
-    "x": 613,
-    "y": 120,
-    "w": 200,
-    "h": 160,
+    "x": 631,
+    "y": 359,
+    "w": 280,
+    "h": 130,
     "fps": 12
   },
   "preview": {
     "zoom": 150,
-    "detail": true,
+    "detail": false,
     "roi": true,
     "box": true,
     "white": true,
@@ -25,13 +25,13 @@
     "bottom_gap": 40
   },
   "record": {
-    "n": 60,
+    "n": 600,
     "auto": false,
     "autothr": 2,
-    "manual": "bite",
+    "manual": "idle",
     "video": true,
     "audio": false,
-    "pre": 15
+    "pre": 0
   },
   "hotkeys": {
     "on": true,
@@ -109,5 +109,27 @@
     "pal": false,
     "color_frames": 6,
     "pal_min": 0.5
+  },
+  "bars": {
+    "band_a": "green",
+    "band_b": "blue",
+    "marker": "white",
+    "fill": "blue",
+    "fill_side": "left",
+    "frac": 40,
+    "min_len": 4,
+    "cols_frac": 30,
+    "gap": 2,
+    "align_tol": 12,
+    "scan_first": 60,
+    "fill_bright": 50,
+    "fill_margin": 30
+  },
+  "phys": {
+    "rest": 8,
+    "win": 7,
+    "dt_min": 0.4,
+    "ev_min": 20,
+    "ev_max": 12
   }
 }
