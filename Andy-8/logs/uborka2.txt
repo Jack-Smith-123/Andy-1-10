@@ -1,0 +1,61 @@
+=== 1. ОБЩИЙ СКАНЕР data/sets.py ===
+создан
+
+=== 2. ПАТЧ pick/thr/trigger ===
+tools/pick.py : пропатчен
+tools/thr.py : пропатчен
+tools/trigger.py : пропатчен
+патч завершён
+
+=== 3. COMPILEALL ===
+compileall: OK
+
+=== 4. ПРОВЕРКА СКАНЕРА + СТАРЫЕ НАБОРЫ ===
+сканер видит 13 наборов:
+  group1/bite/try01        bite   60 кадров
+  group1/bite/try02        bite   60 кадров
+  group1/bite/try03        bite   60 кадров
+  group1/bite/try04        bite   60 кадров
+  group1/idle/try01        idle   38 кадров
+  group1/idle/try02        idle   60 кадров
+  group1/idle/try03        idle   52 кадров
+  group1/idle/try04        idle   60 кадров
+  group1/idle/try05        idle   60 кадров
+  group1/idle/try06        idle   60 кадров
+  idle/try01               idle  139 кадров
+  idle/try02               idle   12 кадров
+  idle/try03               idle   41 кадров
+итого: idle=9 bite=4
+group1 виден: True
+
+=== СТАРЫЕ shots/idle/try01..03: ЧТО ЭТО ===
+--- idle/try01: 139 кадров
+    кадров=139 fps=12 длительность=13.147s
+    кадр={'left': 631, 'top': 359, 'width': 280, 'height': 130}
+    параметры={'engine': 'legacy', 'red_mode': 'rgb', 'white_mode': 'rgb', 'min_red': 15, 'targets': {'red': {'hue': 0, 'tol': 18, 'sat_min': 35, 'sat_max': 100, 'val_min': 60, 'val_max': 255}, 'white': {'hue': 0, 'tol': 180, 'sat_min': 0, 'sat_max': 25, 'val_min': 150, 'val_max': 255}}, 'red': 40, 'thick': 6, 'bright': 110, 'neutral': 8, 'rw': 8, 'up': 2, 'down': 12, 'min_total': 2, 'min_blob': 0, 'rgb_on': True, 'hsv_on': False, 'combine': 'or', 'hue_center': 0, 'hue_tol': 18, 'sat_min': 35, 'val_min': 60, 'white_sat_max': 25, 'white_val_min': 150}
+    звук=False акцентов=0 помечено_кадров=0
+    остановлено вручную
+    размер кадра: (280, 130)
+    в group1/idle/try01 такого кадра нет
+--- idle/try02: 12 кадров
+    кадров=12 fps=12 длительность=1.041s
+    кадр={'left': 631, 'top': 359, 'width': 280, 'height': 130}
+    параметры={'engine': 'legacy', 'red_mode': 'rgb', 'white_mode': 'rgb', 'min_red': 15, 'targets': {'red': {'hue': 0, 'tol': 18, 'sat_min': 35, 'sat_max': 100, 'val_min': 60, 'val_max': 255}, 'white': {'hue': 0, 'tol': 180, 'sat_min': 0, 'sat_max': 25, 'val_min': 150, 'val_max': 255}}, 'red': 40, 'thick': 6, 'bright': 110, 'neutral': 8, 'rw': 8, 'up': 2, 'down': 12, 'min_total': 2, 'min_blob': 0, 'rgb_on': True, 'hsv_on': False, 'combine': 'or', 'hue_center': 0, 'hue_tol': 18, 'sat_min': 35, 'val_min': 60, 'white_sat_max': 25, 'white_val_min': 150}
+    звук=False акцентов=0 помечено_кадров=0
+    остановлено вручную
+    размер кадра: (280, 130)
+    первый кадр vs group1/idle/try02: отличается
+--- idle/try03: 41 кадров
+    кадров=41 fps=12 длительность=3.627s
+    кадр={'left': 631, 'top': 359, 'width': 280, 'height': 130}
+    параметры={'engine': 'legacy', 'red_mode': 'rgb', 'white_mode': 'rgb', 'min_red': 15, 'targets': {'red': {'hue': 0, 'tol': 18, 'sat_min': 35, 'sat_max': 100, 'val_min': 60, 'val_max': 255}, 'white': {'hue': 0, 'tol': 180, 'sat_min': 0, 'sat_max': 25, 'val_min': 150, 'val_max': 255}}, 'red': 40, 'thick': 6, 'bright': 110, 'neutral': 8, 'rw': 8, 'up': 2, 'down': 12, 'min_total': 2, 'min_blob': 0, 'rgb_on': True, 'hsv_on': False, 'combine': 'or', 'hue_center': 0, 'hue_tol': 18, 'sat_min': 35, 'val_min': 60, 'white_sat_max': 25, 'white_val_min': 150}
+    звук=False акцентов=2 помечено_кадров=6
+    остановлено вручную
+    размер кадра: (280, 130)
+    первый кадр vs group1/idle/try03: отличается
+
+=== shots/bite и shots/group2 ===
+bite : []
+group2 : []
+
+=== ГОТОВО ===

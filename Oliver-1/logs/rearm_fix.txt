@@ -1,0 +1,73 @@
+=== 1. ЗАМЕР: зазоры покоя внутри клёва ===
+  набор              класс нырков  зазоры покоя, мс        старый взвод 4 кадра
+  bite/try01         bite       6  5 187 264 370 174      2 из 5 зазоров
+  bite/try02         bite       6  202 269 176 179 271    3 из 5 зазоров
+  bite/try03         bite       6  85 184 172 268 178     2 из 5 зазоров
+  bite/try04         bite       5  87 184 267 180         2 из 4 зазоров
+  idle/try01         idle       0  —
+  idle/try02         idle       0  —
+  idle/try03         idle       0  —
+  idle/try04         idle       0  —
+  idle/try05         idle       0  —
+  idle/try06         idle       0  —
+
+ЗАМЕР: зазоров 19, медиана 184 мс, максимум 370 мс
+старый взвод (4 кадра) счёл достаточными 9 зазоров → отсюда повторные fire
+новый взвод 1200 мс: запас 3.2× к максимуму
+
+=== 2. TRIGGER v2: взвод по времени ===
+trigger v2 записан
+
+=== 3. ДАМП СЕССИИ + LOOP v2 ===
+записаны: app/session.py, app/loop.py v2
+
+=== 4. ПАТЧ config / вкладка БОТ / реплей-гейт ===
+app/config.py : пропатчен
+ui/tabs_bot/params.py : пропатчен
+tools/replay.py : пропатчен
+патч завершён
+
+=== 5. РАЗБОР ЖИВОГО ДАМПА ===
+tools/session.py записан
+
+=== 6. COMPILEALL + РЕПЛЕЙ-ГЕЙТ ===
+compileall: OK
+наборы: /home/jack/Apps/Andy-8/shots/group1
+=== НАБОРЫ: кадры / lost / якорь n min-med-max / время ===
+  bite/try01       bite   60 кадр  lost  0  n 6/55/65  [marks.txt]
+  bite/try02       bite   60 кадр  lost  0  n 7/56/61  [marks.txt]
+  bite/try03       bite   60 кадр  lost  0  n 7/56/62  [marks.txt]
+  bite/try04       bite   60 кадр  lost  0  n 7/56/61  [marks.txt]
+  idle/try01       idle   38 кадр  lost  0  n 49/57/62  [marks.txt]
+  idle/try02       idle   60 кадр  lost  0  n 49/56/62  [marks.txt]
+  idle/try03       idle   52 кадр  lost  0  n 48/56/65  [marks.txt]
+  idle/try04       idle   60 кадр  lost  0  n 50/56/62  [marks.txt]
+  idle/try05       idle   60 кадр  lost  0  n 52/57/63  [marks.txt]
+  idle/try06       idle   60 кадр  lost  0  n 52/56/65  [marks.txt]
+
+=== ГЕЙТ ЯКОРЯ min_n (K=3, D=0) — это ЗАМЕР, не выбор ===
+  min_n  ложных покой  клёв найдено  задержка медиана  худшая
+      0  0/6           4/4                 176 мс      179 мс
+      6  0/6           4/4                 176 мс      179 мс
+     10  0/6           4/4                 709 мс     1270 мс
+     20  0/6           4/4                 826 мс     1091 мс
+
+=== ПО КАЖДОМУ НАБОРУ при min_n=0 ===
+  bite/try01       bite  макс.серия  5  fire 1530мс   задержка 179мс    lost 0
+  bite/try02       bite  макс.серия  4  fire 1617мс   задержка 179мс    lost 0
+  bite/try03       bite  макс.серия  4  fire 707мс    задержка 174мс    lost 0
+  bite/try04       bite  макс.серия  4  fire 709мс    задержка 174мс    lost 0
+  idle/try01       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try02       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try03       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try04       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try05       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try06       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+
+=== ПОВТОРНЫЕ FIRE ВНУТРИ ОДНОГО КЛЁВА (должно быть 0) ===
+  нет: каждый клёв = ровно 1 fire
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+
+=== ГОТОВО ===

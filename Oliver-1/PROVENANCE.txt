@@ -1,0 +1,20 @@
+OLIVER-1 PROVENANCE v1 — из чего собрана копия
+дата=2026-11-30T02:57:27
+источник=/home/jack/Apps/Andy-8 (локальная папка, git-репо там нет)
+python=3.12.3
+numpy=2.5.5 scipy=1.18.1
+
+9fe02571f577d5e3  data/sets.py
+e3b0c44298fc1c14  vision/__init__.py
+82f1aa83341a73e1  vision/bar.py
+0fc39a0412da8624  vision/blobs.py
+14e76377e10fd3cf  vision/capture.py
+5c0fec65016f95a8  vision/core_legacy.py
+7b64d7e63f37bfa0  vision/engine.py
+d8db3516e0dcf34b  vision/fast.py
+777928c4012c2308  vision/hsv.py
+640435c7b604f9f6  vision/hsvstat.py
+eeb1a13cccf37d31  vision/legacy.py
+667debf1e2720be2  vision/masks.py
+52ec8cc8c4ebc54f  vision/palette.py
+5d807f6dba9199e8  vision/render.py

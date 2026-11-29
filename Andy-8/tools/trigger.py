@@ -36,23 +36,9 @@ def times_of(folder, n):
     return [i / 12.0 for i in range(n)], "нет времени"
 
 def load(root, skip):
-    out = {}
-    for cls in ("idle", "bite"):
-        d = os.path.join(root, cls)
-        if not os.path.isdir(d):
-            continue
-        for t in sorted(os.listdir(d)):
-            p = os.path.join(d, t)
-            if not os.path.isdir(p):
-                continue
-            name = "%s/%s" % (cls, t)
-            if any(s and s in name for s in skip):
-                continue
-            fs = sorted(f for f in os.listdir(p) if f.lower().endswith(".png"))
-            if len(fs) < 6:
-                continue
-            out[name] = (cls, p, fs)
-    return out
+    """Общий сканер ANDY-SETS v1: класс из пути, группы вглубь."""
+    from data.sets import load_sets
+    return load_sets(root, skip)
 
 def series(folder, fs, p):
     rows = []

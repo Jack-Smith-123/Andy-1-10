@@ -1,0 +1,525 @@
+=== 1. ПАПКИ НАБОРОВ ===
+shots
+shots/bite
+shots/group1
+shots/group1/bite
+shots/group1/bite/try01
+shots/group1/bite/try02
+shots/group1/bite/try03
+shots/group1/bite/try04
+shots/group1/idle
+shots/group1/idle/try01
+shots/group1/idle/try02
+shots/group1/idle/try03
+shots/group1/idle/try04
+shots/group1/idle/try05
+shots/group1/idle/try06
+shots/group2
+shots/group3
+shots/group3/mini
+shots/group3/mini/try01
+shots/group3/mini/try04
+shots/group3/mini/try05
+shots/idle
+shots/idle/try01
+shots/idle/try02
+shots/idle/try03
+
+=== 2. ПЕРЕНОС try04/try05 В group3/mini ===
+try04: нет в shots/idle — пропускаю
+try05: нет в shots/idle — пропускаю
+
+=== 3. ТЕКУЩИЙ ЭКРАН ===
+Virtual1 connected primary 1280x800+0+0 (normal left inverted right x axis y axis) 0mm x 0mm
+   1280x800      60.00*+  59.81    59.91  
+
+=== 4. КОД pick/thr/trigger ===
+===== tools/pick.py =====
+"""Совместный подбор min_total/min_blob/K/D: считаем НАБОРЫ, не кадры."""
+import os
+import re
+import sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app import config
+from vision import legacy
+from vision import core_legacy as core
+
+def times_of(folder, n):
+    p = os.path.join(folder, "marks.txt")
+    if os.path.exists(p):
+        rows, on = [], False
+        for ln in open(p, encoding="utf-8"):
+            if ln.startswith("КАДРЫ:"):
+                on = True
+                continue
+            if not on:
+                continue
+            t = ln.split()
+            if len(t) >= 4:
+                try:
+                    rows.append(float(t[1]))
+                except ValueError:
+                    pass
+        if len(rows) >= n:
+            return rows[:n]
+    p = os.path.join(folder, "meta.txt")
+    if os.path.exists(p):
+        m = re.search(r"длительность=([\d.]+)", open(p, encoding="utf-8").read())
+        if m:
+            d = float(m.group(1)) / max(1, n - 1)
+            return [i * d for i in range(n)]
+    return [i / 12.0 for i in range(n)]
+
+def load(root, skip):
+    out = {}
+    for cls in ("idle", "bite"):
+        d = os.path.join(root, cls)
+        if not os.path.isdir(d):
+            continue
+        for t in sorted(os.listdir(d)):
+            p = os.path.join(d, t)
+            if not os.path.isdir(p):
+                continue
+            name = "%s/%s" % (cls, t)
+            if any(s and s in name for s in skip):
+                continue
+            fs = sorted(f for f in os.listdir(p) if f.lower().endswith(".png"))
+            if len(fs) < 6:
+                continue
+            out[name] = (cls, p, fs)
+    return out
+
+def series(folder, fs, p):
+    rows = []
+    for f in fs:
+        a = np.asarray(Image.open(os.path.join(folder, f)).convert("RGB"), dtype=np.int16)
+        an = core.anchor(a, p["red"], p["thick"])
+        if an is None:
+            rows.append(None)
+            continue
+        t, b, _, _ = core.blob_of(core.white(a, p["bright"], p["neutral"]), an, p)
+        rows.append((t, b, an["by"], an["n"]))
+    return rows
+
+def rmax(fl):
+    best, run = 0, 0
+    for v in fl:
+        run = run + 1 if v else 0
+        best = max(best, run)
+    return best
+
+def fire_at(fl, K):
+    run = 0
+    for i, v in enumerate(fl):
+        run = run + 1 if v else 0
+        if run >= K:
+            return i
+    return None
+
+def flags_of(rows, base, mt, mb, D):
+    out = []
+    for r in rows:
+        if r is None:
+            out.append(False)
+            continue
+        w = (r[0] < mt or r[1] < mb)
+        g = ((r[2] - base) >= D) if D else True
+        out.append(bool(w and g))
+    return out
+
+skip, args, apply = [], [], False
+for a in sys.argv[1:]:
+    if a.startswith("--skip="):
+        skip = a[7:].split(",")
+    elif a == "--apply":
+        apply = True
+    else:
+        args.append(a)
+root = args[0] if args else os.path.join(config.ROOT, "shots")
+cfg = config.load()
+p = dict(core.P)
+for k in core.P:
+    if k in cfg["detector"]:
+        p[k] = int(cfg["detector"][k])
+sets = load(root, skip)
+if not sets:
+    print("нет наборов")
+    raise SystemExit
+data = {}
+for name, (cls, folder, fs) in sets.items():
+    rows = series(folder, fs, p)
+    ts = times_of(folder, len(fs))
+    head = [r[2] for r in rows[:8] if r]
+    base = int(np.median(head)) if head else 0
+    data[name] = (cls, rows, ts, base)
+
+print("=== КАЧЕСТВО НАБОРОВ ===")
+print("  набор              класс кадров  total     blob    by база  dBy макс")
+sus = {}
+for name, (cls, rows, ts, base) in data.items():
+    tt = [r[0] for r in rows if r]
+    bb = [r[1] for r in rows if r]
+    dd = [r[2] - base for r in rows if r]
+    if not tt:
+        sus[name] = "нет якоря"
+        continue
+    print("  %-18s %-5s %5d  %2d..%-3d   %2d..%-3d  %5d   %+d"
+          % (name, cls, len(rows), min(tt), max(tt), min(bb), max(bb), base, max(dd)))
+    if cls == "idle":
+        if min(tt) < 3:
+            sus[name] = "в покое total min %d — белое исчезает" % min(tt)
+        elif len(rows) < 20:
+            sus[name] = "фрагмент %d кадров" % len(rows)
+
+print("")
+print("=== ИСКЛЮЧЕНЫ ИЗ ПОКОЯ (портят подбор) ===")
+for n, why in sus.items():
+    print("  %-18s %s" % (n, why))
+if not sus:
+    print("  нет")
+clean = [n for n in data if data[n][0] == "idle" and n not in sus]
+bite = [n for n in data if data[n][0] == "bite"]
+print("")
+print("чистых наборов покоя %d, клёва %d" % (len(clean), len(bite)))
+if not clean or not bite:
+    print("нужны оба класса")
+    raise SystemExit
+
+print("")
+print("=== ПОИСК: ложных НАБОРОВ покоя -> 0, найдено клёва -> все ===")
+print("  mt mb  K  D  ложных  найдено  задержка   запас покоя/клёва")
+res = []
+for mt in range(2, 7):
+    for mb in range(0, 4):
+        for D in (0, 2, 3, 4):
+            fl = {n: flags_of(data[n][1], data[n][3], mt, mb, D) for n in data}
+            for K in range(2, 6):
+                fp = sum(1 for n in clean if rmax(fl[n]) >= K)
+                irun = max([rmax(fl[n]) for n in clean] or [0])
+                tp, lat = 0, []
+                for n in bite:
+                    i = fire_at(fl[n], K)
+                    if i is not None:
+                        tp += 1
+                        j = next((k for k, v in enumerate(fl[n]) if v), i)
+                        lat.append((data[n][2][i] - data[n][2][j]) * 1000.0)
+                med = float(np.median(lat)) if lat else 9999.0
+                brun = min([rmax(fl[n]) for n in bite] or [0])
+                res.append((fp, -tp, med, mt, mb, K, D, irun, brun))
+res.sort()
+for fp, ntp, med, mt, mb, K, D, irun, brun in res[:14]:
+    print("  %2d %2d  %2d %2d  %6d     %2d/%-2d  %7s   покой<=%2d  клёв>=%2d"
+          % (mt, mb, K, D, fp, -ntp, len(bite),
+             ("%.0fмс" % med) if med < 9999 else "-", irun, brun))
+
+best = res[0]
+mt, mb, K, D = best[3], best[4], best[5], best[6]
+print("")
+print("ЛУЧШЕЕ: min_total=%d min_blob=%d K=%d D=%d  (ложных наборов %d, клёв %d/%d)"
+      % (mt, mb, K, D, best[0], -best[1], len(bite)))
+print("")
+print("=== ПО КАЖДОМУ НАБОРУ при лучшем ===")
+for name, (cls, rows, ts, base) in data.items():
+    fl = flags_of(rows, base, mt, mb, D)
+    i = fire_at(fl, K)
+    mark = "ИСКЛ" if name in sus else cls
+    print("  %-18s %-5s серия %2d  сработал %s" % (name, mark, rmax(fl),
+          ("кадр %d" % i) if i is not None else "НЕТ"))
+if apply:
+    cfg["detector"]["min_total"] = int(mt)
+    cfg["detector"]["min_blob"] = int(mb)
+    cfg.setdefault("signal", {})["need_run"] = int(K)
+    cfg["signal"]["min_shift"] = int(D)
+    config.save(cfg)
+    print("")
+    print("ЗАПИСАНО: min_total=%d min_blob=%d need_run=%d min_shift=%d" % (mt, mb, K, D))
+else:
+    print("")
+    print("применить: та же команда с --apply")
+===== tools/thr.py =====
+"""Подбор min_total/min_blob: ложные в покое против длины серии в клёве."""
+import os
+import sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app import config
+from vision import legacy
+from vision import core_legacy as core
+
+def load(root, skip):
+    out = {}
+    for cls in ("idle", "bite"):
+        d = os.path.join(root, cls)
+        if not os.path.isdir(d):
+            continue
+        for t in sorted(os.listdir(d)):
+            p = os.path.join(d, t)
+            if not os.path.isdir(p):
+                continue
+            name = "%s/%s" % (cls, t)
+            if any(s and s in name for s in skip):
+                continue
+            fs = sorted(f for f in os.listdir(p) if f.lower().endswith(".png"))
+            if len(fs) < 6:
+                continue
+            out[name] = (cls, [np.asarray(Image.open(os.path.join(p, f)).convert("RGB"),
+                                          dtype=np.int16) for f in fs])
+    return out
+
+def pairs_of(arrs, p):
+    out = []
+    for a in arrs:
+        an = core.anchor(a, p["red"], p["thick"])
+        if an is None:
+            continue
+        t, b, _, _ = core.blob_of(core.white(a, p["bright"], p["neutral"]), an, p)
+        out.append((t, b))
+    return out
+
+def maxrun(flags):
+    best, run = 0, 0
+    for v in flags:
+        run = run + 1 if v else 0
+        best = max(best, run)
+    return best
+
+skip, args, apply = [], [], False
+for a in sys.argv[1:]:
+    if a.startswith("--skip="):
+        skip = a[7:].split(",")
+    elif a == "--apply":
+        apply = True
+    else:
+        args.append(a)
+root = args[0] if args else os.path.join(config.ROOT, "shots")
+cfg = config.load()
+p = dict(core.P)
+for k in core.P:
+    if k in cfg["detector"]:
+        p[k] = int(cfg["detector"][k])
+sets = load(root, skip)
+if not sets:
+    print("нет наборов в " + root)
+    raise SystemExit
+data = {}
+print("=== НАБОРЫ: total и blob не зависят от порогов ===")
+print("  набор              класс  кадров   total      blob")
+for name, (cls, arrs) in sets.items():
+    pr = pairs_of(arrs, p)
+    data[name] = (cls, pr)
+    ts = [t for t, b in pr]
+    bs = [b for t, b in pr]
+    print("  %-18s %-5s %5d   %2d..%-3d    %2d..%-3d"
+          % (name, cls, len(pr), min(ts), max(ts), min(bs), max(bs)))
+print("")
+idle = [n for n in data if data[n][0] == "idle"]
+bite = [n for n in data if data[n][0] == "bite"]
+if not idle or not bite:
+    print("нужны наборы ОБОИХ классов")
+    raise SystemExit
+
+def score(mt, mb):
+    bad, irun, bruns = 0, 0, []
+    for name, (cls, pr) in data.items():
+        f = [(t < mt or b < mb) for t, b in pr]
+        if cls == "idle":
+            bad += sum(f)
+            irun = max(irun, maxrun(f))
+        else:
+            bruns.append(maxrun(f))
+    return bad, irun, (min(bruns) if bruns else 0)
+
+cur = score(p["min_total"], p["min_blob"])
+print("СЕЙЧАС min_total=%d min_blob=%d -> ложных кадров в покое %d, макс.серия покоя %d, мин.серия клёва %d"
+      % (p["min_total"], p["min_blob"], cur[0], cur[1], cur[2]))
+print("")
+print("=== СЕТКА (лучше: меньше ложных, длиннее серия клёва) ===")
+print("  min_total min_blob  ложных_покой  серия_покой  мин_серия_клёв")
+rows = []
+for mt in range(1, 9):
+    for mb in range(0, 6):
+        bad, irun, bmin = score(mt, mb)
+        rows.append((bad, irun, -bmin, mt, mb))
+rows.sort()
+for bad, irun, nb, mt, mb in rows[:16]:
+    print("  %8d %8d  %12d %12d %15d" % (mt, mb, bad, irun, -nb))
+print("")
+best = rows[0]
+mt, mb = best[3], best[4]
+print("ЛУЧШЕЕ: min_total=%d min_blob=%d  (ложных %d, серия покоя %d, мин.серия клёва %d)"
+      % (mt, mb, best[0], best[1], -best[2]))
+print("")
+print("=== ПО КАЖДОМУ НАБОРУ при лучшем ===")
+for name, (cls, pr) in data.items():
+    f = [(t < mt or b < mb) for t, b in pr]
+    first = next((i for i, v in enumerate(f) if v), None)
+    print("  %-18s %-5s ложных/клёв кадров %2d из %2d  макс.серия %2d  первый %s"
+          % (name, cls, sum(f), len(f), maxrun(f), first if first is not None else "-"))
+if apply:
+    cfg["detector"]["min_total"] = int(mt)
+    cfg["detector"]["min_blob"] = int(mb)
+    config.save(cfg)
+    print("")
+    print("ЗАПИСАНО в config.json: min_total=%d min_blob=%d" % (mt, mb))
+else:
+    print("")
+    print("чтобы применить: добавь --apply к той же команде")
+===== tools/trigger.py =====
+"""Реплей триггера клёва: задержка и ложные срабатывания по наборам."""
+import os
+import re
+import sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app import config
+from vision import legacy
+from vision import core_legacy as core
+
+def times_of(folder, n):
+    p = os.path.join(folder, "marks.txt")
+    if os.path.exists(p):
+        rows, on = [], False
+        for ln in open(p, encoding="utf-8"):
+            if ln.startswith("КАДРЫ:"):
+                on = True
+                continue
+            if not on:
+                continue
+            t = ln.split()
+            if len(t) >= 4:
+                try:
+                    rows.append(float(t[1]))
+                except ValueError:
+                    pass
+        if len(rows) >= n:
+            return rows[:n], "marks.txt"
+    p = os.path.join(folder, "meta.txt")
+    if os.path.exists(p):
+        m = re.search(r"длительность=([\d.]+)", open(p, encoding="utf-8").read())
+        if m:
+            d = float(m.group(1)) / max(1, n - 1)
+            return [i * d for i in range(n)], "meta среднее"
+    return [i / 12.0 for i in range(n)], "нет времени"
+
+def load(root, skip):
+    out = {}
+    for cls in ("idle", "bite"):
+        d = os.path.join(root, cls)
+        if not os.path.isdir(d):
+            continue
+        for t in sorted(os.listdir(d)):
+            p = os.path.join(d, t)
+            if not os.path.isdir(p):
+                continue
+            name = "%s/%s" % (cls, t)
+            if any(s and s in name for s in skip):
+                continue
+            fs = sorted(f for f in os.listdir(p) if f.lower().endswith(".png"))
+            if len(fs) < 6:
+                continue
+            out[name] = (cls, p, fs)
+    return out
+
+def series(folder, fs, p):
+    rows = []
+    for f in fs:
+        a = np.asarray(Image.open(os.path.join(folder, f)).convert("RGB"), dtype=np.int16)
+        an = core.anchor(a, p["red"], p["thick"])
+        if an is None:
+            rows.append(None)
+            continue
+        t, bl, _, _ = core.blob_of(core.white(a, p["bright"], p["neutral"]), an, p)
+        rows.append(dict(by=an["by"], n=an["n"], total=t, blob=bl,
+                         sub=(t < p["min_total"] or bl < p["min_blob"])))
+    return rows
+
+def fires(rows, K, mode, need_by, base):
+    run, out = 0, []
+    for i, r in enumerate(rows):
+        if r is None:
+            run = 0
+            continue
+        d = r["by"] - base
+        w = r["sub"]
+        g = d >= need_by
+        ok = (w and g) if mode == "wd" else (g if mode == "d" else w)
+        run = run + 1 if ok else 0
+        if run == K:
+            out.append(i)
+            run = 0
+    return out
+
+skip, args, ref = [], [], 8
+for a in sys.argv[1:]:
+    if a.startswith("--skip="):
+        skip = a[7:].split(",")
+    elif a.startswith("--ref="):
+        ref = int(a[6:])
+    else:
+        args.append(a)
+root = args[0] if args else os.path.join(config.ROOT, "shots")
+p = dict(core.P)
+d = config.load()["detector"]
+for k in core.P:
+    if k in d:
+        p[k] = int(d[k])
+sets = load(root, skip)
+if not sets:
+    print("нет наборов в " + root)
+    raise SystemExit
+D = {}
+print("=== НАБОРЫ (база by = медиана первых %d кадров) ===" % ref)
+for name, (cls, folder, fs) in sets.items():
+    rows = series(folder, fs, p)
+    ts, src = times_of(folder, len(fs))
+    head = [r["by"] for r in rows[:ref] if r]
+    base = int(np.median(head)) if head else 0
+    nsub = sum(1 for r in rows if r and r["sub"])
+    calm = [r["blob"] for r in rows if r and not r["sub"]]
+    D[name] = (cls, rows, ts, base)
+    print("  %-16s %-5s %3d кадр  by база %3d  под водой %3d  blob покоя %s  [%s]"
+          % (name, cls, len(rows), base, nsub,
+             ("%d..%d" % (min(calm), max(calm))) if calm else "нет", src))
+print("")
+idle = [n for n in D if D[n][0] == "idle"]
+bite = [n for n in D if D[n][0] == "bite"]
+print("=== СЕТКА: ложные / найденные / задержка от первого «под водой» ===")
+print("  режим  D  K   idle ложных   bite найдено   задержка медиана   худшая")
+best = None
+for mode, need in (("w", 0), ("wd", 2), ("wd", 3), ("d", 3)):
+    for K in range(1, 7):
+        fp, hit, lat = 0, 0, []
+        for n in idle:
+            cls, rows, ts, base = D[n]
+            if fires(rows, K, mode, need, base):
+                fp += 1
+        for n in bite:
+            cls, rows, ts, base = D[n]
+            first = next((i for i, r in enumerate(rows) if r and r["sub"]), None)
+            fr = fires(rows, K, mode, need, base)
+            if fr:
+                hit += 1
+                if first is not None:
+                    lat.append((ts[fr[0]] - ts[first]) * 1000.0)
+        med = float(np.median(lat)) if lat else None
+        worst = max(lat) if lat else None
+        print("  %-5s %2d %2d   %d/%-9d %d/%-12d %s %s"
+              % (mode, need, K, fp, len(idle), hit, len(bite),
+                 ("%8.0f мс" % med) if med is not None else "       —",
+                 ("%8.0f мс" % worst) if worst is not None else "       —"))
+        if idle and bite and fp == 0 and hit == len(bite) and med is not None:
+            if best is None or med < best[0]:
+                best = (med, mode, need, K)
+print("")
+if not idle:
+    print("НЕТ наборов idle — ложные срабатывания измерить нечем, запиши покой")
+elif best:
+    print("лучшее без ложных: режим=%s D=%d K=%d, задержка %.0f мс" % (best[1], best[2], best[3], best[0]))
+else:
+    print("ни одна комбинация не дала 0 ложных при полном покрытии клёва")
+
+=== ГОТОВО ===

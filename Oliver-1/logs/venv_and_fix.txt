@@ -1,0 +1,75 @@
+=== 1. КАК СДЕЛАН VENV У ANDY ===
+home = /usr/bin
+include-system-site-packages = false
+version = 3.12.3
+executable = /usr/bin/python3.12
+command = /usr/bin/python3 -m venv /home/jack/Apps/Andy-8/venv
+
+=== 2. СВОЙ VENV ===
+создан: /home/jack/Apps/Oliver-1/venv
+
+=== 3. ВЕРСИИ КАК У ANDY ===
+numpy==2.5.5
+scipy==1.18.1
+mss==10.2.0
+Pillow==13.0.0
+python-xlib==0.33
+six==1.17.0
+
+=== 4. УСТАНОВКА (может занять пару минут) ===
+    Found existing installation: six 1.16.0
+    Not uninstalling six at /usr/lib/python3/dist-packages, outside environment /home/jack/Apps/Oliver-1/venv
+    Can't uninstall 'six'. No files were found to uninstall.
+  Attempting uninstall: Pillow
+    Found existing installation: pillow 10.2.0
+    Not uninstalling pillow at /usr/lib/python3/dist-packages, outside environment /home/jack/Apps/Oliver-1/venv
+    Can't uninstall 'pillow'. No files were found to uninstall.
+Successfully installed Pillow-13.0.0 mss-10.2.0 scipy-1.18.1 six-1.17.0
+
+=== 5. ПРОВЕРКА БИБЛИОТЕК ===
+python 3.12.3 -> /home/jack/Apps/Oliver-1/venv/bin/python
+  numpy    2.5.5
+  scipy    1.18.1
+  mss      10.2.0
+  PIL      13.0.0
+  Xlib     (0, 33)
+  tkinter  ok
+VENV ГОТОВ
+
+=== 6. start.sh v2: свой venv, иначе Andy ===
+start.sh v2 записан
+рабочий python для шагов ниже: ./venv/bin/python
+
+=== 7. ТРИГГЕР v2.1 (маркер исправлен) ===
+trigger v2.1 записан
+
+=== 8. ОТЧЁТ ПО СЕССИИ v2.1 ===
+отчёт v2.1 записан
+
+=== 9. COMPILEALL + РЕПЛЕЙ + РАЗБОР ДАМПА ===
+compileall: OK
+
+=== ПОВТОРНЫЕ FIRE ВНУТРИ ОДНОГО КЛЁВА (должно быть 0) ===
+  нет: каждый клёв = ровно 1 fire
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+
+файл: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_032710.jsonl
+кадров 156, длительность 13.0 с
+интервал: медиана 84 мс (11.9 fps)  q25 81  q75 86  мин 75  макс 92
+состояния: {'calm': 141, 'bite': 15, 'lost': 0, 'noise': 0}
+
+=== ЭПИЗОДЫ КЛЁВА (граница: покой >= 1200 мс) ===
+  №  начало,с  длит,с  нырков  fire  задержка  зазоры покоя внутри, мс
+  1      7.22    2.43       5     1    168мс  81 339 248 251
+
+ИТОГО: эпизодов 1 · fire 1 · взвод 1200 мс
+ЗАДЕРЖКА подсечки: медиана 168 мс, худшая 168 мс (эталон 176/179, окно 3000 мс)
+зазоры ВНУТРИ клёва: 4 шт, медиана 249, максимум 339 мс, запас 3.5×
+
+ХОРОШО: не больше одного fire на эпизод клёва
+МАЛО ДАННЫХ: эпизодов 1 — нужно 3-4 клёва за одну сессию
+сверь число эпизодов с тем, сколько клёвов ты видел глазами
+
+=== ГОТОВО ===

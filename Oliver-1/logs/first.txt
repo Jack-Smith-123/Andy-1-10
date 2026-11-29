@@ -1,0 +1,75 @@
+=== 1. ПАПКИ ===
+создан: /home/jack/Apps/Oliver-1
+
+=== 2. КОПИЯ vision/ + сканер, ФИКСАЦИЯ ВЕРСИИ ===
+PROVENANCE.txt: зафиксировано 14 файлов
+
+=== 3. ГИГИЕНА ИМПОРТОВ vision/ ===
+чисто: vision не знает про UI
+
+=== 4. МОДУЛИ OLIVER ===
+записаны: app/config.py  data/times.py  brain/trigger.py  tools/replay.py
+
+=== 5. COMPILEALL ===
+compileall: OK
+
+=== 6. СТРУКТУРА ===
+./app/config.py
+./app/__init__.py
+./brain/__init__.py
+./brain/trigger.py
+./data/__init__.py
+./data/sets.py
+./data/times.py
+./tools/replay.py
+./vision/bar.py
+./vision/blobs.py
+./vision/capture.py
+./vision/core_legacy.py
+./vision/engine.py
+./vision/fast.py
+./vision/hsv.py
+./vision/hsvstat.py
+./vision/__init__.py
+./vision/legacy.py
+./vision/masks.py
+./vision/palette.py
+./vision/render.py
+
+=== 7. РЕПЛЕЙ ПО group1 ===
+наборы: /home/jack/Apps/Andy-8/shots/group1
+=== НАБОРЫ: кадры / lost / якорь n min-med-max / время ===
+  bite/try01       bite   60 кадр  lost  0  n 6/55/65  [marks.txt]
+  bite/try02       bite   60 кадр  lost  0  n 7/56/61  [marks.txt]
+  bite/try03       bite   60 кадр  lost  0  n 7/56/62  [marks.txt]
+  bite/try04       bite   60 кадр  lost  0  n 7/56/61  [marks.txt]
+  idle/try01       idle   38 кадр  lost  0  n 49/57/62  [marks.txt]
+  idle/try02       idle   60 кадр  lost  0  n 49/56/62  [marks.txt]
+  idle/try03       idle   52 кадр  lost  0  n 48/56/65  [marks.txt]
+  idle/try04       idle   60 кадр  lost  0  n 50/56/62  [marks.txt]
+  idle/try05       idle   60 кадр  lost  0  n 52/57/63  [marks.txt]
+  idle/try06       idle   60 кадр  lost  0  n 52/56/65  [marks.txt]
+
+=== ГЕЙТ ЯКОРЯ min_n (K=3, D=0) — это ЗАМЕР, не выбор ===
+  min_n  ложных покой  клёв найдено  задержка медиана  худшая
+      0  0/6           4/4                 176 мс      179 мс
+      6  0/6           4/4                 176 мс      179 мс
+     10  0/6           4/4                 709 мс     1270 мс
+     20  0/6           4/4                 826 мс     1091 мс
+
+=== ПО КАЖДОМУ НАБОРУ при min_n=0 ===
+  bite/try01       bite  макс.серия  5  fire 1530мс   задержка 179мс    lost 0
+  bite/try02       bite  макс.серия  4  fire 1617мс   задержка 179мс    lost 0
+  bite/try03       bite  макс.серия  4  fire 707мс    задержка 174мс    lost 0
+  bite/try04       bite  макс.серия  4  fire 709мс    задержка 174мс    lost 0
+  idle/try01       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try02       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try03       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try04       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try05       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try06       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+
+=== ГОТОВО ===
