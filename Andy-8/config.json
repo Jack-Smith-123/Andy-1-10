@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "app": {
+    "theme": "andy",
+    "font": 11,
+    "pad": 7,
+    "topmost": false
+  },
+  "screen": {
+    "use_region": true,
+    "x": 601,
+    "y": 361,
+    "w": 320,
+    "h": 150,
+    "fps": 12
+  },
+  "preview": {
+    "zoom": 150,
+    "detail": true,
+    "roi": true,
+    "box": true,
+    "white": true,
+    "topmost": false,
+    "step": 6,
+    "bottom_gap": 40
+  },
+  "record": {
+    "n": 1200,
+    "auto": false,
+    "autothr": 2,
+    "manual": "idle",
+    "video": true,
+    "audio": false
+  },
+  "hotkeys": {
+    "on": true,
+    "toggle": "F1",
+    "record": "F2",
+    "mark": "F3"
+  },
+  "detector": {
+    "engine": "legacy",
+    "red_mode": "rgb",
+    "white_mode": "rgb",
+    "min_red": 15,
+    "targets": {
+      "red": {
+        "hue": 0,
+        "tol": 18,
+        "sat_min": 35,
+        "sat_max": 100,
+        "val_min": 60,
+        "val_max": 255
+      },
+      "white": {
+        "hue": 0,
+        "tol": 180,
+        "sat_min": 0,
+        "sat_max": 25,
+        "val_min": 150,
+        "val_max": 255
+      }
+    },
+    "red": 40,
+    "thick": 6,
+    "bright": 110,
+    "neutral": 8,
+    "rw": 8,
+    "up": 2,
+    "down": 12,
+    "min_total": 3,
+    "min_blob": 4,
+    "rgb_on": true,
+    "hsv_on": false,
+    "combine": "or",
+    "hue_center": 0,
+    "hue_tol": 18,
+    "sat_min": 35,
+    "val_min": 60,
+    "white_sat_max": 25,
+    "white_val_min": 150
+  },
+  "signal": {
+    "need_dives": 2,
+    "min_gap_ms": 150,
+    "max_gap_ms": 1000,
+    "hold_ms": 1500,
+    "rearm_calm": 4
+  },
+  "audio": {
+    "device": "alsa_output.pci-0000_02_02.0.analog-stereo.monitor",
+    "rate": 48000,
+    "preroll_ms": 1500,
+    "postroll_ms": 500
+  },
+  "windows": {}
+}
