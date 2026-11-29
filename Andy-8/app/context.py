@@ -4,6 +4,7 @@ from collections import deque
 from app import config
 from app.marks import Marks
 
+
 class Context:
     def __init__(self, cfg, bus):
         self.cfg = cfg
@@ -21,16 +22,26 @@ class Context:
         self.pre = deque(maxlen=24)
         self.marks = Marks()
 
+    def pre_want(self):
+        try:
+            return max(0, int(self.cfg["record"].get("pre", 24)))
+        except Exception:
+            return 24
+
     def push_pre(self, im, r):
-        want = max(0, int(self.cfg["record"].get("pre", 0)))
+        want = self.pre_want()
         if want <= 0:
-            if self.pre:
+            if len(self.pre):
                 self.pre.clear()
             return
         if self.pre.maxlen != want:
             self.pre = deque(list(self.pre)[-want:], maxlen=want)
         t = time.monotonic()
-        self.pre.append((im, r, t, bool(self.marks.marked_at(t))))
+        try:
+            mk = bool(self.marks.marked_at(t))
+        except Exception:
+            mk = False
+        self.pre.append((im, r, t, mk))
 
     def pre_frames(self):
         return list(self.pre)

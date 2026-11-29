@@ -2,12 +2,13 @@ import os
 import time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from data import groups as gb
-from data import recycle, scan
+
+from data import cache, folders, groups as gb, recycle, scan
 from data.helpers import RECYCLE, SHOTS
 from ui import theme
+from ui.widgets import flow
 from ui.sets_table import SetsTable
-from ui.widgets import text_area, topmost_ctl
+from ui.widgets import check_button, choice_row, topmost_ctl
 
 
 class Data(tk.Toplevel):
@@ -16,93 +17,173 @@ class Data(tk.Toplevel):
         self.app, self.ctx, self.cfg = app, app.ctx, app.ctx.cfg
         theme.apply(self, self.cfg)
         self.title("Andy-8 — Данные")
-        self.geometry("1250x720+15+30")
+        sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+        self.geometry("%dx%d+12+24" % (min(880, sw - 30), min(620, sh - 90)))
+        self.minsize(min(700, sw - 30), min(420, sh - 90))
+        folders.ensure()
         self.root_dir = SHOTS
-        self.files, self.info = [], {}
-        self.report = None
+        self.files, self.info, self._all = [], {}, []
+        self._rf, self._job, self._busy, self.report = None, None, False, None
         bar = ttk.Frame(self)
         bar.pack(fill="x", padx=6, pady=(6, 2))
-        ttk.Button(bar, text="Папка", command=self.open_dir).pack(side="left", padx=2)
-        ttk.Button(bar, text="Пересчитать", command=self.scan).pack(side="left", padx=2)
-        self.b_del = ttk.Button(bar, text="Удалить", style="Danger.TButton",
-                                command=self.delete)
-        self.b_del.pack(side="left", padx=(10, 2))
-        self.b_back = ttk.Button(bar, text="Вернуть", style="Good.TButton",
-                                 command=self.restore)
-        self.b_rep = ttk.Button(bar, text="Отчёт для нейросети", style="MiniOn.TButton",
-                                command=self.open_report)
-        self.b_rep.pack(side="left", padx=6)
-        self.sum = ttk.Label(bar, text="", style="Dim.TLabel")
-        self.sum.pack(side="right")
+        ttk.Button(bar, text="Пересчитать", style="Mini.TButton", command=self.scan).pack(side="left", padx=1)
+        self.b_del = ttk.Button(bar, text="Удалить", style="Danger.TButton", command=self.delete)
+        self.b_del.pack(side="left", padx=(8, 1))
+        self.b_back = ttk.Button(bar, text="Вернуть", style="Good.TButton", command=self.restore)
+        self.b_rep = ttk.Button(bar, text="Отчёт", style="MiniOn.TButton", command=self.open_report)
+        self.b_rep.pack(side="left", padx=4)
+        ttk.Button(bar, text="Журнал", style="Mini.TButton", command=self.open_journal).pack(side="left", padx=1)
+        ttk.Button(bar, text="HSV", style="Mini.TButton", command=self.open_hsv).pack(side="left", padx=1)
+        ttk.Button(bar, text="Палитра", style="Mini.TButton", command=self.open_pal).pack(side="left", padx=1)
         b2 = ttk.Frame(self)
-        b2.pack(fill="x", padx=6, pady=(0, 4))
-        ttk.Label(b2, text="учёт:", style="Dim.TLabel").pack(side="left", padx=(0, 4))
-        ttk.Button(b2, text="все", style="Mini.TButton",
-                   command=lambda: self.mark_all(True)).pack(side="left", padx=1)
-        ttk.Button(b2, text="никакие", style="Mini.TButton",
-                   command=lambda: self.mark_all(False)).pack(side="left", padx=1)
-        ttk.Label(b2, text="│ выделенные:", style="Dim.TLabel").pack(side="left", padx=(10, 4))
-        ttk.Button(b2, text="учитывать", style="Good.TButton",
-                   command=lambda: self.mark_sel(True)).pack(side="left", padx=1)
-        ttk.Button(b2, text="не учитывать", style="Danger.TButton",
-                   command=lambda: self.mark_sel(False)).pack(side="left", padx=1)
-        ttk.Button(b2, text="только OK", style="Mini.TButton",
-                   command=self.mark_ok).pack(side="left", padx=(10, 1))
-        self.hint = ttk.Label(b2, text="", style="Dim.TLabel")
-        self.hint.pack(side="right")
-        self.top = tk.BooleanVar(value=True)
-        tr = ttk.Frame(self)
-        tr.pack(fill="x", padx=6, pady=(0, 4))
-        topmost_ctl(tr, self, self.top, "это окно поверх всех").pack(side="left")
+        b2.pack(fill="x", padx=6, pady=(0, 2))
+        ttk.Label(b2, text="учёт:", style="Dim.TLabel").pack(side="left", padx=(0, 3))
+        ttk.Button(b2, text="все", style="Mini.TButton", command=lambda: self.mark_all(True)).pack(side="left", padx=1)
+        ttk.Button(b2, text="никакие", style="Mini.TButton", command=lambda: self.mark_all(False)).pack(side="left", padx=1)
+        ttk.Button(b2, text="OK", style="Mini.TButton", command=self.mark_ok).pack(side="left", padx=1)
+        ttk.Label(b2, text="│ выдел:", style="Dim.TLabel").pack(side="left", padx=(6, 3))
+        ttk.Button(b2, text="да", style="Good.TButton", command=lambda: self.mark_sel(True)).pack(side="left", padx=1)
+        ttk.Button(b2, text="нет", style="Danger.TButton", command=lambda: self.mark_sel(False)).pack(side="left", padx=1)
+        self.cmp = tk.BooleanVar(value=True)
+        check_button(b2, "компакт", self.cmp).pack(side="left", padx=(6, 1))
+        self.cmp.trace_add("write", lambda *a: self.refresh_cols())
+        b3 = ttk.Frame(self)
+        b3.pack(fill="x", padx=6, pady=(0, 2))
+        ttk.Label(b3, text="перенести выделенные в:", style="Dim.TLabel").pack(side="left")
+        self.gvar = tk.StringVar(value=folders.GROUPS[0])
+        choice_row(b3, "", self.gvar, folders.GROUPS, lw=0)
+        ttk.Button(b3, text="Перенести", style="Cls.TButton", command=self.move).pack(side="left", padx=4)
+        self.top = tk.BooleanVar(value=False)
+        topmost_ctl(b3, self, self.top, "поверх всех").pack(side="left", padx=8)
+        self.prog = ttk.Label(b3, text="", style="Dim.TLabel")
+        self.prog.pack(side="left", padx=6)
+        for f in (bar, b2, b3):
+            flow(f)
         self.nb = ttk.Notebook(self)
-        self.nb.pack(fill="both", expand=True, padx=6, pady=(0, 6))
-        t1, t2, t3 = ttk.Frame(self.nb), ttk.Frame(self.nb), ttk.Frame(self.nb)
-        self.nb.add(t1, text="Наборы")
-        self.nb.add(t2, text="Корзина")
-        self.nb.add(t3, text="Журнал")
-        self.t = SetsTable(t1, self.ctx, self.changed)
-        self.r = SetsTable(t2, self.ctx, self.changed)
-        self.nb.bind("<<NotebookTabChanged>>", lambda e: self.changed())
-        jb = ttk.Frame(t3)
-        jb.pack(fill="x", pady=(4, 2))
-        ttk.Button(jb, text="Скопировать", style="MiniOn.TButton",
-                   command=self.copy).pack(side="left", padx=4)
-        ttk.Button(jb, text="Очистить", style="Mini.TButton",
-                   command=self.clear).pack(side="left")
-        self.journal = text_area(t3, self.cfg, "word", 20)
-        for rec in self.ctx.bus.history:
-            self.put(rec)
+        self.nb.pack(fill="both", expand=True, padx=6, pady=(0, 2))
+        self.tabs, self.tables = [], {}
+        for gid in folders.GROUPS:
+            self.add_tab(gid, folders.TITLE[gid])
+        self.add_tab("all", "Все")
+        self.add_tab("recycle", "Корзина")
+        self.nb.bind("<<NotebookTabChanged>>", lambda e: self.tab_changed())
+        self.sum = ttk.Label(self, text="", style="Dim.TLabel")
+        self.sum.pack(anchor="w", padx=8)
+        self.hint = ttk.Label(self, text="", style="Dim.TLabel")
+        self.hint.pack(anchor="w", padx=8, pady=(0, 4))
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.scan()
 
-    def in_recycle(self):
+    def add_tab(self, gid, title):
+        fr = ttk.Frame(self.nb)
+        self.nb.add(fr, text=title)
+        self.tabs.append(gid)
+        self.tables[gid] = SetsTable(fr, self.ctx, self.changed)
+
+    def gid(self):
         try:
-            return self.nb.index(self.nb.select()) == 1
+            return self.tabs[self.nb.index(self.nb.select())]
         except Exception:
-            return False
+            return "all"
+
+    def in_recycle(self):
+        return self.gid() == "recycle"
 
     def active(self):
-        return self.r if self.in_recycle() else self.t
+        return self.tables[self.gid()]
 
-    def open_dir(self):
-        d = filedialog.askdirectory(initialdir=self.root_dir)
-        if d:
-            self.root_dir = d
+    def refresh_cols(self):
+        v = bool(self.cmp.get())
+        for t in self.tables.values():
+            t.set_compact(v)
+
+    def tab_changed(self):
+        if self.in_recycle() and self._rf is None:
+            self._rf = scan.find_files(RECYCLE)
             self.scan()
+            return
+        self.changed()
+
+    def open_journal(self):
+        a = self.app
+        if getattr(a, "logs", None):
+            a.logs.close()
+            return
+        from ui.logs import Logs
+        a.logs = Logs(a)
+
+    def open_hsv(self):
+        if hasattr(self.app, "open_hsv"):
+            self.app.open_hsv()
+
+    def open_pal(self):
+        if hasattr(self.app, "open_pal"):
+            self.app.open_pal()
+
+    def _stop(self):
+        if self._job:
+            try:
+                self.after_cancel(self._job)
+            except Exception:
+                pass
+        self._job = None
 
     def scan(self):
-        t0 = time.perf_counter()
+        self._stop()
+        self._t0 = time.perf_counter()
         pref = RECYCLE + os.sep
         self.files = [f for f in scan.find_files(self.root_dir) if not f.startswith(pref)]
-        rf = scan.find_files(RECYCLE)
-        self.info = scan.analyze_files(self.files + rf, self.cfg)
+        self._all = self.files + (self._rf or [])
+        self.info = scan.analyze_files(self._all, self.cfg, budget_ms=0)
+        self._busy = True
+        self._rebuild()
+        self._step()
+
+    def _step(self):
+        self._job = None
+        left = sum(1 for f in self._all if f not in self.info)
+        if left == 0:
+            self._busy = False
+            cache.prune(set(self._all))
+            cache.save()
+            self._rebuild()
+            self.prog.configure(text="")
+            self.ctx.log("data", "кадров %d · наборов %d · %.0f мс"
+                         % (len(self.files), len(self.tables["all"].groups),
+                            (time.perf_counter() - self._t0) * 1000), "ok")
+            return
+        self.info = scan.analyze_files(self._all, self.cfg, budget_ms=24, info=self.info)
+        left = sum(1 for f in self._all if f not in self.info)
+        self.prog.configure(text="разбор… %d" % left)
+        self._rebuild()
+        self._job = self.after(1, self._step)
+
+    def _rebuild(self):
         p = self.cfg["detector"]
-        self.t.load(gb.build(self.files, self.info, p, self.t.use_map))
-        self.r.load(gb.build(rf, self.info, p, self.r.use_map))
+        ok = [f for f in self.files if f in self.info]
+        for gid in folders.GROUPS:
+            fs = [f for f in ok if folders.group_of(os.path.dirname(f)) == gid]
+            self.tables[gid].load(gb.build(fs, self.info, p, self.tables[gid].use_map))
+        self.tables["all"].load(gb.build(ok, self.info, p, self.tables["all"].use_map))
+        rf = [f for f in (self._rf or []) if f in self.info]
+        self.tables["recycle"].load(gb.build(rf, self.info, p, self.tables["recycle"].use_map))
         self.changed()
-        self.ctx.log("data", "кадров %d · наборов %d · в корзине %d · %.0f мс"
-                     % (len(self.files), len(self.t.groups), len(self.r.groups),
-                        (time.perf_counter() - t0) * 1000), "ok")
+
+    def move(self):
+        tb = self.active()
+        sel = tb.selected()
+        if not sel:
+            self.ctx.log("data", "выдели наборы для переноса", "warn")
+            return
+        if self.in_recycle():
+            self.ctx.log("data", "из корзины сначала Вернуть", "warn")
+            return
+        g = self.gvar.get()
+        n, errs = folders.move(sel, g)
+        self.ctx.log("data", "перенесено в %s: %d" % (g, n), "ok")
+        for e in errs:
+            self.ctx.log("data", e, "err")
+        self.scan()
 
     def mark_all(self, v):
         tb = self.active()
@@ -112,10 +193,9 @@ class Data(tk.Toplevel):
         tb = self.active()
         sel = tb.selected()
         if not sel:
-            self.ctx.log("data", "сначала выдели строки в таблице", "warn")
+            self.ctx.log("data", "сначала выдели строки", "warn")
             return
         tb.set_use(sel, v)
-        self.ctx.log("data", "%s: %d наборов" % ("учитывать" if v else "не учитывать", len(sel)))
 
     def mark_ok(self):
         tb = self.active()
@@ -129,38 +209,36 @@ class Data(tk.Toplevel):
         tb = self.active()
         sel = tb.selected()
         if not sel:
-            self.ctx.log("data", "выдели наборы, которые убрать", "warn")
+            self.ctx.log("data", "выдели наборы", "warn")
             return
         if self.in_recycle():
-            if not messagebox.askyesno(
-                    "Удалить навсегда",
-                    "Стереть %d набор(ов) безвозвратно?\n"
-                    "Файлы будут удалены с диска, вернуть их будет нельзя." % len(sel),
-                    parent=self):
+            if not messagebox.askyesno("Удалить навсегда",
+                    "Стереть %d набор(ов) безвозвратно?" % len(sel), parent=self):
                 return
             n, errs = recycle.purge(sel)
-            self.ctx.log("data", "удалено навсегда: %d наборов" % n, "warn")
+            self.ctx.log("data", "удалено навсегда: %d" % n, "warn")
         else:
             n, errs = recycle.to_recycle(sel)
-            self.ctx.log("data", "в корзину перенесено: %d наборов" % n, "ok")
+            self.ctx.log("data", "в корзину: %d" % n, "ok")
         for e in errs:
             self.ctx.log("data", e, "err")
+        self._rf = scan.find_files(RECYCLE) if self._rf is not None else None
         self.scan()
 
     def restore(self):
-        sel = self.r.selected()
+        sel = self.tables["recycle"].selected()
         if not sel:
             self.ctx.log("data", "выдели наборы в корзине", "warn")
             return
         n, errs = recycle.restore(sel)
-        self.ctx.log("data", "возвращено в shots: %d наборов" % n, "ok")
+        self.ctx.log("data", "возвращено: %d" % n, "ok")
         for e in errs:
             self.ctx.log("data", e, "err")
         self.scan()
 
     def selected_groups(self):
         tb = self.active()
-        pre = "корзина, " if self.in_recycle() else ""
+        pre = ("корзина, " if self.in_recycle() else folders.TITLE.get(self.gid(), "все") + ", ")
         sel = tb.selected()
         if sel:
             return sel, pre + "выделенные"
@@ -169,33 +247,24 @@ class Data(tk.Toplevel):
     def changed(self):
         rec = self.in_recycle()
         self.b_del.configure(text="Удалить навсегда" if rec else "Удалить")
-        if rec:
-            self.b_back.pack(side="left", padx=2, before=self.b_rep)
-        else:
-            self.b_back.pack_forget()
+        self.b_back.configure(state=("!disabled" if rec else "disabled"))
         tb = self.active()
-        self.hint.configure(text="выделено %d из %d · галочку в колонке «учёт» ставь прямо мышью"
+        self.hint.configure(text="выделено %d из %d · галочку «учёт» ставь мышью"
                             % (len(tb.selected()), len(tb.groups)))
         self.summary()
-        if self.report:
+        if self.report and not self._busy:
             self.report.refresh()
 
     def summary(self):
-        if self.in_recycle():
-            self.sum.configure(text="корзина: %d наборов · %d кадров"
-                               % (len(self.r.groups),
-                                  sum(g["st"]["n"] for g in self.r.groups)))
-            return
-        gi = [g for g in self.t.groups if g["ok"] and g["use"] and g["cls"] == "idle"]
-        gc = [g for g in self.t.groups if g["ok"] and g["use"] and g["cls"] == "bite"]
+        tb = self.active()
+        gi = [g for g in tb.groups if g["ok"] and g["use"] and g["cls"] == "idle"]
+        gc = [g for g in tb.groups if g["ok"] and g["use"] and g["cls"] == "bite"]
         if gi and gc:
             fg = round(min(g["st"]["frac"] for g in gc) - max(g["st"]["frac"] for g in gi), 3)
-            dg = min(g["st"]["dives"] for g in gc) - max(g["st"]["dives"] for g in gi)
-            self.sum.configure(text="OK: покой %d · клёв %d · зазор доли %s · нырков %d"
-                               % (len(gi), len(gc), fg, dg))
+            self.sum.configure(text="OK: покой %d · клёв %d · зазор доли %s"
+                                 % (len(gi), len(gc), fg))
         else:
-            self.sum.configure(text="OK: покой %d · клёв %d — нужен хотя бы один каждого"
-                               % (len(gi), len(gc)))
+            self.sum.configure(text="OK: покой %d · клёв %d" % (len(gi), len(gc)))
 
     def open_report(self):
         if self.report:
@@ -204,30 +273,13 @@ class Data(tk.Toplevel):
         from ui.report_window import Report
         self.report = Report(self)
 
-    def put(self, rec):
-        self.journal.insert("end", "%s  [%s] %s\n"
-                            % (time.strftime("%H:%M:%S", time.localtime(rec["t"])),
-                               rec["m"], rec["s"]), rec["l"])
-        if int(self.journal.index("end-1c").split(".")[0]) > 6000:
-            self.journal.delete("1.0", "1200.0")
-        self.journal.see("end")
-
     def feed(self, records):
-        for rec in records:
-            self.put(rec)
-
-    def copy(self):
-        txt = self.journal.get("1.0", "end-1c")
-        self.journal.tag_add("sel", "1.0", "end")
-        self.clipboard_clear()
-        self.clipboard_append(txt)
-        self.ctx.log("data", "журнал скопирован: %d символов" % len(txt), "ok")
-
-    def clear(self):
-        self.journal.delete("1.0", "end")
+        if getattr(self.app, "logs", None):
+            self.app.logs.feed(records)
 
     def close(self):
+        self._stop()
         if self.report:
             self.report.close()
-        self.app.logs = None
+        self.app.data = None
         self.destroy()

@@ -1,4 +1,6 @@
 import os
+from data.folders import group_of
+from app import config
 from data.helpers import born_of, gkey
 from vision import core_legacy as core
 
@@ -19,17 +21,25 @@ def agg(fs, info, key, fn):
 def verdict_of(cls, st, good, why):
     if not good:
         return why, "bad"
+    run = int(st.get("maxrun", 0))
+    thr = int(config.load().get("record", {}).get("runthr", 12))
     if cls == "idle":
         if st["frac"] >= 0.85:
             return "БЕЛОГО НЕ ВИДНО", "bad"
+        if run >= thr:
+            return "ДОЛГОЕ ПОГРУЖЕНИЕ", "bad"
         if st["dives"] > 0 or st["frac"] > 0.15:
             return "ЛОЖНЫЕ НЫРКИ", "bad"
         return "OK", "ok"
+    if st["dives"] >= 2:
+        return "OK ритм", "ok"
+    if run >= thr:
+        if st["frac"] >= 0.999:
+            return "НЕТ ПОКОЯ ДЛЯ СРАВНЕНИЯ", "bad"
+        return "OK погружение", "ok"
     if st["frac"] >= 0.95:
         return "БЕЛОГО НЕ ВИДНО", "bad"
-    if st["dives"] >= 2:
-        return "OK", "ok"
-    return "МАЛО НЫРКОВ", "bad"
+    return "МАЛО СИГНАЛА", "bad"
 
 
 def build(files, info, p, use_map):
@@ -50,6 +60,7 @@ def build(files, info, p, use_map):
         rlo = agg(fs, info, "roi_max", min)
         rhi = agg(fs, info, "roi_max", max)
         out.append(dict(key=key, cls=cls, files=fs, st=st, good=good, why=why,
+                        group=group_of(folder) or "—",
                         ok=(good and verdict == "OK"),
                         use=use_map.get(key, True), verdict=verdict, tag=tag,
                         white_all=agg(fs, info, "white_all", max),

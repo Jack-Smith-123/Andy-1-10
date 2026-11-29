@@ -2,11 +2,11 @@ import tkinter as tk
 from tkinter import ttk
 
 from ui import theme
-from ui.tabs import detector, hotkeys, hsv, screen, signal, ui_app
+from ui.tabs import columns, detector, hotkeys, hsv, screen, signal, ui_app
 from ui.tokens import resize
 from ui.widgets import scroll_area, topmost_ctl
 
-TABS = [screen, detector, hsv, signal, hotkeys, ui_app]
+TABS = [screen, detector, hsv, signal, hotkeys, ui_app, columns]
 
 
 class Settings(tk.Toplevel):

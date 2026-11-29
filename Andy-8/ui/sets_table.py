@@ -1,12 +1,18 @@
-"""Таблица наборов: галочки учёта прямо в колонке, сортировка, выделение."""
+"""Таблица наборов: учёт, сортировка, выделение, выбор колонок."""
 from data.helpers import ftime
+from ui import tokens
 from ui.widgets import table
 
-COLS = ("учёт", "набор", "создан", "класс", "кадров", "размер", "нулей",
-        "доля", "нырков", "серия", "белое", "красн", "яркROI", "вердикт")
-W = {"учёт": 58, "набор": 140, "создан": 82, "класс": 46, "кадров": 50,
+ALL = ("учёт", "набор", "группа", "создан", "класс", "кадров", "размер", "нулей",
+       "доля", "нырков", "серия", "белое", "красн", "яркROI", "вердикт")
+W = {"учёт": 52, "набор": 128, "группа": 66, "создан": 82, "класс": 46, "кадров": 50,
      "размер": 68, "нулей": 44, "доля": 46, "нырков": 52, "серия": 44,
-     "белое": 48, "красн": 52, "яркROI": 74, "вердикт": 170}
+     "белое": 48, "красн": 52, "яркROI": 74, "вердикт": 150}
+CW = {"учёт": 50, "набор": 108, "группа": 62, "создан": 76, "класс": 42, "кадров": 44,
+      "размер": 60, "нулей": 40, "доля": 42, "нырков": 44, "серия": 38,
+      "белое": 42, "красн": 46, "яркROI": 64, "вердикт": 126}
+DEFAULT = ("учёт", "набор", "группа", "класс", "кадров", "нулей", "доля",
+           "нырков", "серия", "вердикт")
 YES, NO, SOME = "[x]", "[ ]", "[-]"
 
 
@@ -14,15 +20,31 @@ class SetsTable:
     def __init__(self, parent, ctx, on_change=None):
         self.ctx = ctx
         self.on_change = on_change
-        self.groups = []
-        self.order = []
-        self.use_map = {}
+        self.groups, self.order, self.use_map = [], [], {}
         self.sort, self.rev = "создан", False
-        self.tv = table(parent, COLS, W, height=18)
+        self.compact = True
+        self.tv = table(parent, ALL, W, height=18)
         self.tv.bind("<Button-1>", self.click, add="+")
         self.tv.bind("<Double-1>", self.dbl, add="+")
         self.tv.bind("<space>", self.space)
         self.tv.bind("<<TreeviewSelect>>", lambda e: self.ping())
+        self.set_compact(True)
+
+    def wanted(self):
+        cur = self.ctx.cfg.setdefault("table", {}).get("compact")
+        cur = [c for c in (cur or DEFAULT) if c in ALL]
+        return tuple(c for c in ALL if c in cur) or DEFAULT
+
+    def set_compact(self, on):
+        self.compact = bool(on)
+        if self.compact:
+            self.tv.configure(displaycolumns=self.wanted())
+            for c in ALL:
+                self.tv.column(c, width=int(CW[c] * tokens.SCALE))
+        else:
+            self.tv.configure(displaycolumns="#all")
+            for c in ALL:
+                self.tv.column(c, width=int(W[c] * tokens.SCALE))
         self.fill()
 
     def ping(self):
@@ -36,9 +58,9 @@ class SetsTable:
     def val(self, g, col):
         s = g["st"]
         return {"учёт": 0 if g["use"] else 1, "набор": g["name"].lower(),
-                "создан": g["born"], "класс": g["cls"], "кадров": s["n"],
-                "размер": g["size"], "нулей": s["zeros"], "доля": s["frac"],
-                "нырков": s["dives"], "серия": s["maxrun"],
+                "группа": g.get("group", "—"), "создан": g["born"], "класс": g["cls"],
+                "кадров": s["n"], "размер": g["size"], "нулей": s["zeros"],
+                "доля": s["frac"], "нырков": s["dives"], "серия": s["maxrun"],
                 "белое": g["white_all"], "красн": g["red_max"],
                 "яркROI": g["rhi"], "вердикт": g["verdict"]}[col]
 
@@ -63,7 +85,8 @@ class SetsTable:
                             reverse=self.rev)
         except Exception:
             pass
-        for c in COLS:
+        vis = self.wanted() if self.compact else ALL
+        for c in ALL:
             if c == "учёт":
                 self.tv.heading(c, text=self.mark() + " все", command=self.toggle_all)
                 continue
@@ -71,12 +94,18 @@ class SetsTable:
             self.tv.heading(c, text=c + mk, command=lambda cc=c: self.sort_by(cc))
         for i in self.order:
             g = self.groups[i]
-            s = g["st"]
-            self.tv.insert("", "end", values=(
-                YES if g["use"] else NO, g["name"], ftime(g["born"]), g["cls"],
-                s["n"], g["size"], s["zeros"], s["frac"], s["dives"], s["maxrun"],
-                g["white_all"], g["red_max"], g["rspan"], g["verdict"]),
-                tags=("off" if not g["use"] else g["tag"],))
+            row = tuple(self.cell(g, c) for c in ALL)
+            self.tv.insert("", "end", values=row,
+                          tags=("off" if not g["use"] else g["tag"],))
+
+    def cell(self, g, c):
+        if c == "учёт":
+            return YES if g["use"] else NO
+        if c == "создан":
+            return ftime(g["born"])
+        if c == "яркROI":
+            return g["rspan"]
+        return self.val(g, c)
 
     def row_group(self, item):
         try:
@@ -87,7 +116,9 @@ class SetsTable:
     def click(self, e):
         if self.tv.identify_region(e.x, e.y) != "cell":
             return None
-        if self.tv.identify_column(e.x) != "#1":
+        cols = self.tv.cget("displaycolumns")
+        first = ALL[0] if cols == "#all" else (cols[0] if cols else ALL[0])
+        if self.tv.identify_column(e.x) != "#1" or first != "учёт":
             return None
         g = self.row_group(self.tv.identify_row(e.y))
         if g is not None:

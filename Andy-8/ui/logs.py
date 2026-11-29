@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from ui import theme
+from ui.widgets import flow
 from ui.widgets import text_area
 
 
@@ -20,6 +21,7 @@ class Logs(tk.Toplevel):
         ttk.Button(bar, text="Очистить", style="Mini.TButton", command=self.clear).pack(side="left", padx=4)
         self.status = ttk.Label(bar, text="", style="Dim.TLabel")
         self.status.pack(side="right")
+        flow(bar)
         self.nb = ttk.Notebook(self)
         self.nb.pack(fill="both", expand=True, padx=6, pady=(0, 6))
         self.views = {}

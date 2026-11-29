@@ -40,7 +40,7 @@ def text_area(parent, cfg, wrap="word", height=8):
                 bd=0, font=font(cfg, -1, mono=True), wrap=wrap,
                 selectbackground=P["sel"], selectforeground=P["fg"],
                 highlightthickness=0, padx=6, pady=4)
-    vs = ttk.Scrollbar(box, orient="vertical", command=t.yview)
+    vs = ttk.Scrollbar(box, orient="vertical", style="Andy.Vertical.TScrollbar", command=t.yview)
     t.configure(yscrollcommand=vs.set)
     vs.pack(side="right", fill="y")
     t.pack(side="left", fill="both", expand=True)
@@ -53,7 +53,7 @@ def scroll_area(parent):
     wrap = ttk.Frame(parent)
     wrap.pack(fill="both", expand=True)
     cv = tk.Canvas(wrap, bg=P["bg"], highlightthickness=0, bd=0, yscrollincrement=18)
-    sb = ttk.Scrollbar(wrap, orient="vertical", command=cv.yview)
+    sb = ttk.Scrollbar(wrap, orient="vertical", style="Andy.Vertical.TScrollbar", command=cv.yview)
     cv.configure(yscrollcommand=sb.set)
     sb.pack(side="right", fill="y")
     cv.pack(side="left", fill="both", expand=True)
@@ -76,14 +76,14 @@ def scroll_area(parent):
 
 def num_row(parent, cfg, text, var, lo, hi, length=130, lw=16, reg=None):
     row = ttk.Frame(parent)
-    row.pack(fill="x", pady=2)
+    row.pack(fill="x", pady=1)
     if lw:
         ttk.Label(row, text=text, width=lw).pack(side="left")
     sv = tk.StringVar(value=str(var.get()))
     sc = tk.Scale(row, from_=lo, to=hi, orient="horizontal", variable=var, length=length,
                   showvalue=False, bg=P["bg"], fg=P["muted"], troughcolor=P["surf"],
                   activebackground=P["blue"], highlightthickness=0, bd=0,
-                  sliderrelief="flat", width=12, repeatdelay=220, repeatinterval=45)
+                  sliderrelief="flat", width=10, repeatdelay=220, repeatinterval=45)
     sc.pack(side="left", padx=(0, 6))
     en = tk.Entry(row, textvariable=sv, width=6, bg=P["surf"], fg=P["fg"],
                   insertbackground=P["blue"], relief="flat", justify="center",
@@ -128,7 +128,7 @@ def num_row(parent, cfg, text, var, lo, hi, length=130, lw=16, reg=None):
 
 def choice_row(parent, text, var, values, lw=16):
     row = ttk.Frame(parent)
-    row.pack(fill="x", pady=2)
+    row.pack(fill="x", pady=1)
     ttk.Label(row, text=text, width=lw).pack(side="left")
     cb = ttk.Combobox(row, textvariable=var, values=list(values), state="readonly",
                       width=12, style="Andy.TCombobox", font=font({}, 0) if False else None)
@@ -142,7 +142,7 @@ def table(parent, cols, widths, height=12):
     wrap.pack(fill="both", expand=True)
     tv = ttk.Treeview(wrap, columns=cols, show="headings", height=height,
                       selectmode="extended")
-    sb = ttk.Scrollbar(wrap, orient="vertical", command=tv.yview)
+    sb = ttk.Scrollbar(wrap, orient="vertical", style="Andy.Vertical.TScrollbar", command=tv.yview)
     tv.configure(yscrollcommand=sb.set)
     sb.pack(side="right", fill="y")
     tv.pack(side="left", fill="both", expand=True)
@@ -159,7 +159,7 @@ def count_row(parent, cfg, text, var, lo=1, hi=600, length=120, lw=7,
               presets=(30, 60, 120, 300, 600, 1200)):
     """Ползунок до hi, но в поле можно вписать ЛЮБОЕ число >= lo."""
     row = ttk.Frame(parent)
-    row.pack(fill="x", pady=2)
+    row.pack(fill="x", pady=1)
     if lw:
         ttk.Label(row, text=text, width=lw).pack(side="left")
     guard = {"on": False}
@@ -214,9 +214,146 @@ def count_row(parent, cfg, text, var, lo=1, hi=600, length=120, lw=7,
         sc.bind(ev, wheel)
         en.bind(ev, wheel)
     pr = ttk.Frame(parent)
-    pr.pack(fill="x", pady=(2, 2))
-    ttk.Label(pr, text="", width=lw).pack(side="left")
-    for v in presets:
-        ttk.Button(pr, text=str(v), style="Mini.TButton", width=5,
-                   command=lambda a=v: put(a)).pack(side="left", padx=1)
+    pr.pack(fill="x", pady=(1, 2))
+    for j, v in enumerate(presets):
+        pr.columnconfigure(j, weight=1, uniform="preset")
+        ttk.Button(pr, text=str(v), style="Mini.TButton",
+                   command=lambda a=v: put(a)).grid(row=0, column=j, sticky="ew", padx=1)
     return commit
+
+def style_extras(root):
+    s = ttk.Style(root)
+    for o in ("Vertical", "Horizontal"):
+        n = "Andy.%s.TScrollbar" % o
+        s.configure(n, background=P["surf"], troughcolor=P["bg"], bordercolor=P["line"],
+                    arrowcolor=P["muted"], darkcolor=P["surf"], lightcolor=P["surf"],
+                    relief="flat", gripcount=0, width=12)
+        s.map(n, background=[("pressed", P["sage"]), ("active", P["blue"])],
+              arrowcolor=[("active", P["fg"])])
+    s.configure("Andy.Horizontal.TProgressbar", troughcolor=P["surf"],
+                bordercolor=P["line"], background=P["sage"], lightcolor=P["sage"],
+                darkcolor=P["sage"], thickness=8)
+    s.configure("Cell.TFrame", background=P["panel"])
+    s.configure("Cap.TLabel", background=P["panel"], foreground=P["muted"])
+    s.configure("Val.TLabel", background=P["panel"], foreground=P["fg"])
+
+
+def scroll_pane(parent):
+    wrap = ttk.Frame(parent)
+    wrap.pack(fill="both", expand=True)
+    cv = tk.Canvas(wrap, bg=P["bg"], highlightthickness=0, bd=0, yscrollincrement=20)
+    sb = ttk.Scrollbar(wrap, orient="vertical", style="Andy.Vertical.TScrollbar", command=cv.yview)
+    cv.configure(yscrollcommand=sb.set)
+    sb.pack(side="right", fill="y")
+    cv.pack(side="left", fill="both", expand=True)
+    inner = ttk.Frame(cv)
+    win = cv.create_window((0, 0), window=inner, anchor="nw")
+    inner.bind("<Configure>", lambda e: cv.configure(scrollregion=cv.bbox("all")))
+    cv.bind("<Configure>", lambda e: cv.itemconfigure(win, width=e.width))
+    def wheel(e):
+        up = getattr(e, "num", 0) == 4 or getattr(e, "delta", 0) > 0
+        cv.yview_scroll(-1 if up else 1, "units")
+        return "break"
+    def attach(w):
+        for ch in w.winfo_children():
+            if isinstance(ch, (tk.Scale, ttk.Scale, tk.Entry, ttk.Entry, ttk.Combobox, tk.Text, ttk.Treeview)):
+                continue
+            for ev in ("<Button-4>", "<Button-5>", "<MouseWheel>"):
+                ch.bind(ev, wheel)
+            attach(ch)
+    for ev in ("<Button-4>", "<Button-5>", "<MouseWheel>"):
+        cv.bind(ev, wheel)
+    return inner, cv, attach
+
+
+COMPACT = (("Go.TButton", (6, 5)), ("Stop.TButton", (6, 5)),
+           ("Dump.TButton", (6, 4)), ("Rec.TButton", (6, 4)),
+           ("Cls.TButton", (5, 2)), ("CalmOn.TButton", (5, 2)),
+           ("BiteOn.TButton", (5, 2)), ("Auto.TButton", (5, 2)),
+           ("CheckOn.TButton", (4, 1)), ("CheckOff.TButton", (4, 1)),
+           ("Mini.TButton", (2, 1)), ("TButton", (5, 2)))
+
+
+def style_compact(root, cfg):
+    s = ttk.Style(root)
+    for name, pad in COMPACT:
+        try:
+            if name == "TButton" or s.lookup(name, "background"):
+                s.configure(name, padding=pad)
+        except Exception:
+            pass
+    try:
+        s.configure("Andy.TCombobox", padding=2)
+    except Exception:
+        pass
+
+
+def fit_window(win, body=None, want_w=468, want_h=700, x=0, y=0,
+               min_w=420, min_h=470, gap=78):
+    win.update_idletasks()
+    sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+    need = (body.winfo_reqheight() + 14) if body is not None else want_h
+    h = max(min_h, min(int(need), sh - gap))
+    w = max(min_w, min(int(want_w), sw - 40))
+    win.geometry("%dx%d+%d+%d" % (w, h, x, y))
+    win.minsize(min(min_w, w), min(min_h, sh - gap))
+    return w, h
+
+
+def flow(frame, pad=2, only=None):
+    """Автоперенос детей фрейма: не влезает в ряд — уходит на следующий.
+    Пересчитывается при любом изменении ширины окна."""
+    kids = list(frame.winfo_children()) if only is None else list(only)
+    for w in kids:
+        try:
+            w.pack_forget()
+        except Exception:
+            pass
+    st = {"key": None}
+
+    def relayout(_e=None):
+        try:
+            alive = [x for x in kids if x.winfo_exists()]
+        except Exception:
+            return
+        if not alive:
+            return
+        avail = frame.winfo_width()
+        if avail <= 1:
+            frame.after_idle(relayout)
+            return
+        rows, cur, used = [], [], 0
+        for x in alive:
+            try:
+                need = x.winfo_reqwidth() + 2 * pad
+            except Exception:
+                continue
+            if cur and used + need > avail:
+                rows.append(cur)
+                cur, used = [], 0
+            cur.append(x)
+            used += need
+        if cur:
+            rows.append(cur)
+        key = (avail, tuple(tuple(id(x) for x in r) for r in rows))
+        if key == st["key"]:
+            return
+        st["key"] = key
+        for x in alive:
+            try:
+                x.grid_forget()
+            except Exception:
+                pass
+        for r, row in enumerate(rows):
+            for c, x in enumerate(row):
+                try:
+                    x.grid(row=r, column=c, padx=pad, pady=pad, sticky="w")
+                except Exception:
+                    pass
+        for c in range(len(alive) + 2):
+            frame.columnconfigure(c, weight=0, uniform="")
+        return None
+
+    frame.bind("<Configure>", relayout, add="+")
+    frame.after_idle(relayout)
+    return relayout

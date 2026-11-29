@@ -5,6 +5,7 @@ from ui.widgets import check_button
 from PIL import ImageTk
 
 from ui import theme
+from ui.widgets import flow
 from ui.tokens import P, font
 from ui.widgets import num_row, topmost_ctl
 from vision import engine, render
@@ -41,6 +42,7 @@ class Preview(tk.Toplevel):
         self.b_detail.pack(side="left")
         self.fps = ttk.Label(bar, text="0.0 fps", style="Dim.TLabel")
         self.fps.pack(side="right")
+        flow(bar)
 
         self.panel = ttk.Frame(self)
         row = ttk.Frame(self.panel)
@@ -48,6 +50,7 @@ class Preview(tk.Toplevel):
         for k, t in (("roi", "окно"), ("box", "bbox"), ("white", "белое")):
             check_button(row, t, self.vars[k]).pack(side="left", padx=4)
         topmost_ctl(row, self, self.top).pack(side="right")
+        flow(row)
         self.info = tk.Label(self.panel, text="", bg=P["panel"], fg=P["muted"], anchor="w",
                              justify="left", font=font(self.cfg, -1, mono=True))
         self.info.pack(fill="x", padx=6, pady=(2, 4))
@@ -85,8 +88,10 @@ class Preview(tk.Toplevel):
             ttk.Button(pr, text="%dx%d" % (w, h), style="Mini.TButton",
                        command=lambda a=w, b=h: self.set_size(a, b)).pack(side="left", padx=2)
 
-        self.imgbox = ttk.Frame(self)
-        self.imgbox.pack(padx=6, pady=(0, 4))
+        self.imgwrap = ttk.Frame(self)
+        self.imgwrap.pack(fill="x", pady=(0, 4))
+        self.imgbox = ttk.Frame(self.imgwrap)
+        self.imgbox.pack(side="left", anchor="w", padx=6)
         self.pic = tk.Label(self.imgbox, bg=P["panel"], bd=0)
         self.pic.grid(row=1, column=1)
         self.pic.bind("<Button-1>", self.pick)
@@ -258,7 +263,7 @@ class Preview(tk.Toplevel):
 
     def apply_detail(self):
         if self.detail.get():
-            self.panel.pack(fill="x", before=self.imgbox)
+            self.panel.pack(fill="x", before=self.imgwrap)
             for b in self.arrows:
                 b.grid()
             self.b_detail.configure(style="MiniOn.TButton")

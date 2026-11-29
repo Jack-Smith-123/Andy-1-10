@@ -1,4 +1,0 @@
-кадров=60 fps=12
-кадр={'left': 601, 'top': 325, 'width': 320, 'height': 240}
-параметры={'engine': 'legacy', 'red_mode': 'rgb', 'white_mode': 'rgb', 'min_red': 15, 'targets': {'red': {'hue': 0, 'tol': 18, 'sat_min': 35, 'sat_max': 100, 'val_min': 60, 'val_max': 255}, 'white': {'hue': 0, 'tol': 180, 'sat_min': 0, 'sat_max': 25, 'val_min': 150, 'val_max': 255}}, 'red': 40, 'thick': 6, 'bright': 110, 'neutral': 8, 'rw': 8, 'up': 2, 'down': 12, 'min_total': 3, 'min_blob': 4, 'rgb_on': True, 'hsv_on': False, 'combine': 'or', 'hue_center': 0, 'hue_tol': 18, 'sat_min': 35, 'val_min': 60, 'white_sat_max': 25, 'white_val_min': 150}
-

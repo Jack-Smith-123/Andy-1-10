@@ -2,7 +2,8 @@ import os
 import time
 from audio import rec as arec
 from data import dataset
-from data.helpers import SOUNDS, dives, next_try
+from data import folders
+from data.helpers import SOUNDS, dives, is_bite, next_try
 
 class Recorder:
     def __init__(self, ctx):
@@ -56,17 +57,18 @@ class Recorder:
         rc = self.ctx.cfg["record"]
         h = rec["hist"]
         d = dives(h)
-        cls = ("bite" if d >= int(rc["autothr"]) else "idle") if rc["auto"] else rc["manual"]
+        cls = ("bite" if is_bite(h, rc["autothr"], rc.get("runthr", 12)) else "idle") if rc["auto"] else rc["manual"]
         events = ["0.000  запись начата (%s)" % ("видео" if rec["video"] else "звук")]
         for a, b in spans:
             events.append("%.3f  акцент начат" % a)
             events.append("%.3f  акцент закончен" % b)
         events.append("%.3f  запись закончена" % (end - rec["t0"]))
         if rec["video"]:
+            root = folders.root_of(rc.get("group", ""))
             path, d = dataset.save_set(rec["frames"], h, rec["params"], rec["region"],
                                        rec["fps"], cls, note,
                                        times=rec["times"], marked=rec["marked"],
-                                       spans=spans, audio=bool(audio))
+                                       spans=spans, audio=bool(audio), root=root)
         else:
             path = next_try(cls, SOUNDS)
             os.makedirs(path, exist_ok=True)

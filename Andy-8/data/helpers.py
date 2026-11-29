@@ -71,3 +71,25 @@ def is_problem(r, cls, base):
     if base or r is None:
         return True
     return cls == "idle" and r["bite"]
+
+
+def runs(h):
+    out, run = [], 0
+    for v in h:
+        if v:
+            run += 1
+        elif run:
+            out.append(run)
+            run = 0
+    if run:
+        out.append(run)
+    return out
+
+
+def maxrun(h):
+    r = runs(h)
+    return max(r) if r else 0
+
+
+def is_bite(h, divthr=2, runthr=12):
+    return dives(h) >= int(divthr) or maxrun(h) >= int(runthr)

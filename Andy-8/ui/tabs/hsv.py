@@ -21,7 +21,7 @@ def build(parent, ctx, reg):
             var = tk.IntVar(value=int(t[kind].get(k, lo)))
             v[kind][k] = var
             num_row(parent, cfg, name, var, lo, hi, reg=reg)
-    ttk.Label(parent, text="работает только в режимах hsv / and / or",
+    ttk.Label(parent, text="работает только в engine=new и режимах hsv / and / or;\nпри engine=legacy эти поля игнорируются. Замеры — кнопка HSV в главном окне.",
               style="Dim.TLabel").pack(anchor="w", pady=(6, 0))
 
     def commit():
