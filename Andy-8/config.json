@@ -8,10 +8,10 @@
   },
   "screen": {
     "use_region": true,
-    "x": 601,
-    "y": 361,
-    "w": 320,
-    "h": 150,
+    "x": 451,
+    "y": 132,
+    "w": 200,
+    "h": 160,
     "fps": 12
   },
   "preview": {
@@ -25,10 +25,10 @@
     "bottom_gap": 40
   },
   "record": {
-    "n": 1200,
+    "n": 60,
     "auto": false,
     "autothr": 2,
-    "manual": "idle",
+    "manual": "bite",
     "video": true,
     "audio": false
   },

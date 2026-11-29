@@ -4,7 +4,6 @@ from audio import rec as arec
 from data import dataset
 from data.helpers import SOUNDS, dives, next_try
 
-
 class Recorder:
     def __init__(self, ctx):
         self.ctx = ctx
@@ -19,9 +18,17 @@ class Recorder:
         return len(self.rec["times"]) if self.rec else 0
 
     def start(self, im, r, n, fps, region, params, video=True):
+        pre = self.ctx.pre_frames()
+        t0 = pre[0][2] if pre else time.monotonic()
         self.rec = {"frames": [], "hist": [], "times": [], "marked": [],
-                    "n": max(1, int(n)), "t0": time.monotonic(), "fps": fps,
+                    "n": max(1, int(n)), "t0": t0, "fps": fps,
                     "region": region, "params": dict(params), "video": bool(video)}
+        for pim, pr, pt, pm in pre:
+            if self.rec["video"] and pim is not None:
+                self.rec["frames"].append(pim)
+                self.rec["marked"].append(bool(pm))
+            self.rec["hist"].append(bool(pr and pr["bite"]))
+            self.rec["times"].append(round(pt - t0, 4))
         self.push(im, r)
         return self.rec
 

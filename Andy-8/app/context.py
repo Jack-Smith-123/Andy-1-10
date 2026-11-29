@@ -1,8 +1,8 @@
+import time
 from collections import deque
 
 from app import config
 from app.marks import Marks
-
 
 class Context:
     def __init__(self, cfg, bus):
@@ -18,7 +18,22 @@ class Context:
         self.fps_real = 0.0
         self.frames = 0
         self.hist = deque(maxlen=64)
+        self.pre = deque(maxlen=24)
         self.marks = Marks()
+
+    def push_pre(self, im, r):
+        want = max(0, int(self.cfg["record"].get("pre", 0)))
+        if want <= 0:
+            if self.pre:
+                self.pre.clear()
+            return
+        if self.pre.maxlen != want:
+            self.pre = deque(list(self.pre)[-want:], maxlen=want)
+        t = time.monotonic()
+        self.pre.append((im, r, t, bool(self.marks.marked_at(t))))
+
+    def pre_frames(self):
+        return list(self.pre)
 
     def log(self, module, msg, level="info"):
         self.bus.log(module, msg, level)

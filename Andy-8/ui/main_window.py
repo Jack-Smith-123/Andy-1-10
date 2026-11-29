@@ -8,6 +8,7 @@ from audio.rec import AudioRec
 from ui import theme
 from ui.data_window import Data
 from ui.preview import Preview
+from ui.bars_window import Bars
 from ui.settings import Settings
 from ui.tokens import P, font
 from ui.widgets import count_row, topmost_ctl
@@ -31,6 +32,7 @@ class App(tk.Tk):
         self.rec = Recorder(ctx)
         self.hk = Hotkeys(ctx.log)
         self.preview = self.logs = self.settings = None
+        self.bars = None
         self._last = 0.0
         self._rec_audio = False
         self.b_run = ttk.Button(self, text="▶  ЗАХВАТ", style="Go.TButton", command=self.toggle)
@@ -64,11 +66,14 @@ class App(tk.Tk):
         self.recn = tk.IntVar(value=int(rc["n"]))
         count_row(self, self.cfg, "кадров", self.recn, 1, 600, length=110, lw=7)
         self.recn.trace_add("write", lambda *a: self.on_recn())
+        self.pre_n = tk.IntVar(value=int(rc.get("pre", 24)))
+        count_row(self, self.cfg, "предзапись", self.pre_n, 0, 240, length=110, lw=7)
+        self.pre_n.trace_add("write", lambda *a: self.on_pre())
         ttk.Label(self, text="в поле можно вписать любое число", style="Dim.TLabel").pack(anchor="w", padx=8)
         wr = ttk.Frame(self)
         wr.pack(fill="x", padx=6, pady=(4, 2))
         for t, c in (("Превью", self.open_preview), ("Настройки", self.open_settings),
-                     ("Данные", self.open_logs)):
+                     ("Данные", self.open_logs), ("Полосы", self.open_bars)):
             ttk.Button(wr, text=t, style="Cls.TButton", command=c).pack(
                 side="left", expand=True, fill="x", padx=1)
         self.top = tk.BooleanVar(value=bool(self.cfg["app"].get("topmost", True)))
@@ -166,6 +171,9 @@ class App(tk.Tk):
     def on_recn(self):
         self.cfg["record"]["n"] = int(self.recn.get())
 
+    def on_pre(self):
+        self.cfg["record"]["pre"] = int(self.pre_n.get())
+
     def set_cls(self, c):
         self.cfg["record"]["manual"] = c
         self.auto.set(False)
@@ -213,6 +221,12 @@ class App(tk.Tk):
             return
         self.logs = Data(self)
 
+    def open_bars(self):
+        if self.bars:
+            self.bars.close()
+            return
+        self.bars = Bars(self)
+
     def open_settings(self):
         if self.settings:
             self.settings.close()
@@ -237,6 +251,7 @@ class App(tk.Tk):
         ctx.running = True
         ctx.frames = 0
         ctx.fps_real = 0.0
+        ctx.pre.clear()
         self._last = 0.0
         self.b_run.configure(text="■  СТОП", style="Stop.TButton")
         ctx.log("vision", "захват включён, монитор %s" % mon, "ok")
@@ -320,6 +335,9 @@ class App(tk.Tk):
         ctx.frame, ctx.result, ctx.region = im, r, reg
         ctx.frames += 1
         ctx.hist.append(bool(r and r["bite"]))
+        ctx.push_pre(im, r)
+        tp = time.monotonic()
+        ctx.pre.append((im, r, tp, bool(ctx.marks.marked_at(tp))))
         if self.rec.active:
             if self.rec.add(im, r):
                 self.stop_rec("")
@@ -343,8 +361,9 @@ class App(tk.Tk):
             verdict += " ◆АКЦЕНТ"
         self.st.configure(bg=P["bg"], text="%d кадров  %.1f fps  %s" % (ctx.frames, ctx.fps_real, verdict),
                           fg=P["clay"] if verdict.startswith("КЛЁВ") else P["muted"])
-        self.st2.configure(text="grab %.0f + анализ %.0f = %.0f мс  [%s]"
-                           % (ctx.grab_ms, ctx.analyze_ms, ctx.frame_ms, self.mode_text()))
+        self.st2.configure(text="grab %.0f + анализ %.0f = %.0f мс  [%s]  буфер %d/%d"
+                           % (ctx.grab_ms, ctx.analyze_ms, ctx.frame_ms, self.mode_text(),
+                              len(ctx.pre), int(self.cfg["record"].get("pre", 0))))
         self.paint_strip()
         target = max(1, int(self.cfg["screen"]["fps"]))
         return max(1, int(1000.0 / target - ctx.frame_ms))
