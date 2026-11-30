@@ -1,0 +1,18 @@
+python: ./venv/bin/python
+=== 1. LOOP v8: автомат заброса + замороженный луч (начисто) ===
+loop v8 записан
+=== 2. VERIFY v1.2: верхняя граница высоты (отсекает листву/скилл-бар) ===
+act/verify.py : пропатчен
+ui/preview.py : пропатчен
+ui/main_window.py : пропатчен
+config: cast + verify.max_h=60
+=== 3. COMPILEALL + РЕГРЕССИЯ ===
+compileall: OK
+ФОКУС OK: scan→track→mini→scan, TRACK 96x96, fps scan/track/mini = 8/30/30
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+отчёт: logs/verify_gate.json
+ГЕЙТ ПРОЙДЕН: ложных ноль, промахов ноль — признак мини-игры годен
+
+=== ГОТОВО ===

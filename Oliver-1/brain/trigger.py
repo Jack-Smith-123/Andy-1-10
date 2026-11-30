@@ -1,4 +1,4 @@
-"""OLIVER-TRIGGER v2.1 — чистый автомат подтверждения клёва.
+"""OLIVER-TRIGGER v2.2 — чистый автомат подтверждения клёва.
 
 Время снаружи (t_ms, monotonic). Внутри нет часов, Tk, ввода.
 Состояния кадра: calm / bite / lost / noise.
@@ -19,6 +19,7 @@ class Trigger:
     def __init__(self, p=None):
         p = p or {}
         self.K = int(p.get("need_run", 3))
+        self.need_ms = float(p.get("need_ms", 0))
         self.D = int(p.get("min_shift", 0))
         self.ref = max(1, int(p.get("ref", 8)))
         self.min_n = int(p.get("min_n", 0))
@@ -27,6 +28,7 @@ class Trigger:
 
     def reset(self):
         self.run = 0
+        self._run_t0 = None
         self.max_run = 0
         self.calm_ms = 0.0
         self._calm_from = None
@@ -68,11 +70,15 @@ class Trigger:
             if not self._in_ep:
                 self._in_ep = True
                 self.episodes += 1
+            if self.run == 0:
+                self._run_t0 = t_ms
             self.run += 1
             self.max_run = max(self.max_run, self.run)
             self._calm_from = None
             self.calm_ms = 0.0
-            if self.armed and self.run >= self.K:
+            run_ms = (t_ms - self._run_t0) if self._run_t0 is not None else 0.0
+            if self.armed and self.run >= self.K and (
+                    self.need_ms <= 0 or run_ms >= self.need_ms):
                 self.armed = False
                 self.fires += 1
                 if self.first_fire is None:

@@ -99,6 +99,7 @@ def build(parent, app):
         paint()
     color_row("ray_color", "цвет луча", "#d9b26a")
     color_row("zone_color", "цвет коридора", "#8fc9a9")
+    color_row("active_color", "цвет активной рамки", "#ff8c1a")
     sh = tk.BooleanVar(value=bool(pv.get("show_ray", True)))
 
     def on_sh():

@@ -1,0 +1,29 @@
+python: ./venv/bin/python
+=== 1. PREVIEW v5: полный кадр + авто-масштаб + оранжевая рамка ===
+preview v5 записан
+=== 2. ПАТЧ v16: фон для превью в цикле + цвета/контролы ===
+app/loop.py : пропатчен
+ui/tabs_bot/ray.py : пропатчен
+ui/tabs_bot/capture.py : пропатчен
+config: active_color=#ff8c1a, pv_refresh_ms=350, mini_pad=30
+=== 3. COMPILEALL + РЕГРЕССИЯ ===
+compileall: OK
+ФОКУС OK: scan→track→mini→scan, TRACK 96x96, fps scan/track/mini = 8/30/30
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+=== 4. ЖИВОЙ ТЕСТ ПРЕВЬЮ (ресайз + рамка, без игры) ===
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/home/jack/Apps/Oliver-1/ui/preview.py", line 20, in __init__
+    super().__init__(app)
+  File "/usr/lib/python3.12/tkinter/__init__.py", line 2697, in __init__
+    BaseWidget.__init__(self, master, 'toplevel', cnf, {}, extra)
+  File "/usr/lib/python3.12/tkinter/__init__.py", line 2642, in __init__
+    self._setup(master, cnf)
+  File "/usr/lib/python3.12/tkinter/__init__.py", line 2611, in _setup
+    self.tk = master.tk
+              ^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'tk'
+
+=== ГОТОВО ===

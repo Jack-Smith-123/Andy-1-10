@@ -1,0 +1,13 @@
+python: ./venv/bin/python
+=== 1. ПАТЧ v15: коридор только в SCAN + превью по режимам ===
+app/loop.py : пропатчен
+ui/preview.py : пропатчен
+ui/tabs_bot/capture.py : пропатчен
+config: preview.zoom_max=6
+=== 2. COMPILEALL + РЕГРЕССИЯ ===
+compileall: OK
+ФОКУС OK: scan→track→mini→scan, TRACK 96x96, fps scan/track/mini = 8/30/30
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+=== ГОТОВО ===

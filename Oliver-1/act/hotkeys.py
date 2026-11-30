@@ -7,7 +7,8 @@
 import select
 import threading
 import time
-from Xlib import X, XK, display, error, rq
+from Xlib import X, XK, display, error
+from Xlib.protocol import rq
 try:
     from Xlib.ext import record
 except Exception:

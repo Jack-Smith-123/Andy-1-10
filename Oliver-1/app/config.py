@@ -1,4 +1,4 @@
-"""OLIVER-CONFIG v5: дефолты + deep-merge + атомарная запись.
+"""OLIVER-CONFIG v6: дефолты + deep-merge + атомарная запись.
 Детектор ЗАМОРОЖЕН по замерам Andy group1: mt=2, mb=0. Не менять без новых данных.
 v3: screen (область/fps), preview, guard.
 v4: act — сухой прогон; реальные клики запрещены (enabled=False, dry_run=True).
@@ -24,6 +24,8 @@ DEFAULTS = {
     "ray": {"on": True, "center": "window", "cx": 640, "cy": 400,
             "d0": 60, "d1": 420, "width": 120},
     "hotkeys": {"on": True, "run": "F1", "mode": "F2"},
+    "focus": {"fps_scan": 8, "fps_track": 30, "fps_mini": 30,
+              "track_size": 96, "lost_ms": 500, "mini_gone_ms": 700, "mini_pad": 20},
     "act": {
         "enabled": True, "dry_run": False, "limit": 0, "panic_key": "shift+F4",
         "move_ms": [80, 150], "pause_ms": [120, 250], "click_dy": 3,
@@ -38,7 +40,7 @@ DEFAULTS = {
         "min_total": 2, "min_blob": 0,
     },
     "trigger": {
-        "need_run": 3, "min_shift": 0, "ref": 8,
+        "need_run": 3, "need_ms": 140, "min_shift": 0, "ref": 8,
         "rearm_calm": 4, "rearm_ms": 1200, "min_n": 0,
     },
 }

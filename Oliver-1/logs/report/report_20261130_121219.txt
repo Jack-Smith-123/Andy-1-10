@@ -1,0 +1,693 @@
+OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
+собран: 2026-11-30 12:12:16
+проект: /home/jack/Apps/Oliver-1
+игра: Albion Online · Linux X11 (VMware) · экран [1440, 900]
+этап: v0.2 «только подсечка», заброс делает человек
+
+======================================================================
+== 1. СОСТОЯНИЕ КОРОТКО
+======================================================================
+  реальные клики: РАЗРЕШЕНЫ
+  dry_run: False · лимит подсечек: 0 · паника: shift+F4
+  детектор ЗАМОРОЖЕН: mt=2 mb=0 K=3 D=0 min_n=0 rearm_ms=1200
+  эталон Andy group1: 0 ложных на 330 кадрах покоя, 4/4 клёва,
+  задержка медиана 176 мс / худшая 179 мс, окно клёва ~3000 мс
+  движок: fire → ворота → сухой план мыши → VERIFY (полоса мини-игры)
+
+======================================================================
+== 2. ВЕРСИИ МОДУЛЕЙ (маркеры)
+======================================================================
+  oliver.py                        —
+  act/__init__.py                  —
+  act/gates.py                     OLIVER-GATES v2
+  act/hotkeys.py                   OLIVER-HOTKEYS v1
+  act/mouse.py                     OLIVER-MOUSE v1.1
+  act/panic.py                     OLIVER-PANIC v4
+  act/verify.py                    OLIVER-VERIFY v1.1
+  act/winfind.py                   OLIVER-WINFIND v1
+  act/xstate.py                    OLIVER-XSTATE v1
+  app/__init__.py                  —
+  app/aim.py                       OLIVER-AIM v1
+  app/bus.py                       OLIVER-BUS v2
+  app/config.py                    OLIVER-CONFIG v6
+  app/context.py                   OLIVER-CONTEXT v1
+  app/focus.py                     OLIVER-FOCUS v1.1
+  app/gamewin.py                   OLIVER-GAMEWIN v1
+  app/loop.py                      OLIVER-LOOP v6.4
+  app/ray.py                       OLIVER-RAY v1
+  app/report.py                    OLIVER-REPORT v1.1
+  app/session.py                   OLIVER-SESSION v1
+  brain/__init__.py                —
+  brain/trigger.py                 OLIVER-TRIGGER v2.2
+  data/__init__.py                 —
+  data/sets.py                     ANDY-SETS v1
+  data/times.py                    OLIVER-TIMES v1
+  tools/focus_test.py              OLIVER-FOCUS-TEST v1
+  tools/gaps.py                    OLIVER-GAPS v1
+  tools/gates_test.py              OLIVER-GATES-TEST v2
+  tools/replay.py                  —
+  tools/report.py                  OLIVER-REPORT-CLI v1
+  tools/session.py                 OLIVER-SESSION-REPORT v2.1
+  tools/verify.py                  OLIVER-VERIFY-SCAN v2
+  tools/watch.py                   OLIVER-WATCH v1
+  ui/__init__.py                   —
+  ui/clip.py                       OLIVER-CLIP v1
+  ui/image.py                      OLIVER-IMG v1
+  ui/logs_window.py                OLIVER-LOGS v3.1
+  ui/main_window.py                OLIVER-MAIN v5
+  ui/preview.py                    OLIVER-PREVIEW v5
+  ui/settings_window.py            OLIVER-SETTINGS v5
+  ui/themes.py                     OLIVER-THEMES v2
+  ui/tokens.py                     OLIVER-TOKENS v1
+  ui/tabs_app/__init__.py          —
+  ui/tabs_app/appearance.py        —
+  ui/tabs_bot/__init__.py          —
+  ui/tabs_bot/act.py               OLIVER-TAB-ACT v2
+  ui/tabs_bot/capture.py           OLIVER-TAB-CAPTURE v2
+  ui/tabs_bot/params.py            —
+  ui/tabs_bot/ray.py               OLIVER-TAB-RAY v1
+  vision/__init__.py               —
+  vision/bar.py                    —
+  vision/blobs.py                  —
+  vision/capture.py                —
+  vision/core_legacy.py            —
+  vision/engine.py                 —
+  vision/fast.py                   —
+  vision/hsv.py                    —
+  vision/hsvstat.py                —
+  vision/legacy.py                 —
+  vision/masks.py                  —
+  vision/palette.py                —
+  vision/render.py                 —
+
+======================================================================
+== 3. ОКРУЖЕНИЕ
+======================================================================
+  python      3.12.3
+  executable  /home/jack/Apps/Oliver-1/venv/bin/python
+  DISPLAY     :0.0
+  numpy       2.5.5
+  scipy       1.18.1
+  mss         10.2.0
+  PIL         13.0.0
+  Xlib        (0, 33)
+
+======================================================================
+== 4. ОКНО ИГРЫ И X-СОСТОЯНИЕ
+======================================================================
+  окно игры: id=69206024 1024x768+413+24 class='Albion-Online Albion-Online' title='Albion Online Client'
+  курсор: (742, 115)
+  экран: 1440x900
+  активное окно: !logs toplevel oliver-1 — данные
+
+======================================================================
+== 5. КЛАВИШИ ПАНИКИ (XGrabKey: занята = держит другая программа)
+======================================================================
+  shift+F4     занята другой программой
+  ctrl+shift+F4 СВОБОДНА
+  shift+F3     СВОБОДНА
+  ctrl+shift+F3 СВОБОДНА
+  Pause        СВОБОДНА
+  Scroll_Lock  СВОБОДНА
+  shift+F2     СВОБОДНА
+  ctrl+shift+F2 СВОБОДНА
+
+======================================================================
+== 6. ЖИВОЙ СТАН ПРИЛОЖЕНИЯ
+======================================================================
+  поток активен: False · кадров 288 · 7.9 fps
+  grab 8.02 мс + анализ 91.14 мс
+  сухих подсечек: 0 · РЕАЛЬНЫХ: 0 · фаза: idle
+  стоимость проверки VERIFY: 0.0 мс
+  триггер: {"counts": {"calm": 0, "bite": 0, "lost": 288, "noise": 0}, "fires": 0, "episodes": 0, "rearm_ms": 1200.0}
+
+======================================================================
+== 7. ВОРОТА БЕЗОПАСНОСТИ — последний вердикт
+======================================================================
+  (клёва ещё не было — вердикта нет)
+
+  правила ворот: permit(разрешено) · focus(окно игры в фокусе) ·
+  resolution(экран не менялся) · mouse_idle(мышь не двигали) ·
+  anchor(якорь свежий, не lost) · clip(ROI не обрезан) ·
+  overlap(живые окна Оливера не на цели) · limit(лимит не исчерпан)
+  порог покоя мыши 0 мс, свежести якоря 250 мс — пока [ГИП]
+
+======================================================================
+== 8. VERIFY — признак мини-игры (замер офлайн)
+======================================================================
+{
+  "candidate": {
+    "min_row": 40,
+    "min_h": 4,
+    "min_w": 60
+  },
+  "mini_hit": 395,
+  "mini_total": 543,
+  "coverage": 0.727,
+  "neg_false": 0,
+  "neg_rows_max": 0,
+  "missed": 148,
+  "missed_bare": 148,
+  "mini_w_min": 155,
+  "mini_h_min": 26,
+  "passed": true
+}
+
+  вывод замера: пропущенные кадры mini — БЕЗ зелёного вообще,
+  т.е. детектор не промахивается; негативы (вода) зелёного не дают.
+
+======================================================================
+== 9. РЕПЛЕЙ group1 (регрессия эталона)
+======================================================================
+наборы: /home/jack/Apps/Andy-8/shots/group1
+=== НАБОРЫ: кадры / lost / якорь n min-med-max / время ===
+  bite/try01       bite   60 кадр  lost  0  n 6/55/65  [marks.txt]
+  bite/try02       bite   60 кадр  lost  0  n 7/56/61  [marks.txt]
+  bite/try03       bite   60 кадр  lost  0  n 7/56/62  [marks.txt]
+  bite/try04       bite   60 кадр  lost  0  n 7/56/61  [marks.txt]
+  idle/try01       idle   38 кадр  lost  0  n 49/57/62  [marks.txt]
+  idle/try02       idle   60 кадр  lost  0  n 49/56/62  [marks.txt]
+  idle/try03       idle   52 кадр  lost  0  n 48/56/65  [marks.txt]
+  idle/try04       idle   60 кадр  lost  0  n 50/56/62  [marks.txt]
+  idle/try05       idle   60 кадр  lost  0  n 52/57/63  [marks.txt]
+  idle/try06       idle   60 кадр  lost  0  n 52/56/65  [marks.txt]
+
+=== ГЕЙТ ЯКОРЯ min_n (K=3, D=0) — это ЗАМЕР, не выбор ===
+  min_n  ложных покой  клёв найдено  задержка медиана  худшая
+      0  0/6           4/4                 176 мс      179 мс
+      6  0/6           4/4                 176 мс      179 мс
+     10  0/6           4/4                 709 мс     1270 мс
+     20  0/6           4/4                 826 мс     1091 мс
+
+=== ПО КАЖДОМУ НАБОРУ при min_n=0 ===
+  bite/try01       bite  макс.серия  5  fire 1530мс   задержка 179мс    lost 0
+  bite/try02       bite  макс.серия  4  fire 1617мс   задержка 179мс    lost 0
+  bite/try03       bite  макс.серия  4  fire 707мс    задержка 174мс    lost 0
+  bite/try04       bite  макс.серия  4  fire 709мс    задержка 174мс    lost 0
+  idle/try01       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try02       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try03       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try04       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try05       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+  idle/try06       idle  макс.серия  0  fire НЕТ      задержка —        lost 0
+
+=== ПОВТОРНЫЕ FIRE ВНУТРИ ОДНОГО КЛЁВА (должно быть 0) ===
+  нет: каждый клёв = ровно 1 fire
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+
+======================================================================
+== 10. ПОСЛЕДНЯЯ ЖИВАЯ СЕССИЯ (разбор дампа)
+======================================================================
+файл: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_121214.jsonl
+кадров 288, длительность 36.1 с
+интервал: медиана 125 мс (8.0 fps)  q25 125  q75 126  мин 125  макс 164
+состояния: {'calm': 0, 'bite': 0, 'lost': 288, 'noise': 0}
+
+=== ЭПИЗОДЫ КЛЁВА (граница: покой >= 1200 мс) ===
+  №  начало,с  длит,с  нырков  fire  задержка  зазоры покоя внутри, мс
+
+ИТОГО: эпизодов 0 · fire 0 · взвод 1200 мс
+
+ХОРОШО: не больше одного fire на эпизод клёва
+МАЛО ДАННЫХ: эпизодов 0 — нужно 3-4 клёва за одну сессию
+сверь число эпизодов с тем, сколько клёвов ты видел глазами
+
+======================================================================
+== 11. ДАМПЫ СЕССИЙ
+======================================================================
+  logs/sessions/s_20261130_114941.jsonl           17 кадров
+  logs/sessions/s_20261130_115050.jsonl          536 кадров
+  logs/sessions/s_20261130_120220.jsonl          357 кадров
+  logs/sessions/s_20261130_120730.jsonl          233 кадров
+  logs/sessions/s_20261130_120749.jsonl           89 кадров
+  logs/sessions/s_20261130_120755.jsonl           95 кадров
+  logs/sessions/s_20261130_120805.jsonl          175 кадров
+  logs/sessions/s_20261130_121214.jsonl          288 кадров
+
+======================================================================
+== 12. КОНФИГ config.json
+======================================================================
+{
+  "version": 1,
+  "app": {
+    "theme": "oliver",
+    "font": 11,
+    "topmost": false
+  },
+  "windows": {
+    "main": "390x520+0+0",
+    "settings": "470x540+0+200",
+    "logs": "640x420+430+60",
+    "preview": "412x381+0+459"
+  },
+  "paths": {
+    "andy_shots": "/home/jack/Apps/Andy-8/shots",
+    "replay_group": "group1"
+  },
+  "screen": {
+    "source": "window",
+    "use_region": true,
+    "x": 457,
+    "y": 100,
+    "w": 200,
+    "h": 160,
+    "fps": 12,
+    "mon": [
+      1440,
+      900
+    ]
+  },
+  "preview": {
+    "zoom": 2,
+    "detail": true,
+    "show_ray": true,
+    "ray_color": "#ffd24a",
+    "zone_color": "#8fc9a9",
+    "fit_w": 640,
+    "zoom_max": 6,
+    "active_color": "#ff8c1a",
+    "pv_refresh_ms": 350
+  },
+  "guard": {
+    "resolution": true,
+    "overlap": true
+  },
+  "ray": {
+    "on": true,
+    "center": "window",
+    "cx": 640,
+    "cy": 400,
+    "d0": 60,
+    "d1": 420,
+    "width": 120,
+    "give_ms": 1200
+  },
+  "hotkeys": {
+    "on": true,
+    "run": "F1",
+    "mode": "F2",
+    "panic": "F3"
+  },
+  "focus": {
+    "fps_scan": 8,
+    "fps_track": 30,
+    "fps_mini": 30,
+    "track_size": 96,
+    "lost_ms": 500,
+    "mini_gone_ms": 700,
+    "mini_pad": 30
+  },
+  "act": {
+    "enabled": true,
+    "dry_run": false,
+    "limit": 0,
+    "panic_key": "shift+F4",
+    "move_ms": [
+      80,
+      150
+    ],
+    "pause_ms": [
+      120,
+      250
+    ],
+    "click_dy": 3,
+    "focus_match": "albion",
+    "mouse_idle_ms": 0,
+    "anchor_max_age_ms": 250,
+    "verify_window_ms": 4000,
+    "verify_every_ms": 150,
+    "verify": {
+      "min_row": 40,
+      "min_h": 4,
+      "min_w": 60,
+      "max_w": 400
+    }
+  },
+  "detector": {
+    "engine": "legacy",
+    "red": 40,
+    "thick": 6,
+    "bright": 110,
+    "neutral": 8,
+    "rw": 8,
+    "up": 2,
+    "down": 12,
+    "min_total": 2,
+    "min_blob": 0
+  },
+  "trigger": {
+    "need_run": 3,
+    "need_ms": 140,
+    "min_shift": 0,
+    "ref": 8,
+    "rearm_calm": 4,
+    "rearm_ms": 1200,
+    "min_n": 0
+  }
+}
+
+======================================================================
+== 13. ХВОСТ ЖУРНАЛА logs/journal.log (200 строк)
+======================================================================
+11:39:24 bot      dim   СТОП
+11:40:58 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+11:40:58 vision   warn  разрешение 1280x800 -> 1440x900: подстроился, захват по окну
+11:40:58 vision   ok    поток запущен: 1440x900, цель 12 fps, взвод 1200 мс, сухой движок
+11:40:58 vision   ok    захват окна игры: 1024x768+413+24
+11:40:58 vision   ok    фокус: scan -> track (поплавок найден)
+11:40:59 brain    ok    КЛЁВ ПОДТВЕРЖДЁН t=1286 мс — СЕЙЧАС БЫ ПОДСЁК (режим ЖДАТЬ)
+11:40:59 act      warn  ворота: -permit -focus +resolution +mouse_idle +anchor +clip +overlap +limit
+11:40:59 act      dim     закрыто permit: режим ЖДАТЬ
+11:40:59 act      dim     закрыто focus: активное окно не содержит 'albion online client'
+11:40:59 act      dim   лимит сухих подсечек исчерпан
+11:41:00 verify   ok    МИНИ-ИГРА через 0 мс · полоса 534x36 @696,708 · проверка 56.0 мс
+11:41:00 vision   ok    фокус: track -> mini (мини-игра)
+11:41:00 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · паника shift+F4
+11:41:00 bot      err   ЛИМИТ подсечек исчерпан — авто-СТОП
+11:41:00 bot      dim   ЖДАТЬ: реальные клики запрещены — лимит
+11:41:00 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_114100.jsonl (36 кадров)
+11:41:00 vision   dim   поток остановлен: 48 кадров, сухих 0, реальных 0
+11:41:00 bot      dim   СТОП
+11:41:00 bot      dim   ЖДАТЬ: реальные клики запрещены
+11:41:00 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+11:41:00 vision   ok    поток запущен: 1440x900, цель 12 fps, взвод 1200 мс, сухой движок
+11:41:00 vision   ok    фокус: scan -> track (поплавок найден)
+11:41:01 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_114101.jsonl (10 кадров)
+11:41:01 vision   dim   поток остановлен: 10 кадров, сухих 0, реальных 0
+11:41:15 app      ok    Oliver-1 запущен: сухой движок v0.7 — кликов нет
+11:41:15 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+11:41:17 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+11:41:17 vision   ok    поток запущен: 1440x900, цель 12 fps, взвод 1200 мс, сухой движок
+11:41:17 vision   ok    захват окна игры: 1024x768+413+24
+11:41:17 vision   ok    фокус: scan -> track (поплавок найден)
+11:41:18 brain    ok    КЛЁВ ПОДТВЕРЖДЁН t=1110 мс — СЕЙЧАС БЫ ПОДСЁК (режим ЖДАТЬ)
+11:41:18 act      warn  ворота: -permit -focus +resolution +mouse_idle +anchor +clip +overlap +limit
+11:41:18 act      dim     закрыто permit: режим ЖДАТЬ
+11:41:18 act      dim     закрыто focus: активное окно не содержит 'albion online client'
+11:41:18 act      dim   лимит сухих подсечек исчерпан
+11:41:18 verify   ok    МИНИ-ИГРА через 0 мс · полоса 534x35 @696,708 · проверка 62.7 мс
+11:41:18 vision   ok    фокус: track -> mini (мини-игра)
+11:41:37 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · паника shift+F4
+11:41:37 bot      err   ЛИМИТ подсечек исчерпан — авто-СТОП
+11:41:37 bot      dim   ЖДАТЬ: реальные клики запрещены — лимит
+11:41:37 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_114137.jsonl (31 кадров)
+11:41:37 vision   dim   поток остановлен: 583 кадров, сухих 0, реальных 0
+11:41:37 bot      dim   СТОП
+11:41:58 data     ok    ОТЧЁТ ДЛЯ НЕЙРОСЕТИ: 33122 символов, 703 строк, скопирован (xclip)
+11:41:58 data     dim   отчёт сохранён: /home/jack/Apps/Oliver-1/logs/report/report_20261130_114158.txt
+11:49:39 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+11:49:39 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+11:49:39 vision   ok    захват окна игры: 1024x768+413+24
+11:49:39 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+11:49:39 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+11:49:41 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+11:49:41 bot      dim   ЖДАТЬ: реальные клики запрещены
+11:49:41 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_114941.jsonl (17 кадров)
+11:49:41 vision   dim   поток остановлен: 17 кадров, сухих 0, реальных 0, вне коридора 17
+11:49:41 bot      dim   СТОП
+11:49:50 app      ok    Oliver-1 запущен: сухой движок v0.7 — кликов нет
+11:49:50 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+11:49:50 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+11:49:53 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+11:49:53 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+11:49:53 vision   ok    захват окна игры: 1024x768+413+24
+11:49:53 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+11:49:59 brain    dim   якорь вернулся: bite (t=6026 мс)
+11:49:59 vision   ok    фокус: scan -> track (поплавок найден)
+11:50:00 brain    ok    КЛЁВ ПОДТВЕРЖДЁН t=6185 мс
+11:50:00 act      warn  ворота: -permit -focus +resolution +mouse_idle +anchor +clip +overlap +limit
+11:50:00 act      dim     закрыто permit: режим ЖДАТЬ
+11:50:00 act      dim     закрыто focus: активное окно не содержит 'albion'
+11:50:00 act      ok    СУХОЙ КЛИК: (1061,374) из (1191,294), 2 шага за 89 мс, пауза 157 мс, ЛКМ
+11:50:00 act      ok    СУХОЙ ПРОГОН: план подсечки 1, цель (1061,374)
+11:50:01 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=7823 мс)
+11:50:04 verify   dim   полосы не было за 4028 мс
+11:50:04 vision   ok    фокус: track -> scan (якорь потерян)
+11:50:15 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+11:50:50 brain    dim   якорь вернулся: bite (t=56178 мс)
+11:50:50 vision   ok    фокус: scan -> track (поплавок найден)
+11:50:50 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=56539 мс)
+11:50:50 vision   ok    фокус: track -> scan (якорь потерян)
+11:50:50 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_115050.jsonl (536 кадров)
+11:50:50 vision   dim   поток остановлен: 536 кадров, сухих 1, реальных 0, вне коридора 488
+11:50:50 bot      dim   СТОП
+11:50:51 bot      dim   ЖДАТЬ: реальные клики запрещены
+11:50:52 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+11:50:52 bot      dim   ЖДАТЬ: реальные клики запрещены
+11:50:53 bot      err   ПАНИКА: мгновенный СТОП
+11:50:53 bot      dim   ЖДАТЬ: реальные клики запрещены — паника
+11:51:01 data     ok    ОТЧЁТ ДЛЯ НЕЙРОСЕТИ: 33359 символов, 717 строк, скопирован (xclip)
+11:51:01 data     dim   отчёт сохранён: /home/jack/Apps/Oliver-1/logs/report/report_20261130_115101.txt
+11:51:04 ui       ok    журнал: «ОТЧЁТ» — 33359 символов выделено и скопировано (xclip)
+11:55:43 app      ok    Oliver-1 запущен: сухой движок v0.7 — кликов нет
+11:55:43 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+11:55:43 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+11:55:46 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+11:55:46 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+11:55:46 vision   ok    захват окна игры: 1024x768+413+24
+11:55:46 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+11:57:46 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+12:01:29 app      ok    Oliver-1 запущен: сухой движок v0.7 — кликов нет
+12:01:29 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+12:01:29 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+12:01:32 bot      dim   ЖДАТЬ: реальные клики запрещены
+12:01:35 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+12:01:35 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+12:01:35 vision   ok    захват окна игры: 1024x768+413+24
+12:01:35 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+12:01:40 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+12:02:17 bot      dim   ЖДАТЬ: реальные клики запрещены
+12:02:18 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+12:02:20 bot      err   ПАНИКА: мгновенный СТОП
+12:02:20 bot      dim   ЖДАТЬ: реальные клики запрещены — паника
+12:02:20 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_120220.jsonl (357 кадров)
+12:02:20 vision   dim   поток остановлен: 357 кадров, сухих 0, реальных 0, вне коридора 357
+12:02:20 bot      dim   СТОП
+12:02:34 data     ok    ОТЧЁТ ДЛЯ НЕЙРОСЕТИ: 31901 символов, 695 строк, скопирован (xclip)
+12:02:34 data     dim   отчёт сохранён: /home/jack/Apps/Oliver-1/logs/report/report_20261130_120234.txt
+12:06:14 app      ok    Oliver-1 запущен: сухой движок v0.7 — кликов нет
+12:06:14 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+12:06:14 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+12:07:15 app      ok    Oliver-1 запущен: сухой движок v0.7 — кликов нет
+12:07:15 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+12:07:15 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+12:07:20 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+12:07:20 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+12:07:20 vision   ok    захват окна игры: 1024x768+413+24
+12:07:20 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+12:07:21 vision   warn  коридор пуст 1254 мс — ищу по всему окну
+12:07:21 brain    dim   якорь вернулся: bite (t=1254 мс)
+12:07:21 vision   ok    фокус: scan -> track (поплавок найден)
+12:07:22 brain    ok    КЛЁВ ПОДТВЕРЖДЁН t=1413 мс
+12:07:22 act      warn  ворота: -permit +focus +resolution +mouse_idle +anchor -clip +overlap +limit
+12:07:22 act      dim     закрыто permit: режим ЖДАТЬ
+12:07:22 act      dim     закрыто clip: ROI обрезан краем
+12:07:22 act      ok    СУХОЙ КЛИК: (1090,371) из (675,189), 4 шага за 139 мс, пауза 207 мс, ЛКМ
+12:07:22 act      ok    СУХОЙ ПРОГОН: план подсечки 1, цель (1090,371)
+12:07:26 verify   dim   полосы не было за 4027 мс
+12:07:27 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+12:07:30 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_120730.jsonl (233 кадров)
+12:07:30 vision   dim   поток остановлен: 233 кадров, сухих 1, реальных 0, вне коридора 10
+12:07:30 bot      dim   СТОП
+12:07:43 bot      dim   ЖДАТЬ: реальные клики запрещены
+12:07:44 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+12:07:44 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+12:07:44 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+12:07:46 vision   warn  коридор пуст 1252 мс — ищу по всему окну
+12:07:46 brain    dim   якорь вернулся: bite (t=1252 мс)
+12:07:46 vision   ok    фокус: scan -> track (поплавок найден)
+12:07:46 brain    ok    КЛЁВ ПОДТВЕРЖДЁН t=1411 мс
+12:07:46 act      warn  ворота: -permit -focus +resolution +mouse_idle +anchor -clip +overlap +limit
+12:07:46 act      dim     закрыто permit: режим ЖДАТЬ
+12:07:46 act      dim     закрыто focus: активное окно не содержит 'albion'
+12:07:46 act      dim     закрыто clip: ROI обрезан краем
+12:07:46 act      ok    СУХОЙ КЛИК: (1090,371) из (626,12), 3 шага за 85 мс, пауза 179 мс, ЛКМ
+12:07:46 act      ok    СУХОЙ ПРОГОН: план подсечки 1, цель (1090,371)
+12:07:49 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_120749.jsonl (89 кадров)
+12:07:49 vision   dim   поток остановлен: 89 кадров, сухих 1, реальных 0, вне коридора 10
+12:07:49 bot      dim   СТОП
+12:07:50 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+12:07:50 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+12:07:50 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+12:07:52 vision   warn  коридор пуст 1255 мс — ищу по всему окну
+12:07:52 brain    dim   якорь вернулся: bite (t=1255 мс)
+12:07:52 vision   ok    фокус: scan -> track (поплавок найден)
+12:07:52 brain    ok    КЛЁВ ПОДТВЕРЖДЁН t=1415 мс
+12:07:52 act      warn  ворота: -permit +focus +resolution +mouse_idle +anchor -clip +overlap +limit
+12:07:52 act      dim     закрыто permit: режим ЖДАТЬ
+12:07:52 act      dim     закрыто clip: ROI обрезан краем
+12:07:52 act      ok    СУХОЙ КЛИК: (1113,367) из (733,155), 4 шага за 140 мс, пауза 228 мс, ЛКМ
+12:07:52 act      ok    СУХОЙ ПРОГОН: план подсечки 1, цель (1113,367)
+12:07:55 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_120755.jsonl (95 кадров)
+12:07:55 vision   dim   поток остановлен: 95 кадров, сухих 1, реальных 0, вне коридора 10
+12:07:55 bot      dim   СТОП
+12:07:58 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+12:07:58 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+12:07:58 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+12:07:59 vision   warn  коридор пуст 1254 мс — ищу по всему окну
+12:07:59 brain    dim   якорь вернулся: bite (t=1255 мс)
+12:07:59 vision   ok    фокус: scan -> track (поплавок найден)
+12:07:59 brain    ok    КЛЁВ ПОДТВЕРЖДЁН t=1414 мс
+12:07:59 act      warn  ворота: -permit +focus +resolution +mouse_idle +anchor -clip +overlap +limit
+12:07:59 act      dim     закрыто permit: режим ЖДАТЬ
+12:07:59 act      dim     закрыто clip: ROI обрезан краем
+12:07:59 act      ok    СУХОЙ КЛИК: (1113,367) из (733,155), 2 шага за 115 мс, пауза 154 мс, ЛКМ
+12:07:59 act      ok    СУХОЙ ПРОГОН: план подсечки 1, цель (1113,367)
+12:08:03 verify   dim   полосы не было за 4031 мс
+12:08:05 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_120805.jsonl (175 кадров)
+12:08:05 vision   dim   поток остановлен: 175 кадров, сухих 1, реальных 0, вне коридора 10
+12:08:05 bot      dim   СТОП
+12:11:35 app      ok    Oliver-1 запущен: сухой движок v0.7 — кликов нет
+12:11:35 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+12:11:35 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+12:11:37 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+12:11:38 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+12:11:38 vision   ok    захват окна игры: 1024x768+413+24
+12:11:38 brain    warn  ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+12:11:39 vision   warn  коридор пуст 1279 мс — ищу по всему окну
+12:11:40 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+12:12:14 data     ok    сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_121214.jsonl (288 кадров)
+12:12:14 vision   dim   поток остановлен: 288 кадров, сухих 0, реальных 0, вне коридора 10
+12:12:14 bot      dim   СТОП
+
+======================================================================
+== 14. ЖУРНАЛ В ПАМЯТИ (120 строк)
+======================================================================
+  12:11:35 app      Oliver-1 запущен: сухой движок v0.7 — кликов нет
+  12:11:35 app      заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+  12:11:35 ui       хоткеи (record): run=F1, mode=F2, panic=F3
+  12:11:37 bot      СТАРТ: режим ЖДАТЬ — ни одного клика
+  12:11:38 vision   поток запущен: 1440x900, взвод 1200 мс
+  12:11:38 vision   захват окна игры: 1024x768+413+24
+  12:11:38 brain    ПОТЕРЯ ЯКОРЯ: красного нет (t=0 мс)
+  12:11:39 vision   коридор пуст 1279 мс — ищу по всему окну
+  12:11:40 bot      ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 0 · F3 паника
+  12:12:14 data     сессия записана: /home/jack/Apps/Oliver-1/logs/sessions/s_20261130_121214.jsonl (288 кадров)
+  12:12:14 vision   поток остановлен: 288 кадров, сухих 0, реальных 0, вне коридора 10
+  12:12:14 bot      СТОП
+
+======================================================================
+== 15. ДЕРЕВО ФАЙЛОВ
+======================================================================
+       722  PROVENANCE.txt
+      2003  config.json
+       816  oliver.py
+        84  requirements.txt
+       605  start.sh
+         0  act/__init__.py
+      2229  act/gates.py
+      8144  act/hotkeys.py
+      4264  act/mouse.py
+      6119  act/panic.py
+      1676  act/verify.py
+      2234  act/winfind.py
+      1944  act/xstate.py
+         0  app/__init__.py
+       361  app/aim.py
+      1740  app/bus.py
+      2737  app/config.py
+       629  app/context.py
+      3727  app/focus.py
+      1314  app/gamewin.py
+     19128  app/loop.py
+      2982  app/ray.py
+     12767  app/report.py
+      1337  app/session.py
+         0  brain/__init__.py
+      4045  brain/trigger.py
+         0  data/__init__.py
+      1383  data/sets.py
+      1279  data/times.py
+       273  logs/verify_gate.json
+      1299  logs/backup_v06/config.json
+      1299  logs/backup_v06b/config.json
+      1369  logs/backup_v09/config.json
+      1376  logs/backup_v11/config.json
+      1655  logs/backup_v12/config.json
+      1698  logs/backup_v13/config.json
+      1882  logs/backup_v13d/config.json
+      1882  logs/backup_v14/config.json
+      1906  logs/backup_v15/config.json
+      1925  logs/backup_v16/config.json
+      1982  logs/backup_v17/config.json
+      1449  tools/focus_test.py
+      2850  tools/gaps.py
+      1999  tools/gates_test.py
+      5033  tools/replay.py
+       864  tools/report.py
+      5504  tools/session.py
+      4615  tools/verify.py
+      1853  tools/watch.py
+         0  ui/__init__.py
+      1599  ui/clip.py
+       424  ui/image.py
+      7915  ui/logs_window.py
+     14925  ui/main_window.py
+      7162  ui/preview.py
+      1670  ui/settings_window.py
+      8437  ui/themes.py
+       405  ui/tokens.py
+         0  ui/tabs_app/__init__.py
+      2260  ui/tabs_app/appearance.py
+         0  ui/tabs_bot/__init__.py
+      4176  ui/tabs_bot/act.py
+      5843  ui/tabs_bot/capture.py
+      1656  ui/tabs_bot/params.py
+      4896  ui/tabs_bot/ray.py
+         0  vision/__init__.py
+      3185  vision/bar.py
+      1344  vision/blobs.py
+       898  vision/capture.py
+      7147  vision/core_legacy.py
+      1754  vision/engine.py
+      1143  vision/fast.py
+       730  vision/hsv.py
+      5656  vision/hsvstat.py
+       761  vision/legacy.py
+      1355  vision/masks.py
+      4339  vision/palette.py
+      1051  vision/render.py
+
+======================================================================
+== 16. PROVENANCE.txt (из чего собрана копия vision/)
+======================================================================
+OLIVER-1 PROVENANCE v1 — из чего собрана копия
+дата=2026-11-30T02:57:27
+источник=/home/jack/Apps/Andy-8 (локальная папка, git-репо там нет)
+python=3.12.3
+numpy=2.5.5 scipy=1.18.1
+
+9fe02571f577d5e3  data/sets.py
+e3b0c44298fc1c14  vision/__init__.py
+82f1aa83341a73e1  vision/bar.py
+0fc39a0412da8624  vision/blobs.py
+14e76377e10fd3cf  vision/capture.py
+5c0fec65016f95a8  vision/core_legacy.py
+7b64d7e63f37bfa0  vision/engine.py
+d8db3516e0dcf34b  vision/fast.py
+777928c4012c2308  vision/hsv.py
+640435c7b604f9f6  vision/hsvstat.py
+eeb1a13cccf37d31  vision/legacy.py
+667debf1e2720be2  vision/masks.py
+52ec8cc8c4ebc54f  vision/palette.py
+5d807f6dba9199e8  vision/render.py
+
+======================================================================
+== 17. ПРАВИЛА РАБОТЫ (соглашение с ассистентом)
+======================================================================
+  · мерить, не гадать: идеи помечать [ГИП], замеры [ЗАМЕР], слова [СЛОВ]
+  · время в мс + monotonic, не в кадрах
+  · ввод напрямую X11 (XTest), без pyautogui
+  · один модуль на CLI и GUI
+  · патчи идемпотентные, с маркером и assert, бекап до правок
+  · Andy и Oliver одновременно не запускать
+  · ничего не удаляем — паркуем
+  · команды готовые, по шагам, до строки === ГОТОВО ===
+  · локальные файлы — источник истины (репо может отставать)
+  · пользователь новичок, общение по-русски, неформально
+
+  открытое: живых эпизодов мало; паника на Pause работает, но далеко,
+  shift+F4 свободна — kombinация ещё не реализована в act/panic;
+  реальный клик не включён; привязка ROI к окну игры не сделана.

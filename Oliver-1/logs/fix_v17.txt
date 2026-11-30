@@ -1,0 +1,19 @@
+python: ./venv/bin/python
+=== 1. ПАТЧ v17: коридор — не стена, а подсказка ===
+app/loop.py : уже — пропускаю
+config: ray.give_ms=1200
+=== 2. COMPILEALL + РЕГРЕССИЯ ===
+compileall: OK
+ФОКУС OK: scan→track→mini→scan, TRACK 96x96, fps scan/track/mini = 8/30/30
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+=== 3. ЖИВОЙ ТЕСТ ПРЕВЬЮ (правильный Tk-родитель) ===
+Traceback (most recent call last):
+  File "<stdin>", line 10, in <module>
+  File "/home/jack/Apps/Oliver-1/ui/preview.py", line 38, in __init__
+    self.canvas = tk.Canvas(self, highlightthickness=0, bd=0, bg=P["deep"])
+                                                                 ~^^^^^^^^
+KeyError: 'deep'
+
+=== ГОТОВО ===

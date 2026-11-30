@@ -1,0 +1,18 @@
+python: ./venv/bin/python
+=== 1. FOCUS v1: чистая логика экран→поплавок→мини-игра ===
+записан app/focus.py
+=== 2. ТЕСТ ФОКУСА (офлайн, без X11) ===
+записан tools/focus_test.py
+=== 3. ПАТЧ v13: триггер по времени + конфиг + цикл ===
+brain/trigger.py : пропатчен
+app/config.py : пропатчен
+app/loop.py : пропатчен
+config.json: focus + need_ms=140 записаны
+
+=== 4. COMPILEALL + ТЕСТЫ ===
+compileall: OK
+Traceback (most recent call last):
+  File "/home/jack/Apps/Oliver-1/tools/focus_test.py", line 24, in <module>
+    assert mode == want, "t=%d: ждали %s, получили %s" % (t, want, mode)
+           ^^^^^^^^^^^^
+AssertionError: t=1800: ждали scan, получили mini

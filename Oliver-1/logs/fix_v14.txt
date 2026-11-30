@@ -1,0 +1,40 @@
+python: ./venv/bin/python
+=== 1. LOOP v6: коридор-фильтр + лимит 0=без лимита ===
+loop v6 записан
+=== 2. MAIN v5: F1/F2/F3 + полоса режима + лимит 0=без лимита ===
+main v5 записан
+=== 3. SETTINGS v5 (вкладки + прокрутка) ===
+settings v5 записан
+=== 4. PREVIEW v4: курсор + жёлтый луч + зона ===
+preview v4 записан
+=== 5. VERIFY v1.1: верхняя граница ширины (ложный зелёный UI) ===
+act/verify.py : уже — пропускаю
+config: луч ВКЛ, жёлтый луч, focus=albion, limit=0, verify.max_w=400, F1/F2/F3
+=== 6. COMPILEALL + ТЕСТЫ ===
+compileall: OK
+ФОКУС OK: scan→track→mini→scan, TRACK 96x96, fps scan/track/mini = 8/30/30
+  limit         закрыто    OK ['limit']
+ТЕСТ ВОРОТ ПРОЙДЕН: 9 случаев, каждый закрывает свои ворота
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+  размер найденной полосы: w мин 155, h мин 26 (порог w>=60, h>=4)
+отчёт: logs/verify_gate.json
+ГЕЙТ ПРОЙДЕН: ложных ноль, промахов ноль — признак мини-игры годен
+=== 7. ХОТКЕИ: какой бэкенд встал (F1/F2/F3) ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/jack/Apps/Oliver-1/act/hotkeys.py", line 10, in <module>
+    from Xlib import X, XK, display, error, rq
+ImportError: cannot import name 'rq' from 'Xlib' (/home/jack/.local/lib/python3.12/site-packages/Xlib/__init__.py)
+=== 8. ДИАГНОСТИКА КНОПОК (клики ЗАПРЕЩЕНЫ для теста) ===
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "/home/jack/Apps/Oliver-1/ui/main_window.py", line 9, in <module>
+    from act.hotkeys import Hotkeys
+  File "/home/jack/Apps/Oliver-1/act/hotkeys.py", line 10, in <module>
+    from Xlib import X, XK, display, error, rq
+ImportError: cannot import name 'rq' from 'Xlib' (/home/jack/.local/lib/python3.12/site-packages/Xlib/__init__.py)
+
+=== ГОТОВО ===

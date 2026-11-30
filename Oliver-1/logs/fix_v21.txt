@@ -1,0 +1,11 @@
+python: ./venv/bin/python
+=== 1. CASTBAR v1: признак заброса = широкая красная полоса заряда ===
+castbar записан
+=== 2. LOOP v8: автомат AIM→CAST→HUNT→TRACK→MINI→AIM ===
+Traceback (most recent call last):
+  File "/home/jack/Apps/Oliver-1/logs/patch_v21.py", line 13, in <module>
+    rep("        self._gate_off = False; self._out_since = None\n        self.scenery = 0",
+  File "/home/jack/Apps/Oliver-1/logs/patch_v21.py", line 9, in rep
+    assert s.count(old) == 1, "loop: %s (найдено %d)" % (name, s.count(old))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: loop: init cast (найдено 0)

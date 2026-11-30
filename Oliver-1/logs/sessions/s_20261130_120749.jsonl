@@ -1,0 +1,89 @@
+{"t_ms": 0.1, "st": "lost"}
+{"t_ms": 125.2, "st": "lost"}
+{"t_ms": 250.3, "st": "lost"}
+{"t_ms": 375.6, "st": "lost"}
+{"t_ms": 501.4, "st": "lost"}
+{"t_ms": 626.5, "st": "lost"}
+{"t_ms": 751.8, "st": "lost"}
+{"t_ms": 877.0, "st": "lost"}
+{"t_ms": 1002.2, "st": "lost"}
+{"t_ms": 1127.4, "st": "lost"}
+{"t_ms": 1252.5, "st": "bite", "n": 35348, "total": 0, "blob": 0, "by": 344, "bite": true}
+{"t_ms": 1377.6, "st": "bite", "n": 987, "total": 0, "blob": 0, "by": 76, "bite": true}
+{"t_ms": 1411.5, "st": "bite", "n": 2737, "total": 0, "blob": 0, "by": 88, "bite": true}
+{"t_ms": 1494.4, "st": "bite", "n": 2683, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1528.0, "st": "bite", "n": 2935, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1561.5, "st": "bite", "n": 3195, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1625.9, "st": "bite", "n": 3248, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1661.2, "st": "bite", "n": 3278, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1694.6, "st": "bite", "n": 3301, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1728.4, "st": "bite", "n": 3335, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1814.8, "st": "bite", "n": 3366, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1848.6, "st": "bite", "n": 3416, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1882.5, "st": "bite", "n": 3450, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1985.7, "st": "bite", "n": 3473, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2019.4, "st": "bite", "n": 3481, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2053.3, "st": "bite", "n": 3484, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2133.2, "st": "bite", "n": 3474, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2166.9, "st": "bite", "n": 3468, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2200.4, "st": "bite", "n": 3406, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2233.8, "st": "bite", "n": 3399, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2321.2, "st": "bite", "n": 3402, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2354.7, "st": "bite", "n": 3402, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2388.3, "st": "bite", "n": 3408, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2464.9, "st": "bite", "n": 3409, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2498.4, "st": "bite", "n": 3403, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2532.0, "st": "bite", "n": 3397, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2565.5, "st": "bite", "n": 3469, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2651.8, "st": "bite", "n": 3465, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2685.3, "st": "bite", "n": 3271, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2719.1, "st": "bite", "n": 3313, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2804.4, "st": "bite", "n": 3397, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2838.2, "st": "bite", "n": 3419, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2872.1, "st": "bite", "n": 3432, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2944.8, "st": "bite", "n": 3430, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 2980.6, "st": "bite", "n": 3437, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 3014.3, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 3048.3, "st": "bite", "n": 2737, "total": 0, "blob": 0, "by": 58, "bite": true}
+{"t_ms": 3160.6, "st": "bite", "n": 3092, "total": 0, "blob": 0, "by": 71, "bite": true}
+{"t_ms": 3194.2, "st": "bite", "n": 2999, "total": 0, "blob": 0, "by": 77, "bite": true}
+{"t_ms": 3227.6, "st": "bite", "n": 3031, "total": 0, "blob": 0, "by": 77, "bite": true}
+{"t_ms": 3304.3, "st": "bite", "n": 3281, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 3337.9, "st": "bite", "n": 3262, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 3371.4, "st": "bite", "n": 3245, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 3404.9, "st": "bite", "n": 3230, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 3488.7, "st": "bite", "n": 3774, "total": 0, "blob": 0, "by": 86, "bite": true}
+{"t_ms": 3522.2, "st": "bite", "n": 3751, "total": 0, "blob": 0, "by": 87, "bite": true}
+{"t_ms": 3556.0, "st": "bite", "n": 3764, "total": 0, "blob": 0, "by": 83, "bite": true}
+{"t_ms": 3639.1, "st": "bite", "n": 3394, "total": 0, "blob": 0, "by": 87, "bite": true}
+{"t_ms": 3672.9, "st": "bite", "n": 3681, "total": 0, "blob": 0, "by": 84, "bite": true}
+{"t_ms": 3706.3, "st": "bite", "n": 4024, "total": 0, "blob": 0, "by": 84, "bite": true}
+{"t_ms": 3781.4, "st": "bite", "n": 3662, "total": 0, "blob": 0, "by": 89, "bite": true}
+{"t_ms": 3816.6, "st": "bite", "n": 3729, "total": 0, "blob": 0, "by": 76, "bite": true}
+{"t_ms": 3851.0, "st": "bite", "n": 3474, "total": 0, "blob": 0, "by": 84, "bite": true}
+{"t_ms": 3884.4, "st": "bite", "n": 3335, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 3971.7, "st": "bite", "n": 4068, "total": 0, "blob": 0, "by": 95, "bite": true}
+{"t_ms": 4005.3, "st": "bite", "n": 2416, "total": 0, "blob": 0, "by": 69, "bite": true}
+{"t_ms": 4039.2, "st": "bite", "n": 2922, "total": 0, "blob": 0, "by": 85, "bite": true}
+{"t_ms": 4128.5, "st": "bite", "n": 3175, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4162.1, "st": "bite", "n": 3274, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4196.0, "st": "bite", "n": 3364, "total": 0, "blob": 0, "by": 81, "bite": true}
+{"t_ms": 4297.6, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4332.2, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4365.7, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4435.7, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4469.2, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4502.7, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4536.1, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4598.0, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4631.5, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4665.0, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4698.6, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4759.8, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4795.6, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4829.4, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4863.1, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4919.5, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4953.2, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 4986.7, "st": "bite", "n": 3441, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 5020.2, "st": "bite", "n": 3442, "total": 0, "blob": 0, "by": 82, "bite": true}

@@ -1,0 +1,8 @@
+ui/tabs_bot/capture.py : пропатчен
+Traceback (most recent call last):
+  File "/home/jack/Apps/Oliver-1/logs/patch_v13b.py", line 38, in <module>
+    edit("ui/preview.py", "OLIVER-PREVIEW v3.1", [
+  File "/home/jack/Apps/Oliver-1/logs/patch_v13b.py", line 7, in edit
+    assert s.count(old) == 1, path + ": якорь: " + old[:60]
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ui/preview.py: якорь:         self.reg_lab.configure(text="источник: %s · кадр %d×

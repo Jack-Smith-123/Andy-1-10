@@ -1,58 +1,51 @@
-"""OLIVER-LOOP v3.2: рабочий поток + СУХОЙ движок решений.
-Захват+анализ в потоке, Tk читает результат. Путь кадра как в реплее.
-v3: на fire — ворота act/gates + сухой план мыши act/mouse (dry_run),
-затем окно VERIFY: ищем полосу мини-игры (в сухом прогоне кликаешь ТЫ).
-Реальных кликов НЕТ: act.enabled=False, dry_run=True.
+"""OLIVER-LOOP v8: AIM→CAST→HUNT→TRACK→MINI→AIM.
+До заброса поплавок НЕ ищем (иначе цепляется за персонажа/удочку).
+Заброс виден по красной полосе заряда; когда её отпустили — луч ЗАМОРАЖИВАЕТСЯ
+и поплавок ищется только в этом коридоре (курсор потом можно двигать).
+VERIFY ищет полосу мини-игры; после мини-игры — снова AIM.
 """
-import re
 import threading
 import time
 from collections import deque
 import numpy as np
+from app import gamewin, ray
+from app.focus import Focus
 from app.session import Session
 from brain.trigger import Trigger
-from vision import engine
+from vision import engine, scan, castbar
 from vision.capture import Capture
-from app import gamewin
 from act import gates, mouse, verify, winfind, xstate
+
 
 class Loop:
     def __init__(self, cfg, bus):
-        self.cfg = cfg
-        self.bus = bus
+        self.cfg = cfg; self.bus = bus
         self.session = Session()
-        self.tr = None
-        self.mon = None
-        self.error = None
-        self.frames = 0
-        self.fps = 0.0
-        self.grab_ms = 0.0
-        self.analyze_ms = 0.0
-        self.work_ms = 0.0
-        self.states = deque(maxlen=600)
-        self.events = deque(maxlen=200)
+        self.tr = None; self.mon = None; self.error = None
+        self.frames = 0; self.fps = 0.0
+        self.grab_ms = self.analyze_ms = self.work_ms = 0.0
+        self.dt_min = 0.0; self.dt_fast = 0
+        self.states = deque(maxlen=600); self.events = deque(maxlen=200)
         self.latest = None
-        self._lock = threading.Lock()
-        self._stop = threading.Event()
-        self._thread = None
-        self._seen = 0
-        self._prev = None
-        self.dry_strikes = 0
+        self._lock = threading.Lock(); self._stop = threading.Event(); self._thread = None
+        self._seen = 0; self._prev = None
+        self.dry_strikes = 0; self.real_strikes = 0
         self.gate_last = None
-        self.verify_events = deque(maxlen=100)
-        self._verify_until = 0.0
-        self._verify_from = 0.0
-        self._verify_next = 0.0
+        self.verify_events = deque(maxlen=100); self.verify_ms = 0.0
+        self._verify_until = self._verify_from = self._verify_next = 0.0
         self._verify_reg = None
-        self._last_ptr = None
-        self._last_move_ms = -1e9
-        self._last_anchor_ms = -1e9
+        self._last_ptr = None; self._last_move_ms = -1e9; self._last_anchor_ms = -1e9
         self._prev_fires = 0
-        self.m = None
-        self.win_rects = []
-        self.verify_ms = 0.0
-        self.real_strikes = 0
-        self.phase = "idle"
+        self.m = None; self.win_rects = []; self.phase = "idle"; self.bot_moving = False
+        self.geom = None; self.outside = 0; self.scenery = 0
+        self.target = None; self.reg_now = None
+        self.focus = None; self.mode = "scan"; self.fps_now = 0
+        self._mini_band = None; self._r_now = None
+        self._gw = None; self._gw_ok = False; self._win = None; self._win_at = 0.0
+        self.pv_base = None; self._pv_at = 0.0
+        self._gate_off = False; self._out_since = None
+        self.cast_state = "aim"; self._frozen = None
+        self._cast_gone = None; self._hunt_since = None; self._cast_bar = None
 
     @property
     def active(self):
@@ -61,24 +54,21 @@ class Loop:
     def start(self):
         if self.active:
             return False
-        self.error = None
-        self.frames = 0
-        self.fps = 0.0
-        self.states.clear()
-        self.events.clear()
-        self.session.reset()
-        self._seen = 0
-        self._prev = None
-        self.dry_strikes = 0
-        self.gate_last = None
-        self.verify_events.clear()
-        self.real_strikes = 0
-        self.phase = "idle"
-        self._verify_from = 0.0
-        self._last_ptr = None
-        self._last_move_ms = -1e9
-        self._last_anchor_ms = -1e9
-        self._prev_fires = 0
+        self.error = None; self.frames = 0; self.fps = 0.0
+        self.dt_min = 0.0; self.dt_fast = 0
+        self.states.clear(); self.events.clear(); self.session.reset()
+        self._seen = 0; self._prev = None
+        self.dry_strikes = 0; self.real_strikes = 0; self.gate_last = None
+        self.verify_events.clear(); self.phase = "idle"
+        self._verify_from = 0.0; self._mini_band = None; self._r_now = None
+        self._last_ptr = None; self._last_move_ms = -1e9; self._last_anchor_ms = -1e9
+        self._prev_fires = 0; self.outside = 0; self.scenery = 0; self.target = None
+        self.mode = "scan"; self.pv_base = None; self._pv_at = 0.0
+        self._gate_off = False; self._out_since = None
+        self.cast_state = "aim"; self._frozen = None
+        self._cast_gone = None; self._hunt_since = None; self._cast_bar = None
+        if self.focus is not None:
+            self.focus.reset()
         with self._lock:
             self.latest = None
         self._stop.clear()
@@ -90,7 +80,10 @@ class Loop:
         self._stop.set()
         t = self._thread
         if t is not None and t.is_alive():
-            t.join(timeout=2.0)
+            t.join(timeout=3.0)
+            if t.is_alive():
+                self.bus.log("vision", "поток не встал за 3 с — второй не запускаю", "err")
+                return
         self._thread = None
 
     def take(self):
@@ -104,65 +97,82 @@ class Loop:
             return
         if st in ("lost", "noise"):
             self.bus.log("brain", "%s (t=%.0f мс)" % (
-                "ПОТЕРЯ ЯКОРЯ: красного нет" if st == "lost" else "мелкий якорь: n < min_n",
-                t_ms), "warn")
+                "ПОТЕРЯ ЯКОРЯ: красного нет" if st == "lost" else "мелкий якорь", t_ms), "warn")
         elif prev in ("lost", "noise"):
             self.bus.log("brain", "якорь вернулся: %s (t=%.0f мс)" % (st, t_ms), "dim")
 
     def _drain_events(self):
         ev = self.tr.events
         while self._seen < len(ev):
-            t_ms, name = ev[self._seen]
-            self._seen += 1
+            t_ms, name = ev[self._seen]; self._seen += 1
             self.events.append((t_ms, name))
             if name == "fire":
-                self.bus.log("brain",
-                    "КЛЁВ ПОДТВЕРЖДЁН t=%.0f мс — СЕЙЧАС БЫ ПОДСЁК (режим ЖДАТЬ)" % t_ms, "ok")
+                self.bus.log("brain", "КЛЁВ ПОДТВЕРЖДЁН t=%.0f мс" % t_ms, "ok")
             else:
-                self.bus.log("brain", "взвод готов снова t=%.0f мс (покой %.0f мс)"
-                    % (t_ms, self.tr.calm_ms), "dim")
-
-    def _region(self, cap):
-        """OLIVER-REGION-SOURCE v1: окно игры / луч / фиксированная область."""
-        mon = [int(self.mon["width"]), int(self.mon["height"])]
-        src = self.cfg.get("screen", {}).get("source", "window")
-        gw = getattr(self, "_gw", None)
-        if gw is None:
-            gw = self._gw = gamewin.GameWin(self.cfg)
-        if src == "ray":
-            try:
-                from app import ray
-                now = time.monotonic()
-                if now - getattr(self, "_win_at", 0.0) > 2.0:
-                    self._win_at = now
-                    self._win = gw.get(force=True)
-                g = ray.solve(self.cfg, mon, self._last_ptr, self._win)
-                self.geom = g
-                if g:
-                    return g["reg"]
-            except Exception as e:
-                self.bus.log("vision", "луч недоступен: %s" % e, "warn")
-        else:
-            self.geom = None
-        if src == "window":
-            reg = gw.region(mon)
-            if reg:
-                if not getattr(self, "_gw_ok", False):
-                    self._gw_ok = True
-                    self.bus.log("vision", "захват окна игры: %dx%d+%d+%d"
-                        % (reg["width"], reg["height"], reg["left"], reg["top"]), "ok")
-                return reg
-            if getattr(self, "_gw_ok", True):
-                self._gw_ok = False
-                self.bus.log("vision", "окно игры не найдено — беру область из настроек", "warn")
-        return cap.region(self.cfg)
+                self.bus.log("brain", "взвод готов снова t=%.0f мс" % t_ms, "dim")
 
     def _overlap(self, sx, sy):
-        """Только ЖИВЫЕ окна: rects публикует UI каждый тик (publish_rects)."""
         for name, x0, y0, x1, y1 in self.win_rects:
             if x0 <= sx < x1 and y0 <= sy < y1:
                 return True
         return False
+
+    def _ray_geom(self, mon):
+        if not self.cfg.get("ray", {}).get("on", True):
+            return None
+        now = time.monotonic()
+        if now - self._win_at > 1.5:
+            self._win_at = now
+            if self._gw is None:
+                self._gw = gamewin.GameWin(self.cfg)
+            self._win = self._gw.get(force=True)
+        try:
+            return ray.solve(self.cfg, mon, self._last_ptr, self._win)
+        except Exception:
+            return None
+
+    def _wide_region(self, cap):
+        mon = [int(self.mon["width"]), int(self.mon["height"])]
+        if self._gw is None:
+            self._gw = gamewin.GameWin(self.cfg)
+        if self.cfg.get("screen", {}).get("source", "window") == "window":
+            reg = self._gw.region(mon)
+            if reg:
+                if not self._gw_ok:
+                    self._gw_ok = True
+                    self.bus.log("vision", "захват окна игры: %dx%d+%d+%d"
+                                 % (reg["width"], reg["height"], reg["left"], reg["top"]), "ok")
+                return reg
+            if self._gw_ok:
+                self._gw_ok = False
+                self.bus.log("vision", "окно игры не найдено — беру область из настроек", "warn")
+        return cap.region(self.cfg)
+
+    def _region(self, cap):
+        mon = [int(self.mon["width"]), int(self.mon["height"])]
+        self.geom = self._ray_geom(mon)
+        wide = self._wide_region(cap)
+        if self.focus is None:
+            self.focus = Focus(self.cfg)
+        anchor = None
+        r0, reg0 = self._r_now, self.reg_now
+        if r0 is not None and reg0:
+            anchor = (reg0["left"] + int(r0["cx"]), reg0["top"] + int(r0["by"]))
+        prev = self.focus.mode
+        mode, reg, fps = self.focus.update(
+            time.monotonic() * 1000.0, mon, wide,
+            anchor=anchor, band=self._mini_band, verify_open=bool(self._verify_from))
+        if prev == "mini" and mode != "mini":
+            if self.tr is not None:
+                self.tr.reset()
+            self._prev_fires = 0; self._mini_band = None; self.phase = "idle"
+            self.cast_state = "aim"; self._frozen = None
+            self.bus.log("vision", "мини-игра кончилась — жду новый заброс", "dim")
+        if mode != prev:
+            self._gate_off = False; self._out_since = None
+            self.bus.log("vision", "фокус: %s -> %s (%s)" % (prev, mode, self.focus.why), "ok")
+        self.mode, self.fps_now = mode, fps
+        return reg or wide
 
     def _wide_reg(self):
         a = self.cfg.get("act", {})
@@ -171,8 +181,7 @@ class Loop:
             ws = winfind.find(a.get("focus_match", "albion"))
             if ws:
                 w = ws[0]
-                x = max(0, min(int(w["x"]), mw - 1))
-                y = max(0, min(int(w["y"]), mh - 1))
+                x = max(0, min(int(w["x"]), mw - 1)); y = max(0, min(int(w["y"]), mh - 1))
                 return {"left": x, "top": y,
                         "width": max(40, min(int(w["w"]), mw - x)),
                         "height": max(40, min(int(w["h"]), mh - y))}
@@ -187,14 +196,14 @@ class Loop:
         sx = int(reg["left"]) + int(r["cx"])
         sy = int(reg["top"]) + int(r["by"]) + int(a.get("click_dy", 3))
         mon = [int(self.mon["width"]), int(self.mon["height"])]
+        armed_now = bool(a.get("enabled")) and not a.get("dry_run", True)
         state = dict(
             permit=("act" if a.get("enabled") else "wait"),
-            focus=xr.active(),
-            mon=mon, mon_was=self.cfg["screen"].get("mon") or mon,
+            focus=xr.active(), mon=mon, mon_was=self.cfg["screen"].get("mon") or mon,
             mouse_idle_ms=t_ms - self._last_move_ms,
             anchor_age_ms=t_ms - self._last_anchor_ms,
-            lost=False, clip=bool(r.get("clip")),
-            overlap=self._overlap(sx, sy), strikes=self.dry_strikes)
+            lost=False, clip=bool(r.get("clip")), overlap=self._overlap(sx, sy),
+            strikes=(self.real_strikes if armed_now else self.dry_strikes))
         ok, verdicts = gates.check(state, self.cfg)
         self.gate_last = (ok, verdicts)
         self.bus.log("act", "ворота: %s" % " ".join(
@@ -202,23 +211,25 @@ class Loop:
         for n, g, why in verdicts:
             if not g:
                 self.bus.log("act", "  закрыто %s: %s" % (n, why), "dim")
-        lim = int(a.get("limit", 3))
-        armed = bool(a.get("enabled")) and not a.get("dry_run", True) and ok
-        if armed:
-            if self.real_strikes < lim:
-                self.m.strike(sx, sy)
-                self.real_strikes += 1
-                self.phase = "struck"
-                self.bus.log("act", "ПОДСЕЧКА %d/%d: клик (%d,%d)"
-                    % (self.real_strikes, lim, sx, sy), "warn")
+        lim = int(a.get("limit", 0))
+        if armed_now and ok:
+            if lim <= 0 or self.real_strikes < lim:
+                self.bot_moving = True
+                try:
+                    self.m.strike(sx, sy)
+                finally:
+                    self.bot_moving = False
+                self._last_ptr = None
+                self.real_strikes += 1; self.phase = "struck"
+                self.bus.log("act", "ПОДСЕЧКА %d%s: клик (%d,%d)"
+                             % (self.real_strikes, "" if lim <= 0 else "/%d" % lim, sx, sy), "warn")
             else:
                 self.bus.log("act", "лимит подсечек %d исчерпан" % lim, "warn")
         elif a.get("dry_run", True):
-            if self.dry_strikes < lim:
-                self.m.strike(sx, sy)
-                self.dry_strikes += 1
-                self.bus.log("act", "СУХОЙ ПРОГОН: план подсечки %d/%d, цель (%d,%d)"
-                    % (self.dry_strikes, lim, sx, sy), "ok")
+            if lim <= 0 or self.dry_strikes < lim:
+                self.m.strike(sx, sy); self.dry_strikes += 1
+                self.bus.log("act", "СУХОЙ ПРОГОН: план подсечки %d, цель (%d,%d)"
+                             % (self.dry_strikes, sx, sy), "ok")
             else:
                 self.bus.log("act", "лимит сухих подсечек исчерпан", "dim")
         else:
@@ -232,8 +243,7 @@ class Loop:
         if not self._verify_from:
             return
         if t_ms > self._verify_until:
-            self.bus.log("verify", "полосы не было за %.0f мс (в сухом прогоне кликаешь ты; если не кликал — ожидаемо)"
-                % (t_ms - self._verify_from), "dim")
+            self.bus.log("verify", "полосы не было за %.0f мс" % (t_ms - self._verify_from), "dim")
             self._verify_from = 0.0
             return
         if t_ms < self._verify_next or not self._verify_reg:
@@ -249,11 +259,12 @@ class Loop:
             return
         self.verify_ms = (time.perf_counter() - v0) * 1000.0
         if b["found"]:
-            self.bus.log("verify", "МИНИ-ИГРА через %.0f мс · полоса %dx%d @%d,%d · проверка %.1f мс"
-                % (t_ms - self._verify_from, b["w"], b["h"],
-                   self._verify_reg["left"] + b["x0"],
-                   self._verify_reg["top"] + b["y0"], self.verify_ms), "ok")
+            vr = self._verify_reg
+            self.bus.log("verify", "МИНИ-ИГРА через %.0f мс · полоса %dx%d · проверка %.1f мс"
+                         % (t_ms - self._verify_from, b["w"], b["h"], self.verify_ms), "ok")
             self.verify_events.append((t_ms, "mini", b["w"], b["h"]))
+            self._mini_band = (vr["left"] + b["x0"], vr["top"] + b["y0"],
+                               vr["left"] + b["x1"], vr["top"] + b["y1"])
             self._verify_from = 0.0
             self.phase = "minigame"
 
@@ -269,21 +280,26 @@ class Loop:
         if self.cfg.get("guard", {}).get("resolution", True):
             if not was:
                 self.cfg["screen"]["mon"] = now_mon
-                self.bus.log("vision", "разрешение зафиксировано: %dx%d" % tuple(now_mon), "ok")
             elif list(was) != now_mon:
-                self.error = ("разрешение изменилось: было %dx%d, стало %dx%d — прицелься заново"
-                    % (was[0], was[1], now_mon[0], now_mon[1]))
-                return
+                self.cfg["screen"]["mon"] = now_mon
+                self.bus.log("vision", "разрешение %dx%d -> %dx%d: подстроился"
+                             % (was[0], was[1], now_mon[0], now_mon[1]), "warn")
         self.tr = Trigger(self.cfg["trigger"])
         self.m = mouse.Mouse(self.cfg, self.bus)
         xr = xstate.XRead()
-        t0 = time.monotonic()
-        last = None
-        self.bus.log("vision", "поток запущен: %dx%d, цель %d fps, взвод %.0f мс, сухой движок"
-            % (now_mon[0], now_mon[1], int(self.cfg["screen"]["fps"]), self.tr.rearm_ms), "ok")
+        t0 = time.monotonic(); last = None
+        self.bus.log("vision", "поток запущен: %dx%d, взвод %.0f мс"
+                     % (now_mon[0], now_mon[1], self.tr.rearm_ms), "ok")
         try:
             while not self._stop.is_set():
                 w0 = time.perf_counter()
+                t_ms = (time.monotonic() - t0) * 1000.0
+                ptr = xr.pointer()
+                if ptr:
+                    if not self.bot_moving:
+                        if self._last_ptr is None or abs(ptr[0]-self._last_ptr[0])+abs(ptr[1]-self._last_ptr[1]) > 2:
+                            self._last_move_ms = t_ms
+                    self._last_ptr = ptr
                 try:
                     reg = self._region(cap)
                     im = cap.grab(reg)
@@ -292,26 +308,87 @@ class Loop:
                     self.error = "захват сорвался: %s" % e
                     break
                 w1 = time.perf_counter()
-                try:
-                    r = engine.analyze(im, self.cfg)
-                except Exception as e:
+                if self.mode == "mini":
+                    b = verify.band(np.asarray(im.convert("RGB")),
+                                    **self.cfg.get("act", {}).get("verify", {}))
+                    self._mini_band = (reg["left"] + b["x0"], reg["top"] + b["y0"],
+                                       reg["left"] + b["x1"], reg["top"] + b["y1"]) if b["found"] else None
                     r = None
-                    self.bus.log("vision", "детектор: %s" % e, "err")
+                elif self.mode == "scan":
+                    cb = castbar.detect(np.asarray(im.convert("RGB")), self.cfg)
+                    self._cast_bar = cb
+                    cs = self.cfg.get("cast", {})
+                    if self.cast_state == "aim":
+                        if cb["found"]:
+                            self.cast_state = "cast"; self._cast_gone = None
+                            self.bus.log("vision", "ЗАБРОС: красная полоса заряда — жду отпускания", "ok")
+                        r = None
+                    elif self.cast_state == "cast":
+                        if cb["found"]:
+                            self._cast_gone = None
+                        else:
+                            if self._cast_gone is None:
+                                self._cast_gone = t_ms
+                            if t_ms - self._cast_gone >= float(cs.get("gone_ms", 400)):
+                                self.cast_state = "hunt"; self._hunt_since = t_ms
+                                self._frozen = self.geom
+                                self._gate_off = False; self._out_since = None
+                                self.bus.log("vision", "ЗАБРОС отпущен — луч заморожен, ищу поплавок в коридоре", "ok")
+                        r = None
+                    else:  # hunt
+                        if self._frozen:
+                            self.geom = self._frozen
+                        cands = scan.candidates(im, self.cfg)
+                        calm = cands
+                        r = None
+                        if calm:
+                            if self.geom and not self._gate_off:
+                                g = self.geom
+                                ins = [c for c in calm
+                                       if ray.inside(reg["left"] + int(c["cx"]), reg["top"] + int(c["by"]),
+                                                     g["cx"], g["cy"], g["ux"], g["uy"],
+                                                     g["d0"], g["d1"], g["width"])]
+                                if ins:
+                                    r = ins[0]; self._out_since = None
+                                else:
+                                    if self._out_since is None:
+                                        self._out_since = t_ms
+                                    give = float(self.cfg.get("ray", {}).get("give_ms", 1200))
+                                    if t_ms - self._out_since >= give:
+                                        self._gate_off = True
+                                        self.bus.log("vision", "коридор пуст %.0f мс — ищу по всему окну"
+                                                     % (t_ms - self._out_since), "warn")
+                                        r = calm[0]
+                                    else:
+                                        self.outside += 1
+                            else:
+                                r = calm[0]
+                        if r is None and self._hunt_since is not None \
+                                and t_ms - self._hunt_since >= float(cs.get("hunt_ms", 8000)):
+                            self.cast_state = "aim"; self._frozen = None
+                            self.bus.log("vision", "поплавок не найден за %.0f мс — жду новый заброс"
+                                         % float(cs.get("hunt_ms", 8000)), "warn")
+                else:
+                    try:
+                        r = engine.analyze(im, self.cfg)
+                    except Exception as e:
+                        r = None
+                        self.bus.log("vision", "детектор: %s" % e, "err")
                 w2 = time.perf_counter()
                 if r is not None:
                     r.pop("arr", None)
-                t_ms = (time.monotonic() - t0) * 1000.0
-                ptr = xr.pointer()
-                if ptr:
-                    if self._last_ptr is None or abs(ptr[0]-self._last_ptr[0])+abs(ptr[1]-self._last_ptr[1]) > 2:
-                        self._last_move_ms = t_ms
-                    self._last_ptr = ptr
+                self._r_now = r
                 if r is not None:
                     self._last_anchor_ms = t_ms
-                    self.target = (reg["left"] + int(r["cx"]),
-                                     reg["top"] + int(r["by"]))
-                st = self.tr.feed(t_ms, r)
-                self.session.add(t_ms, st, r)
+                    self.target = (reg["left"] + int(r["cx"]), reg["top"] + int(r["by"]))
+                if self.mode == "mini":
+                    st = "mini"
+                elif self.mode == "scan" and self.cast_state in ("aim", "cast"):
+                    st = self.cast_state
+                else:
+                    st = self.tr.feed(t_ms, r)
+                if self.mode == "track" or (self.mode == "scan" and self.cast_state == "hunt"):
+                    self.session.add(t_ms, st, r)
                 self._state_log(st, t_ms)
                 self._drain_events()
                 if self.tr.fires > self._prev_fires:
@@ -325,12 +402,29 @@ class Loop:
                 self.states.append(st)
                 now = time.monotonic()
                 if last is not None and now > last:
-                    inst = 1.0 / (now - last)
+                    dt_ms = (now - last) * 1000.0
+                    if self.dt_min == 0.0 or dt_ms < self.dt_min:
+                        self.dt_min = dt_ms
+                    if dt_ms < 50.0:
+                        self.dt_fast += 1
+                    inst = 1000.0 / dt_ms
                     self.fps = inst if self.fps == 0 else self.fps * 0.85 + inst * 0.15
                 last = now
+                if self.mode == "scan":
+                    self.pv_base = (im, reg)
+                else:
+                    pv_ms = float(self.cfg.get("preview", {}).get("pv_refresh_ms", 350))
+                    now_pv = time.monotonic()
+                    if self.pv_base is None or (now_pv - self._pv_at) * 1000.0 >= pv_ms:
+                        self._pv_at = now_pv
+                        try:
+                            wreg = self._wide_region(cap)
+                            self.pv_base = (cap.grab(wreg), wreg)
+                        except Exception:
+                            pass
                 with self._lock:
                     self.latest = (t_ms, r, im, st)
-                period = 1.0 / max(1, int(self.cfg["screen"]["fps"]))
+                period = 1.0 / max(1, int(self.fps_now or self.cfg["screen"]["fps"]))
                 self._stop.wait(max(0.001, period - (time.perf_counter() - w0)))
         finally:
             try:
@@ -344,11 +438,9 @@ class Loop:
                 pass
             try:
                 path = self.session.save()
-            except Exception as e:
+            except Exception:
                 path = None
-                self.bus.log("data", "дамп сессии не сохранён: %s" % e, "err")
             if path:
-                self.bus.log("data", "сессия записана: %s (%d кадров)"
-                    % (path, len(self.session.rows)), "ok")
-            self.bus.log("vision", "поток остановлен: %d кадров, сухих %d, реальных %d"
-                % (self.frames, self.dry_strikes, self.real_strikes), "dim")
+                self.bus.log("data", "сессия записана: %s (%d кадров)" % (path, len(self.session.rows)), "ok")
+            self.bus.log("vision", "поток остановлен: %d кадров, сухих %d, реальных %d, вне коридора %d"
+                         % (self.frames, self.dry_strikes, self.real_strikes, self.outside), "dim")

@@ -1,0 +1,15 @@
+{"t_ms": 0.2, "st": "lost"}
+{"t_ms": 125.3, "st": "lost"}
+{"t_ms": 250.9, "st": "lost"}
+{"t_ms": 376.4, "st": "lost"}
+{"t_ms": 502.1, "st": "lost"}
+{"t_ms": 636.6, "st": "lost"}
+{"t_ms": 763.4, "st": "lost"}
+{"t_ms": 888.5, "st": "lost"}
+{"t_ms": 1014.0, "st": "lost"}
+{"t_ms": 1139.3, "st": "calm", "n": 41, "total": 2, "blob": 2, "by": 315, "bite": false}
+{"t_ms": 1265.0, "st": "bite", "n": 63, "total": 0, "blob": 0, "by": 95, "bite": true}
+{"t_ms": 1300.3, "st": "bite", "n": 127, "total": 0, "blob": 0, "by": 95, "bite": true}
+{"t_ms": 1345.4, "st": "bite", "n": 129, "total": 0, "blob": 0, "by": 83, "bite": true}
+{"t_ms": 1378.8, "st": "bite", "n": 124, "total": 0, "blob": 0, "by": 82, "bite": true}
+{"t_ms": 1412.6, "st": "bite", "n": 128, "total": 0, "blob": 0, "by": 83, "bite": true}

@@ -1,0 +1,4 @@
+{"t_ms": 0.1, "st": "lost"}
+{"t_ms": 125.2, "st": "bite", "n": 41, "total": 1, "blob": 1, "by": 315, "bite": true}
+{"t_ms": 250.6, "st": "bite", "n": 44, "total": 0, "blob": 0, "by": 95, "bite": true}
+{"t_ms": 284.5, "st": "bite", "n": 81, "total": 0, "blob": 0, "by": 92, "bite": true}
