@@ -1,0 +1,6 @@
+app/loop.py : пропатчен
+ui/main_window.py : ЯКОРЬ НЕ СОВПАЛ (2 вместо 1): '· F3 паника"'
+ui/main_window.py : НЕ ЗАПИСАН — пришли мне этот вывод
+config: cast.use_mouse=True hold_ms=150 bar_ttl_ms=600 release_ms=120
+compileall: OK
+=== ГОТОВО (файлы) ===

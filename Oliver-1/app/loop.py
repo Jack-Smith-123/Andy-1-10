@@ -174,6 +174,67 @@ class Loop:
         self.mode, self.fps_now = mode, fps
         return reg or wide
 
+    def _ensure_mouse(self):
+        """OLIVER-CASTFUSE v1.1: ЛКМ через XRecord, лениво, один раз."""
+        if getattr(self, "_mw_tried", False):
+            return getattr(self, "_mw", None)
+        self._mw_tried = True
+        self._mw = None
+        if not self.cfg.get("cast", {}).get("use_mouse", True):
+            return None
+        try:
+            from act.mousewatch import MouseWatch
+            mw = MouseWatch()
+            if mw.start():
+                self._mw = mw
+                self.bus.log("vision", "мышь: XRecord наблюдает ЛКМ (без граба)", "ok")
+            else:
+                self.bus.log("vision", "мышь: %s — заброс только по пикселям"
+                             % (mw.error or "нет XRecord"), "warn")
+        except Exception as e:
+            self.bus.log("vision", "мышь: %s — заброс только по пикселям" % e, "warn")
+        return self._mw
+
+    def _gone_ms(self, cs):
+        """Отпускание ЛКМ — чистый сигнал, дебаунг короткий."""
+        mw = getattr(self, "_mw", None)
+        if mw is not None and mw.ok:
+            return float(cs.get("release_ms", 120))
+        return float(cs.get("gone_ms", 400))
+
+    def _cast_signal(self, im, t_ms):
+        """OLIVER-CASTFUSE v1.3: заброс = ЛКМ зажата + полоса виделась В ЭТОМ забросе.
+        v1.3: если подтвердили по мыши, а в этом кадре полосы нет — подставляем
+        последнюю известную геометрию. Без этого preview падал KeyError 'x0'.
+        """
+        arr = np.asarray(im.convert("RGB"))
+        cb = castbar.detect(arr, self.cfg)
+        cs = self.cfg.get("cast", {})
+        mw = self._ensure_mouse()
+        cb["mouse"] = "выкл"
+        if cb.get("found"):
+            self._bar_box = {k: cb[k] for k in ("x0", "y0", "x1", "y1", "w", "h") if k in cb}
+        if mw is None or not mw.ok:
+            if cb.get("found"):
+                self._bar_at = t_ms
+            return cb
+        if mw.presses != getattr(self, "_mw_presses", -1):
+            self._mw_presses = mw.presses
+            self._bar_at = -1e9
+        if cb.get("found"):
+            self._bar_at = t_ms
+        seen = (t_ms - getattr(self, "_bar_at", -1e9)) <= float(cs.get("bar_ttl_ms", 600))
+        hms = mw.held_for_ms()
+        cb["mouse"] = ("держ %.0fмс" % hms) if mw.held else ("отпущ %.0fмс" % mw.since_release_ms())
+        if self.cast_state == "aim":
+            cb["found"] = bool(mw.held and hms >= float(cs.get("hold_ms", 150)) and seen)
+        elif self.cast_state == "cast":
+            cb["found"] = bool(mw.held)
+        if cb.get("found") and "x0" not in cb:
+            box = getattr(self, "_bar_box", None)
+            if box:
+                cb.update(box); cb["fused"] = True
+        return cb
     def _wide_reg(self):
         a = self.cfg.get("act", {})
         mw, mh = int(self.mon["width"]), int(self.mon["height"])
@@ -315,7 +376,7 @@ class Loop:
                                        reg["left"] + b["x1"], reg["top"] + b["y1"]) if b["found"] else None
                     r = None
                 elif self.mode == "scan":
-                    cb = castbar.detect(np.asarray(im.convert("RGB")), self.cfg)
+                    cb = self._cast_signal(im, t_ms)
                     self._cast_bar = cb
                     cs = self.cfg.get("cast", {})
                     if self.cast_state == "aim":
@@ -334,7 +395,7 @@ class Loop:
                         else:
                             if self._cast_gone is None:
                                 self._cast_gone = t_ms
-                            if t_ms - self._cast_gone >= float(cs.get("gone_ms", 400)):
+                            if t_ms - self._cast_gone >= self._gone_ms(cs):
                                 self.cast_state = "hunt"; self._hunt_since = t_ms
                                 self._frozen = self.geom
                                 self._gate_off = False; self._out_since = None

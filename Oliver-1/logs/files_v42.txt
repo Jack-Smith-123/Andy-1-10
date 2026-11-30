@@ -1,0 +1,3 @@
+vision/mini.py : вызов _marker исправлен (3 аргумента)
+compileall: OK
+=== ГОТОВО (файлы) ===

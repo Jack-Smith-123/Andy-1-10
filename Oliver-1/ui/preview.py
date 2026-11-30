@@ -252,7 +252,7 @@ class Preview(tk.Toplevel):
                 c.create_line(X - 9, Y, X + 9, Y, fill=cc, width=1)
                 c.create_line(X, Y - 9, X, Y + 9, fill=cc, width=1)
             cb = getattr(loop, "_cast_bar", None)
-            if cb and cb.get("found"):
+            if cb and cb.get("found") and "x0" in cb:
                 ca = self.cfg.get("cast", {})
                 rx0 = self._X(b_reg["left"] + ca.get("roi_x0", 0) * b_reg["width"])
                 rx1 = self._X(b_reg["left"] + ca.get("roi_x1", 1) * b_reg["width"])
