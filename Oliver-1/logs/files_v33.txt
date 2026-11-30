@@ -1,0 +1,4 @@
+vision/castbar.py : min_run/min_w=6
+config: min_run=6 min_w=6 gone_ms=1200
+compileall: OK
+=== ГОТОВО (файлы) ===

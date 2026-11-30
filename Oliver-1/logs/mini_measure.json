@@ -1,0 +1,29 @@
+{
+  "mini/try01": {
+    "n": 128,
+    "zw_med": 158,
+    "marker_min": 234.0,
+    "marker_max": 236.21428571428572,
+    "speed_med": 0.0,
+    "speed_max": 2.2142857142857224,
+    "reversals": 2
+  },
+  "mini/try04": {
+    "n": 141,
+    "zw_med": 158,
+    "marker_min": 233.5,
+    "marker_max": 237.83333333333334,
+    "speed_med": 0.0,
+    "speed_max": 1.8333333333333428,
+    "reversals": 2
+  },
+  "mini/try05": {
+    "n": 164,
+    "zw_med": 105,
+    "marker_min": 234.36363636363637,
+    "marker_max": 237.21428571428572,
+    "speed_med": 0.0,
+    "speed_max": 1.4642857142857224,
+    "reversals": 2
+  }
+}

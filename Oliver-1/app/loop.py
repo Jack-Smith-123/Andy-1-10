@@ -1,4 +1,4 @@
-"""OLIVER-LOOP v8: AIM→CAST→HUNT→TRACK→MINI→AIM.
+"""OLIVER-LOOP v8.2: AIM→CAST→HUNT→TRACK→MINI→AIM.
 До заброса поплавок НЕ ищем (иначе цепляется за персонажа/удочку).
 Заброс виден по красной полосе заряда; когда её отпустили — луч ЗАМОРАЖИВАЕТСЯ
 и поплавок ищется только в этом коридоре (курсор потом можно двигать).
@@ -320,11 +320,16 @@ class Loop:
                     cs = self.cfg.get("cast", {})
                     if self.cast_state == "aim":
                         if cb["found"]:
-                            self.cast_state = "cast"; self._cast_gone = None
+                            self.cast_state = "cast"; self._cast_gone = None; self._cast_since = t_ms
                             self.bus.log("vision", "ЗАБРОС: красная полоса заряда — жду отпускания", "ok")
                         r = None
                     elif self.cast_state == "cast":
-                        if cb["found"]:
+                        if t_ms - getattr(self, "_cast_since", t_ms) >= float(cs.get("cast_max_ms", 6000)):
+                            self.cast_state = "hunt"; self._hunt_since = t_ms
+                            self._frozen = self.geom; self._cast_bar = None
+                            self.bus.log("vision", "заброс >%.0f мс без отпускания — принудительно HUNT"
+                                         % float(cs.get("cast_max_ms", 6000)), "warn")
+                        elif cb["found"]:
                             self._cast_gone = None
                         else:
                             if self._cast_gone is None:

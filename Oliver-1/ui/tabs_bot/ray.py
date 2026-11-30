@@ -1,4 +1,4 @@
-"""OLIVER-TAB-RAY v1: луч и коридор поиска — геометрия и цвета превью."""
+"""OLIVER-TAB-RAY v1.1: луч и коридор поиска — геометрия и цвета превью."""
 import tkinter as tk
 from tkinter import colorchooser, ttk
 from app import aim
@@ -107,3 +107,18 @@ def build(parent, app):
         app.save_soon()
     ttk.Checkbutton(parent, text="показывать луч и коридор в превью",
                     variable=sh, command=on_sh).pack(anchor="w", padx=8, pady=(4, 8))
+    ttk.Label(parent, text="РЕДАКТОР КОРИДОРА", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    ttk.Label(parent, style="Dim.TLabel", justify="left",
+              text="Отдельное окно: жёлтый луч + коридор. Тяни торцы = длина,\n"
+                   "боковые грани или колесо = ширина. Привязан к лучу.").pack(anchor="w", padx=8)
+    def open_editor():
+        from ui.ray_editor import RayEditor
+        w = getattr(app, "ray_editor", None)
+        if w is not None:
+            try:
+                w.lift(); return
+            except Exception:
+                pass
+        app.ray_editor = RayEditor(app)
+    ttk.Button(parent, text="ОТКРЫТЬ РЕДАКТОР КОРИДОРА",
+               command=open_editor).pack(anchor="w", padx=8, pady=(4, 8))

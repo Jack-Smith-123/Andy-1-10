@@ -1,4 +1,4 @@
-"""OLIVER-FOCUS v1.1: динамический захват — SCAN → TRACK → MINI.
+"""OLIVER-FOCUS v1.2: динамический захват — SCAN → TRACK → MINI.
 Без X11/Tk/часов: время и находки приходят снаружи. Один модуль CLI+GUI.
 Таймеры потери/исчезновения считаются от ПОСЛЕДНЕГО кадра, где объект был.
 Детектор НЕ меняется: кусок кадра, не масштаб.
@@ -12,7 +12,7 @@ def _clamp_box(x0, y0, x1, y1, mon):
 
 def box_around(x, y, size, mon):
     s = max(48, int(size))
-    cx, cy = int(x), int(y - s * 0.35)
+    cx, cy = int(x), int(y + 6)   # v1.2: центр = поплавок (красный+белое), не нижний край
     return _clamp_box(cx - s // 2, cy - s // 2, cx + s // 2, cy + s // 2, mon)
 
 def pad_box(band, pad, mon):

@@ -1,0 +1,27 @@
+python: ./venv/bin/python
+=== 1. WIDGETS v1: единый ползунок (колесо + число справа, колонка выровнена) ===
+widgets v1 записан
+=== 2. SETTINGS v7: enhance всех вкладок + рабочее колесо прокрутки ===
+settings v7 записан
+=== 3. PREVIEW v8: редактируемое выделение ROI (крестик + углы + колесо) ===
+preview v8 записан
+=== 4. COMPILEALL ===
+compileall: OK
+=== 5. ОФЛАЙН-ТЕСТ ПОЛЗУНКА: колесо + число + выравнивание ===
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+  File "/home/jack/Apps/Oliver-1/ui/widgets.py", line 56, in enhance
+    style(root)
+  File "/home/jack/Apps/Oliver-1/ui/widgets.py", line 23, in style
+    st.configure("TEntry", fieldbackground=P["deep"], foreground=P["ink"],
+                                           ~^^^^^^^^
+KeyError: 'deep'
+=== 6. ОФЛАЙН-ТЕСТ ПРЕВЬЮ: правка вкл/выкл, крестик, углы, колесо ===
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "/home/jack/Apps/Oliver-1/ui/preview.py", line 44, in __init__
+    self.canvas = tk.Canvas(self, highlightthickness=0, bd=0, bg=P["deep"])
+                                                                 ~^^^^^^^^
+KeyError: 'deep'
+
+=== ГОТОВО ===

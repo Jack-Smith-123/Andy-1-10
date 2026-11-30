@@ -1,0 +1,30 @@
+python: ./venv/bin/python
+=== 1. PREVIEW v10: выбор крестиком + коридор вдоль луча (начисто) ===
+preview v10 записан
+=== 2. CASTBAR-SCAN v4: диагностика даже когда не найдено ===
+castbar-scan v4 записан
+=== 3. КОНФИГ: цвета детали + mini_roi если нет ===
+config: det-цвета + mini_roi
+=== 4. COMPILEALL + РЕГРЕССИЯ ===
+compileall: OK
+
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+=== 5. ОФЛАЙН-ТЕСТ: выбор крестиком + коридор вдоль луча ===
+Traceback (most recent call last):
+  File "<stdin>", line 13, in <module>
+  File "/home/jack/Apps/Oliver-1/ui/preview.py", line 40, in __init__
+    self.canvas = tk.Canvas(self, highlightthickness=0, bd=0, bg=P["deep"])
+                                                                 ~^^^^^^^^
+KeyError: 'deep'
+
+=== 6. ЗАМЕР ТЕКУЩИМ ROI: руки убери 4с, потом держи заброс 4с ===
+окно 1021x768 · ROI px: x 397..613 y 529..576
+--- ПОКОЙ (4 с): руки убери ---
+  найдено 0/61 (0%) · макс rows=180 w=0 h=47 red=0 gray=0 run=0
+--- ЗАБРОС (4 с): ДЕРЖИ ЗАБРОС ---
+  найдено 0/62 (0%) · макс rows=181 w=0 h=47 red=0 gray=0 run=0
+
+ВЫВОД: полоса в ROI (rows=181) но порог не пройден (run=0 gray=0) — снизь min_run/min_gray_px.
+
+=== ГОТОВО ===
