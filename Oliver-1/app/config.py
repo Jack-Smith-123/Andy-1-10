@@ -1,6 +1,7 @@
-"""OLIVER-CONFIG v3: дефолты + deep-merge + атомарная запись.
+"""OLIVER-CONFIG v5: дефолты + deep-merge + атомарная запись.
 Детектор ЗАМОРОЖЕН по замерам Andy group1: mt=2, mb=0. Не менять без новых данных.
 v3: screen (область/fps), preview, guard.
+v4: act — сухой прогон; реальные клики запрещены (enabled=False, dry_run=True).
 """
 import copy
 import json
@@ -16,9 +17,20 @@ DEFAULTS = {
         "andy_shots": os.path.expanduser("~/Apps/Andy-8/shots"),
         "replay_group": "group1",
     },
-    "screen": {"use_region": True, "x": 540, "y": 320, "w": 200, "h": 160, "fps": 12},
-    "preview": {"zoom": 2, "detail": True},
+    "screen": {"source": "window", "use_region": True, "x": 540, "y": 320, "w": 200, "h": 160, "fps": 12},
+    "preview": {"zoom": 2, "detail": True, "show_ray": True,
+                "ray_color": "#d9b26a", "zone_color": "#8fc9a9"},
     "guard": {"resolution": True, "overlap": True},
+    "ray": {"on": True, "center": "window", "cx": 640, "cy": 400,
+            "d0": 60, "d1": 420, "width": 120},
+    "hotkeys": {"on": True, "run": "F1", "mode": "F2"},
+    "act": {
+        "enabled": True, "dry_run": False, "limit": 0, "panic_key": "shift+F4",
+        "move_ms": [80, 150], "pause_ms": [120, 250], "click_dy": 3,
+        "focus_match": "albion", "mouse_idle_ms": 0, "anchor_max_age_ms": 250,
+        "verify_window_ms": 4000, "verify_every_ms": 150,
+        "verify": {"min_row": 40, "min_h": 4, "min_w": 60},
+    },
     "detector": {
         "engine": "legacy",
         "red": 40, "thick": 6, "bright": 110, "neutral": 8,

@@ -1,0 +1,150 @@
+"""OLIVER-PANIC v2: глобальный хоткей через XGrabKey (X11).
+Честно ловит BadAccess (клавиша занята) и берёт запасную.
+Ничего не кликает: только сообщает callback'у «СТОП».
+"""
+import select
+import threading
+from Xlib import X, XK, display, error
+
+FALLBACK = ["F8", "F9", "F10", "F12", "Pause", "Scroll_Lock", "Insert", "Home"]
+
+def _keycode(d, key):
+    return d.keysym_to_keycode(XK.string_to_keysym(key))
+
+def try_grab(key):
+    """Пробует захватить и сразу отпускает. (ok, сообщение)."""
+    d = display.Display()
+    try:
+        kc = _keycode(d, key)
+        if not kc:
+            return False, "нет такой клавиши"
+        root = d.screen().root
+        ec = error.CatchError(error.BadAccess, error.BadValue)
+        root.grab_key(kc, X.AnyModifier, True,
+                      X.GrabModeAsync, X.GrabModeAsync, onerror=ec)
+        d.sync()
+        if ec.get_error():
+            return False, "занята другой программой"
+        root.ungrab_key(kc, X.AnyModifier)
+        d.sync()
+        return True, "свободна"
+    finally:
+        d.close()
+
+class Panic:
+    def __init__(self, key="F8", on_panic=None, fallback=True):
+        self.requested = key
+        self.key = key
+        self.on_panic = on_panic
+        self.fallback = fallback
+        self._stop = threading.Event()
+        self._thread = None
+        self.error = None
+        self.pressed = 0
+
+    def start(self):
+        if self._thread and self._thread.is_alive():
+            return False
+        self._stop.clear()
+        self.error = None
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        return True
+
+    def stop(self):
+        self._stop.set()
+        if self._thread:
+            self._thread.join(timeout=2.0)
+            self._thread = None
+
+    def _pick(self, d):
+        keys = [self.requested]
+        if self.fallback:
+            keys += [k for k in FALLBACK if k != self.requested]
+        root = d.screen().root
+        for k in keys:
+            kc = _keycode(d, k)
+            if not kc:
+                continue
+            ec = error.CatchError(error.BadAccess, error.BadValue)
+            root.grab_key(kc, X.AnyModifier, True,
+                          X.GrabModeAsync, X.GrabModeAsync, onerror=ec)
+            d.sync()
+            if not ec.get_error():
+                self.key = k
+                return kc
+        return None
+
+    def _run(self):
+        d = display.Display()
+        root = d.screen().root
+        kc = self._pick(d)
+        if kc is None:
+            self.error = "все клавиши паники заняты другой программой"
+            d.close()
+            return
+        try:
+            while not self._stop.is_set():
+                r, _, _ = select.select([d.fileno()], [], [], 0.2)
+                if not r:
+                    continue
+                while d.pending_events():
+                    ev = d.next_event()
+                    if ev.type == X.KeyPress:
+                        self.pressed += 1
+                        if self.on_panic:
+                            try:
+                                self.on_panic()
+                            except Exception:
+                                pass
+        finally:
+            try:
+                root.ungrab_key(kc, X.AnyModifier)
+                d.sync()
+            except Exception:
+                pass
+            d.close()
+
+def _main():
+    import sys
+    import time
+    from app import config
+    args = sys.argv[1:]
+    if "--scan" in args:
+        print("какие клавиши свободны для паники:")
+        for k in FALLBACK:
+            ok, msg = try_grab(k)
+            print("  %-12s %s" % (k, "СВОБОДНА" if ok else msg))
+        return
+    cfg = config.load()
+    key = cfg.get("act", {}).get("panic_key", "F8")
+    secs = 15.0
+    for a in args:
+        try:
+            secs = float(a)
+        except ValueError:
+            pass
+    hit = threading.Event()
+    p = Panic(key, on_panic=hit.set)
+    if not p.start():
+        print("уже запущен")
+        raise SystemExit(1)
+    print("паника: пробую %s (запасные: %s)" % (key, ", ".join(FALLBACK)))
+    print("нажми клавишу паники в течение %.0f с (в любом окне)..." % secs)
+    t0 = time.monotonic()
+    ok = hit.wait(secs)
+    time.sleep(0.1)
+    used = p.key
+    p.stop()
+    if p.error:
+        print("ОШИБКА:", p.error)
+        raise SystemExit(1)
+    if ok:
+        print("ПАНИКА СРАБОТАЛА за %.0f мс — клавиша %s работает глобально"
+              % ((time.monotonic() - t0) * 1000, used))
+    else:
+        print("клавиша %s не нажата за %.0f с — повтори тест" % (used, secs))
+        raise SystemExit(1)
+
+if __name__ == "__main__":
+    _main()

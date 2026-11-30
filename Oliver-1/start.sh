@@ -11,5 +11,5 @@ for cand in "$PWD/venv/bin/python" "$HOME/Apps/Andy-8/venv/bin/python"; do
 done
 if [ -z "$PY" ]; then echo "нет рабочего python (numpy/scipy/mss/PIL/Xlib/tkinter)"; exit 1; fi
 echo "python: $PY"
-"$PY" oliver.py 2>&1 | tee logs/last.log
+"$PY" -u oliver.py 2>&1 | tee logs/last.log
 exit "${PIPESTATUS[0]}"

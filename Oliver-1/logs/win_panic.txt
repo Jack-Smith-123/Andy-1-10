@@ -1,0 +1,62 @@
+python: ./venv/bin/python
+=== 1. БЕКАПЫ + ЗАЩИТА ===
+ok
+
+=== 2. PANIC v2 (ловит занятость + запасные клавиши) ===
+panic v2 записан
+
+=== 3. WINFIND v1 (поиск окна по названию, только чтение) ===
+winfind записан
+
+=== 4. ВКЛАДКА ВВОД v2 (окно игры + паника редактируемые) ===
+вкладка ВВОД v2 записана
+
+=== 5. COMPILEALL + ТЕСТ ВОРОТ (регрессия) ===
+compileall: OK
+  overlap       закрыто    OK ['overlap']
+  limit         закрыто    OK ['limit']
+ТЕСТ ВОРОТ ПРОЙДЕН: 9 случаев, каждый закрывает свои ворота
+
+=== 6. КАКИЕ КЛАВИШИ СВОБОДНЫ ===
+какие клавиши свободны для паники:
+  F8           занята другой программой
+  F9           занята другой программой
+  F10          занята другой программой
+  F12          занята другой программой
+  Pause        СВОБОДНА
+  Scroll_Lock  СВОБОДНА
+  Insert       занята другой программой
+  Home         занята другой программой
+
+=== 7. ВСЕ ОКНА (найди название своей игры) ===
+  id=14680067  1280x33+0+-767  class='xfce4-panel Xfce4-panel'  title='xfce4-panel'
+  id=18874452  1280x800+0+0  class='xfdesktop Xfdesktop'  title='Рабочий стол'
+  id=62914568  1024x768+-259+-24  class='Albion-Online Albion-Online'  title='Albion Online Client'
+  id=12650673  623x667+29+-52  class='Thunar Thunar'  title='Oliver-1 - Thunar'
+  id=79691779  655x438+-600+-24  class='xfce4-terminal Xfce4-terminal'  title='Терминал - '
+  id=81789051  390x470+-3+-24  class='tk Tk'  title='Oliver-1'
+  id=81790500  412x381+-3+-383  class='!preview Toplevel'  title='Oliver-1 — Превью'
+
+=== 8. VERIFY (результат из файла) ===
+{
+  "candidate": {
+    "min_row": 40,
+    "min_h": 4,
+    "min_w": 60
+  },
+  "mini_hit": 395,
+  "mini_total": 543,
+  "coverage": 0.727,
+  "neg_false": 0,
+  "neg_rows_max": 0,
+  "mini_w_min": 155,
+  "mini_h_min": 26,
+  "passed": false
+}
+=== 9. X-СОСТОЯНИЕ ===
+курсор: (857, 799)
+экран: (1280, 800)
+активное окно: albion-online albion-online albion online client
+подсказка: с игрой в фокусе эта строка даст точное имя для act.focus_match
+
+=== ГОТОВО ===

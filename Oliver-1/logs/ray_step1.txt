@@ -1,0 +1,24 @@
+=== 1. RAY v1: луч и коридор (чистая геометрия) ===
+=== 2. HOTKEYS v1: XRecord (наблюдение) + граб как запас ===
+=== 3. ПАТЧ v11: конфиг + ворота без ограничителей ===
+app/config.py : пропатчен
+act/gates.py : пропатчен
+tools/gates_test.py : пропатчен
+config.json: клики ВКЛ, лимит выкл, покой мыши выкл, F1/F2
+
+=== 4. COMPILEALL + ТЕСТ ГЕОМЕТРИИ + ВОРОТА ===
+compileall: OK
+ГЕОМЕТРИЯ OK: коридор 364x124, точка на луче внутри, сбоку — снаружи
+  overlap       закрыто    OK ['overlap']
+  limit         закрыто    OK ['limit']
+ТЕСТ ВОРОТ ПРОЙДЕН: 9 случаев, каждый закрывает свои ворота
+
+=== 5. ХОТКЕИ: какой бэкенд встал ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/jack/Apps/Oliver-1/act/hotkeys.py", line 10, in <module>
+    from Xlib import X, XK, display, error, rq
+ImportError: cannot import name 'rq' from 'Xlib' (/home/jack/.local/lib/python3.12/site-packages/Xlib/__init__.py)
+
+=== ГОТОВО ===

@@ -1,0 +1,9 @@
+=== 1. ВКЛАДКА ЛУЧ ===
+=== 2. ПАТЧ v11b: цикл, превью, окно, настройки ===
+Traceback (most recent call last):
+  File "/home/jack/Apps/Oliver-1/logs/patch_v11b.py", line 99, in <module>
+    edit("app/loop.py", "OLIVER-LOOP v4", [
+  File "/home/jack/Apps/Oliver-1/logs/patch_v11b.py", line 13, in edit
+    assert src.count(old) == 1, path + ": якорь не найден: " + old[:60]
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: app/loop.py: якорь не найден: OLIVER-LOOP v3.3:

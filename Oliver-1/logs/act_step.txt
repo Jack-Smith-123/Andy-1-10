@@ -1,0 +1,81 @@
+python: ./venv/bin/python
+=== 0. ВЕРСИИ ===
+OLIVER-TRIGGER v2.1
+OLIVER-LOOP v2
+OLIVER-CONFIG v3
+
+=== 1. БЕКАПЫ + ЗАЩИТА ОТ ПЕРЕЗАПИСИ ===
+ok
+
+=== 2. МОДУЛИ act/ ===
+записаны: act/verify, act/gates, act/mouse, act/xstate, act/panic
+
+=== 3. CONFIG v4 + ВКЛАДКА ВВОД ===
+app/config.py : пропатчен
+ui/settings_window.py : пропатчен
+патч завершён
+
+=== 4. ИНСТРУМЕНТЫ: ТЕСТ ВОРОТ + ЗАМЕР VERIFY ===
+записаны: tools/gates_test.py, tools/verify.py
+
+=== 5. COMPILEALL ===
+compileall: OK
+
+=== 6. ТЕСТ ВОРОТ (офлайн) ===
+базовое состояние: все ворота открыты
+  ворота        ожидание   результат
+  permit        закрыто    OK ['permit']
+  focus         закрыто    OK ['focus']
+  resolution    закрыто    OK ['resolution']
+  mouse_idle    закрыто    OK ['mouse_idle']
+  anchor        закрыто    OK ['anchor']
+  anchor        закрыто    OK ['anchor']
+  clip          закрыто    OK ['clip']
+  overlap       закрыто    OK ['overlap']
+  limit         закрыто    OK ['limit']
+ТЕСТ ВОРОТ ПРОЙДЕН: 9 случаев, каждый закрывает свои ворота
+
+=== 7. САМОТЕСТ МЫШИ (сухой, ноль событий) ===
+[act] СУХОЙ КЛИК: (640,400) из (1094,799), 3 шага за 148 мс, пауза 218 мс, ЛКМ
+САМОТЕСТ OK: dry_run=True enabled=False, X-событий отправлено: 0
+
+=== 8. ЗАМЕР VERIFY (mini против group1) ===
+кандидат порога [ГИП]: {'min_row': 40, 'min_h': 4, 'min_w': 60}
+
+=== МИНИ-ИГРА (позитивы) ===
+  набор                  класс     кадр   найдено  h мед/мин  w мед/мин  rows_max
+  mini/try01             mini       163  128/163       26/26    158/155       162
+  mini/try04             mini       216  141/216       26/26    158/158       162
+  mini/try05             mini       164  126/164       26/26    158/158       162
+
+=== НЕГАТИВЫ: покой + клёв group1 ===
+  набор                  класс     кадр   найдено  h мед/мин  w мед/мин  rows_max
+  bite/try01             bite        60    0/60            -          -         0
+  bite/try02             bite        60    0/60            -          -         0
+  bite/try03             bite        60    0/60            -          -         0
+  bite/try04             bite        60    0/60            -          -         0
+  idle/try01             idle        38    0/38            -          -         0
+  idle/try02             idle        60    0/60            -          -         0
+  idle/try03             idle        52    0/52            -          -         0
+  idle/try04             idle        60    0/60            -          -         0
+  idle/try05             idle        60    0/60            -          -         0
+  idle/try06             idle        60    0/60            -          -         0
+
+=== UNSORTED (справка, в решении не участвует) ===
+  набор                  класс     кадр   найдено  h мед/мин  w мед/мин  rows_max
+  unsorted/try01         unsorted   139  111/139       26/26    158/158       162
+  unsorted/try02         unsorted    12    0/12            -          -         0
+  unsorted/try03         unsorted    41    0/41            -          -         0
+
+ИТОГ: мини-игра 395/543 (73%), ложных на негативах 0
+полоса в мини-игре: w мин 155, h мин 26; негативы rows_max <= 0
+отчёт: logs/verify_gate.json (в конфиг НЕ пишется)
+ГЕЙТ НЕ ПРОЙДЕН: act/ остаётся сухим, пороги пересмотрим по этим цифрам
+
+=== 9. X-СОСТОЯНИЕ (только чтение) ===
+курсор: (1094, 799)
+экран: (1280, 800)
+активное окно: thunar thunar oliver-1 - thunar
+подсказка: с игрой в фокусе эта строка даст точное имя для act.focus_match
+
+=== ГОТОВО ===

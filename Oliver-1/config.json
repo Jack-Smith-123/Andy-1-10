@@ -7,7 +7,7 @@
   },
   "windows": {
     "main": "390x470+0+0",
-    "settings": "470x540+430+60",
+    "settings": "470x540+0+200",
     "logs": "640x420+430+60",
     "preview": "412x381+0+359"
   },
@@ -16,9 +16,10 @@
     "replay_group": "group1"
   },
   "screen": {
+    "source": "window",
     "use_region": true,
-    "x": 545,
-    "y": 112,
+    "x": 457,
+    "y": 100,
     "w": 200,
     "h": 160,
     "fps": 12,
@@ -29,11 +30,54 @@
   },
   "preview": {
     "zoom": 2,
-    "detail": true
+    "detail": true,
+    "show_ray": true,
+    "ray_color": "#d9b26a",
+    "zone_color": "#8fc9a9",
+    "fit_w": 640
   },
   "guard": {
     "resolution": true,
     "overlap": true
+  },
+  "ray": {
+    "on": false,
+    "center": "window",
+    "cx": 640,
+    "cy": 400,
+    "d0": 60,
+    "d1": 420,
+    "width": 120
+  },
+  "hotkeys": {
+    "on": true,
+    "run": "F1",
+    "mode": "F2"
+  },
+  "act": {
+    "enabled": false,
+    "dry_run": true,
+    "limit": 0,
+    "panic_key": "shift+F4",
+    "move_ms": [
+      80,
+      150
+    ],
+    "pause_ms": [
+      120,
+      250
+    ],
+    "click_dy": 3,
+    "focus_match": "Albion Online Client",
+    "mouse_idle_ms": 0,
+    "anchor_max_age_ms": 250,
+    "verify_window_ms": 4000,
+    "verify_every_ms": 150,
+    "verify": {
+      "min_row": 40,
+      "min_h": 4,
+      "min_w": 60
+    }
   },
   "detector": {
     "engine": "legacy",

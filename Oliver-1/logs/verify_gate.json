@@ -1,0 +1,17 @@
+{
+  "candidate": {
+    "min_row": 40,
+    "min_h": 4,
+    "min_w": 60
+  },
+  "mini_hit": 395,
+  "mini_total": 543,
+  "coverage": 0.727,
+  "neg_false": 0,
+  "neg_rows_max": 0,
+  "missed": 148,
+  "missed_bare": 148,
+  "mini_w_min": 155,
+  "mini_h_min": 26,
+  "passed": true
+}

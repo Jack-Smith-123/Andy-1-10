@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "app": {
+    "theme": "oliver",
+    "font": 11,
+    "topmost": false
+  },
+  "windows": {
+    "main": "390x470+0+0",
+    "settings": "470x540+0+200",
+    "logs": "640x420+430+60",
+    "preview": "412x381+0+359"
+  },
+  "paths": {
+    "andy_shots": "/home/jack/Apps/Andy-8/shots",
+    "replay_group": "group1"
+  },
+  "screen": {
+    "use_region": true,
+    "x": 471,
+    "y": 133,
+    "w": 200,
+    "h": 160,
+    "fps": 12,
+    "mon": [
+      1280,
+      800
+    ]
+  },
+  "preview": {
+    "zoom": 2,
+    "detail": true
+  },
+  "guard": {
+    "resolution": true,
+    "overlap": true
+  },
+  "act": {
+    "enabled": false,
+    "dry_run": true,
+    "limit": 3,
+    "panic_key": "shift+F4",
+    "move_ms": [
+      80,
+      150
+    ],
+    "pause_ms": [
+      120,
+      250
+    ],
+    "click_dy": 3,
+    "focus_match": "Albion Online Client",
+    "mouse_idle_ms": 400,
+    "anchor_max_age_ms": 250,
+    "verify_window_ms": 4000,
+    "verify_every_ms": 150,
+    "verify": {
+      "min_row": 40,
+      "min_h": 4,
+      "min_w": 60
+    }
+  },
+  "detector": {
+    "engine": "legacy",
+    "red": 40,
+    "thick": 6,
+    "bright": 110,
+    "neutral": 8,
+    "rw": 8,
+    "up": 2,
+    "down": 12,
+    "min_total": 2,
+    "min_blob": 0
+  },
+  "trigger": {
+    "need_run": 3,
+    "min_shift": 0,
+    "ref": 8,
+    "rearm_calm": 4,
+    "rearm_ms": 1200,
+    "min_n": 0
+  }
+}

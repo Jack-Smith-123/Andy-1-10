@@ -1,12 +1,12 @@
-"""OLIVER-SETTINGS v2: окно настроек из реестра вкладок (TITLE + build)."""
+"""OLIVER-SETTINGS v3: окно настроек из реестра вкладок (TITLE + build)."""
 import tkinter as tk
 from tkinter import ttk
 
 from ui import themes
 from ui.tabs_app import appearance
-from ui.tabs_bot import capture, params
+from ui.tabs_bot import act, capture, params
 
-TABS = (params, capture, appearance)
+TABS = (params, capture, act, appearance)
 
 
 class Settings(tk.Toplevel):

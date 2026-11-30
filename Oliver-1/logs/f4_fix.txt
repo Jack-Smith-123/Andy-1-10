@@ -1,0 +1,14 @@
+python: ./venv/bin/python
+=== 1. БЕКАПЫ + ЗАЩИТА ===
+ok
+
+=== 2. PANIC v3 (тест слушает ТОЛЬКО выбранную клавишу) ===
+panic v3 записан
+
+=== 3. ПАТЧ: F4 по умолчанию + геометрия окна (знак) ===
+app/config.py : пропатчен
+act/winfind.py : пропатчен
+Traceback (most recent call last):
+  File "/home/jack/Apps/Oliver-1/logs/patch_v06.py", line 20, in <module>
+    from app import config
+ModuleNotFoundError: No module named 'app'

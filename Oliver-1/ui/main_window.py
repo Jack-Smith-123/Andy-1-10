@@ -1,4 +1,4 @@
-"""OLIVER-MAIN v2: захват + превью + живой триггер в режиме ЖДАТЬ.
+"""OLIVER-MAIN v3: захват + превью + живой триггер в режиме ЖДАТЬ.
 Ввода нет: модуля act/ не существует. Решения только логируются.
 """
 import time
@@ -7,6 +7,7 @@ from tkinter import ttk
 
 from app import aim
 from app.loop import Loop
+from act.panic import Panic
 from ui import themes
 from ui.logs_window import Logs
 from ui.preview import Preview
@@ -24,6 +25,10 @@ class App(tk.Tk):
         self.ctx = ctx
         self.cfg = ctx.cfg
         self.loop = Loop(ctx.cfg, ctx.bus)
+        self._panic_flag = False
+        self.panic = Panic(self.cfg.get("act", {}).get("panic_key", "shift+F4"),
+                           on_panic=self._panic_hit)
+        self.panic.start()
         self.logs = self.settings = self.preview = None
         self.backlog = []
         self._save_job = None
@@ -43,15 +48,16 @@ class App(tk.Tk):
         self.b_run = ttk.Button(self, text="▶  СТАРТ", style="Go.TButton", command=self.toggle)
         self.b_run.pack(fill="x", padx=6, pady=(8, 2))
         self.b_aim = ttk.Button(self, text="◎  ПРИЦЕЛ", command=self.aim)
-        self.b_aim.pack(fill="x", padx=6, pady=2)
+        # OLIVER-MAIN-NOAIM v1: прицел убран — захват идёт по окну игры
         pr = ttk.Frame(self)
         pr.pack(fill="x", padx=6, pady=2)
-        ttk.Button(pr, text="●  ЖДАТЬ", style="On.TButton",
-                   command=self.on_wait).pack(side="left", expand=True, fill="x", padx=(0, 2))
-        ttk.Button(pr, text="○  ДЕЙСТВОВАТЬ",
-                   command=self.on_act).pack(side="left", expand=True, fill="x", padx=(2, 0))
+        self.b_wait = ttk.Button(pr, text="●  ЖДАТЬ", style="On.TButton",
+                                 command=self.on_wait)
+        self.b_wait.pack(side="left", expand=True, fill="x", padx=(0, 2))
+        self.b_act = ttk.Button(pr, text="○  ДЕЙСТВОВАТЬ", command=self.on_act)
+        self.b_act.pack(side="left", expand=True, fill="x", padx=(2, 0))
         ttk.Label(self, style="Dim.TLabel", justify="left",
-                  text="v0.1 — наблюдатель: режима «кликнуть» не существует.").pack(
+                  text="v0.8 — ЖДАТЬ: кликов нет · ДЕЙСТВОВАТЬ: реальный клик, лимит 3, паника.").pack(
             anchor="w", padx=8, pady=(0, 4))
         wr = ttk.Frame(self)
         wr.pack(fill="x", padx=6, pady=2)
@@ -79,8 +85,16 @@ class App(tk.Tk):
 
     def region_update(self):
         s = self.cfg["screen"]
-        self.region_var.set("%d,%d  %d×%d  %d fps"
-                            % (int(s["x"]), int(s["y"]), int(s["w"]), int(s["h"]), int(s["fps"])))
+        reg = getattr(self.loop, "reg_now", None)
+        src = s.get("source", "window")
+        if reg:
+            self.region_var.set("%d,%d  %d×%d  %d fps  [%s]"
+                                % (reg["left"], reg["top"], reg["width"], reg["height"],
+                                   int(s["fps"]), src))
+        else:
+            self.region_var.set("%d,%d  %d×%d  %d fps  [%s]"
+                                % (int(s["x"]), int(s["y"]), int(s["w"]), int(s["h"]),
+                                   int(s["fps"]), src))
 
     def save_soon(self):
         if self._save_job:
@@ -97,11 +111,56 @@ class App(tk.Tk):
         self.attributes("-topmost", v)
         self.save_soon()
 
+    def _disarm(self, why=""):
+        a = self.cfg.setdefault("act", {})
+        a["enabled"] = False
+        a["dry_run"] = True
+        self.ctx.permit = "wait"
+        self.save_soon()
+        try:
+            self.b_wait.configure(style="On.TButton")
+            self.b_act.configure(style="TButton")
+        except tk.TclError:
+            pass
+        self.ctx.log("bot", "ЖДАТЬ: реальные клики запрещены%s"
+                     % (" — " + why if why else ""), "dim")
+
+    def _panic_hit(self):
+        self._panic_flag = True
+
+    def panic_stop(self):
+        self._panic_flag = False
+        self.ctx.log("bot", "ПАНИКА %s: мгновенный СТОП" % self.panic.key, "err")
+        self._disarm("паника")
+        try:
+            if self.loop.m is not None:
+                self.loop.m.release_all()
+        except Exception as e:
+            self.ctx.log("act", "release_all: %s" % e, "err")
+        if self.loop.active:
+            self.stop()
+
     def on_wait(self):
-        self.ctx.log("bot", "режим ЖДАТЬ — единственный в v0.1", "dim")
+        self._disarm()
 
     def on_act(self):
-        self.ctx.log("bot", "ДЕЙСТВОВАТЬ отклонён: модуля ввода нет", "warn")
+        a = self.cfg.setdefault("act", {})
+        if not self.panic.ready or self.panic.error:
+            self.ctx.log("bot", "ДЕЙСТВОВАТЬ отклонён: паника не работает (%s)"
+                         % (self.panic.error or "клавиша не захвачена"), "err")
+            return
+        if not self.loop.active:
+            self.ctx.log("bot", "ДЕЙСТВОВАТЬ: сначала нажми СТАРТ", "warn")
+            return
+        a["enabled"] = True
+        a["dry_run"] = False
+        self.ctx.permit = "act"
+        self.save_soon()
+        self.b_wait.configure(style="TButton")
+        self.b_act.configure(style="Stop.TButton")
+        self.ctx.log("bot", "ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит %s · паника %s"
+                     % (a.get("limit", 3), self.panic.key), "err")
+
 
     def toggle(self):
         if self.loop.active:
@@ -116,6 +175,8 @@ class App(tk.Tk):
 
     def stop(self):
         self.loop.stop()
+        if self.ctx.permit == "act":
+            self._disarm("остановлено")
         self.b_run.configure(text="▶  СТАРТ", style="Go.TButton")
         self.st1.configure(text="остановлено", fg=P["muted"])
         self.ctx.log("bot", "СТОП", "dim")
@@ -149,12 +210,36 @@ class App(tk.Tk):
         self.ctx.log("aim", "прицел: курсор %d,%d → область %s" % (x, y, self.region_var.get()), "ok")
         self.check_overlap(force=True)
 
+    def publish_rects(self):
+        """Живые прямоугольники окон для ворот overlap в рабочем потоке."""
+        rects = []
+        for name, w in (("main", self), ("preview", self.preview),
+                        ("logs", self.logs), ("settings", self.settings)):
+            if w is None:
+                continue
+            try:
+                if not w.winfo_ismapped():
+                    continue
+                x0, y0 = w.winfo_rootx(), w.winfo_rooty()
+                rects.append((name, x0, y0,
+                              x0 + w.winfo_width(), y0 + w.winfo_height()))
+            except tk.TclError:
+                continue
+        self.loop.win_rects = rects
+
     def check_overlap(self, force=False):
         if not self.cfg["guard"].get("overlap", True):
             return
         s = self.cfg["screen"]
-        rx0, ry0 = int(s["x"]), int(s["y"])
-        rx1, ry1 = rx0 + int(s["w"]), ry0 + int(s["h"])
+        tgt = getattr(self.loop, "target", None)
+        if s.get("source", "window") == "window":
+            if not tgt:
+                return
+            rx0, ry0 = tgt[0] - 24, tgt[1] - 24
+            rx1, ry1 = tgt[0] + 24, tgt[1] + 24
+        else:
+            rx0, ry0 = int(s["x"]), int(s["y"])
+            rx1, ry1 = rx0 + int(s["w"]), ry0 + int(s["h"])
         bad = []
         for name, w in (("главное", self), ("превью", self.preview),
                         ("данные", self.logs), ("настройки", self.settings)):
@@ -238,7 +323,14 @@ class App(tk.Tk):
                 del self.backlog[:len(self.backlog) - 2000]
             if self.logs:
                 self.logs.feed(recs)
+        if self._panic_flag:
+            self.panic_stop()
         lp = self.loop
+        if (self.ctx.permit == "act"
+                and lp.real_strikes >= int(self.cfg.get("act", {}).get("limit", 3))):
+            self.ctx.log("bot", "ЛИМИТ подсечек исчерпан — авто-СТОП", "err")
+            self._disarm("лимит")
+            self.stop()
         if lp.error:
             self.ctx.log("vision", lp.error, "err")
             lp.error = None
@@ -255,6 +347,8 @@ class App(tk.Tk):
             if name == "fire":
                 self._fires += 1
                 self._flash = time.monotonic() + 1.5
+        self.publish_rects()
+        self.region_update()
         if lp.active:
             self.paint_strip()
             self.status()
@@ -266,6 +360,10 @@ class App(tk.Tk):
     def quit_app(self):
         if self._aim_job:
             self.after_cancel(self._aim_job)
+        try:
+            self.panic.stop()
+        except Exception:
+            pass
         self.loop.stop()
         try:
             self.cfg["windows"]["main"] = self.geometry()
