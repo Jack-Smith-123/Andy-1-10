@@ -1,0 +1,120 @@
+{
+  "params": {},
+  "eff": {
+    "band": 0.35,
+    "lookahead_ms": 120.0,
+    "hold_dir": 1,
+    "done_at": 0.99,
+    "max_ms": 45000.0
+  },
+  "dx_min": 2.0,
+  "sets": {
+    "mini/try01": {
+      "frames": 163,
+      "src": "marks.txt",
+      "dur": 15.125,
+      "zone": 128,
+      "marker": 128,
+      "fish": 128,
+      "zw_med": 154.0,
+      "off_med": 0.4435,
+      "v_med": 33.70786516853932,
+      "v_max": 147.3684210526306,
+      "prog_first": 0.179,
+      "prog_last": 0.947,
+      "agree": 59,
+      "moved": 102,
+      "ctrl": {
+        "frames": 163,
+        "states": {
+          "play": 128,
+          "lost": 7,
+          "done": 28,
+          "timeout": 0
+        },
+        "presses": 2,
+        "releases": 2,
+        "inzone": 0.93,
+        "hold": 0.797,
+        "off_mean": 0.452,
+        "off_max": 1.069,
+        "prog": 0.947,
+        "done": true,
+        "timeout": false,
+        "result": "catch"
+      }
+    },
+    "mini/try04": {
+      "frames": 216,
+      "src": "marks.txt",
+      "dur": 20.1,
+      "zone": 141,
+      "marker": 141,
+      "fish": 141,
+      "zw_med": 154.0,
+      "off_med": 0.281,
+      "v_med": 33.333333333333144,
+      "v_max": 122.82608695652117,
+      "prog_first": 0.159,
+      "prog_last": 0.947,
+      "agree": 92,
+      "moved": 114,
+      "ctrl": {
+        "frames": 216,
+        "states": {
+          "play": 141,
+          "lost": 19,
+          "done": 56,
+          "timeout": 0
+        },
+        "presses": 4,
+        "releases": 4,
+        "inzone": 1.0,
+        "hold": 0.404,
+        "off_mean": 0.273,
+        "off_max": 0.561,
+        "prog": 0.947,
+        "done": true,
+        "timeout": false,
+        "result": "catch"
+      }
+    },
+    "mini/try05": {
+      "frames": 164,
+      "src": "marks.txt",
+      "dur": 15.533,
+      "zone": 126,
+      "marker": 126,
+      "fish": 126,
+      "zw_med": 154.0,
+      "off_med": 0.2895,
+      "v_med": 39.215686274509856,
+      "v_max": 398.96907216494753,
+      "prog_first": 0.95,
+      "prog_last": 0.947,
+      "agree": 83,
+      "moved": 105,
+      "ctrl": {
+        "frames": 164,
+        "states": {
+          "play": 126,
+          "lost": 19,
+          "done": 19,
+          "timeout": 0
+        },
+        "presses": 4,
+        "releases": 4,
+        "inzone": 1.0,
+        "hold": 0.484,
+        "off_mean": 0.325,
+        "off_max": 0.871,
+        "prog": 0.947,
+        "done": true,
+        "timeout": false,
+        "result": "catch"
+      }
+    }
+  },
+  "agree": 234,
+  "moved": 321
+}
