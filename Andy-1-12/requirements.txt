@@ -1,7 +1,0 @@
-opencv-python
-numpy
-mss
-customtkinter
-pynput
-pyautogui
-Pillow

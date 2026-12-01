@@ -1,4 +1,0 @@
-opencv-python
-pyautogui
-pynput
-numpy
