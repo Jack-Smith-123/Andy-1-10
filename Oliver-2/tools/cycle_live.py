@@ -121,6 +121,14 @@ def main():
         hum.mini_lag = (0.0, 0.0)
     mp = dict(cfg.get("mini") or {})
     mp["dry_run"] = not wet
+    # RIGHT-BAND v1: провод мини-ползунков cycle.* -> MiniEp -> MiniCtrl
+    _cy = cfg.get("cycle") or {}
+    if _cy.get("mini_target_shift") is not None:
+        mp["target_shift"] = float(_cy["mini_target_shift"])
+    if _cy.get("mini_lookahead_ms") is not None:
+        mp["lookahead_ms"] = float(_cy["mini_lookahead_ms"])
+    # RIGHT-BAND v1.1: мини-настройки видно в терминале
+    say("мини: сдвиг %+.2f · упреждение %.0f мс" % (mp.get("target_shift", 0.0), mp.get("lookahead_ms", 120)))
     det = legacy.params(cfg.get("detector") or {})
     trig_cfg = cfg.get("trigger") or {}
     fly_max_s = float(c.get("cast_fly_max_s", 4.0))

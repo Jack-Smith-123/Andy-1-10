@@ -1,4 +1,4 @@
-"""MARGARET-LIVE v3: живой кадр окна игры -> миникарта -> map.read.
+"""MARGARET-LIVE v4: живой кадр окна игры -> миникарта -> map.read.
 Геометрия окна: сумма смещений по цепочке родителей до корня (без translate).
 Печатает mask px по целям для тюнинга. Сохраняет full/mm/overlay. Не кликает.
 Запуск: venv/bin/python tools/live.py [x0 y0 x1 y1]  (доли окна игры)
@@ -15,7 +15,7 @@ from margaret import geom
 from margaret import map as vmap
 from margaret.pix import rgb_to_hsv, target_hsv
 
-ROI = [0.812, 0.780, 0.982, 0.965]
+ROI = [0.770, 0.715, 1.0, 1.0]
 
 
 def win():
@@ -70,8 +70,20 @@ def win():
     return best
 
 
+
+def _p():
+    cfg = {}
+    if os.path.exists("config.json"):
+        cfg = json.load(open("config.json"))
+    p = dict(cfg.get("detector", {}))
+    if cfg.get("map_corners"):
+        p["corners"] = cfg["map_corners"]
+    if cfg.get("mm_roi"):
+        p["mm_roi"] = cfg["mm_roi"]
+    return p
+
 def main():
-    roi = [float(v) for v in sys.argv[1:5]] if len(sys.argv) >= 5 else ROI
+    roi = [float(v) for v in sys.argv[1:5]] if len(sys.argv) >= 5 else (_p().get("mm_roi") or ROI)
     w = win()
     print("window:", w)
     if not w:
@@ -92,7 +104,7 @@ def main():
     arr = np.asarray(mm.convert("RGB"))
     hsv = rgb_to_hsv(arr)
     print("mask px:", {k: int(target_hsv(hsv, vmap.DEFAULT_TARGETS[k]).sum()) for k in vmap.KINDS})
-    d = vmap.read(mm)
+    d = vmap.read(mm, _p())
     ov = mm.convert("RGB")
     dr = ImageDraw.Draw(ov)
     if d:

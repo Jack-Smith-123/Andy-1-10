@@ -136,7 +136,7 @@
     "max_n": 80,
     "min_n": 4,
     "exclude": {
-      "top": 0.1,
+      "top": 0.05,
       "bottom": 0.9,
       "hp_x": 0.22,
       "hp_y": 0.88
@@ -181,6 +181,11 @@
     "probe_zw_min": 120,
     "probe_zw_max": 200,
     "dive_win": 14,
-    "dive_ratio": 0.5
+    "dive_ratio": 0.5,
+    "cast_hold_min_ms": 2000,
+    "cast_hold_max_ms": 3000,
+    "cast_jitter_px": 8,
+    "mini_target_shift": 0.3,
+    "mini_lookahead_ms": 450.0
   }
 }

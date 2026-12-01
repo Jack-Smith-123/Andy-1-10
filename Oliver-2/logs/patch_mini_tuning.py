@@ -1,0 +1,26 @@
+NL = chr(10)
+p = "ui/tabs_bot/params.py"
+s = open(p, encoding="utf-8").read()
+assert "MINI-TUNING v1" not in s, "params уже пропатчен"
+b = []
+b.append('    # MINI-TUNING v1: цель мини-игры (RIGHT-BAND)')
+b.append('    import tkinter as _tk')
+b.append('    from tkinter import ttk as _ttk')
+b.append('    _ttk.Label(parent, text="МИНИ-ИГРА: ЦЕЛЬ И УПРЕЖДЕНИЕ", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))')
+b.append('    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="Сдвиг цели вправо: 0 — как раньше, 0.30 — держим поплавок правее середины. Упреждение — насколько вперёд смотрит контроллер.").pack(anchor="w", padx=8)')
+b.append('    cy = cfg.setdefault("cycle", {})')
+b.append('    def mscale(title, key, lo, hi, default, step, fmt):')
+b.append('        lab = _ttk.Label(parent, style="Dim.TLabel", text=("%s: " + fmt) % (title, float(cy.get(key, default))))')
+b.append('        lab.pack(anchor="w", padx=8, pady=(4, 0))')
+b.append('        def on(v):')
+b.append('            cy[key] = round(float(v), 3)')
+b.append('            lab.configure(text=("%s: " + fmt) % (title, cy[key]))')
+b.append('            app.save_soon()')
+b.append('        sc = _tk.Scale(parent, from_=lo, to=hi, resolution=step, orient="horizontal", showvalue=False, command=on, length=250)')
+b.append('        sc.set(float(cy.get(key, default)))')
+b.append('        sc.pack(anchor="w", padx=8)')
+b.append('    mscale("сдвиг цели", "mini_target_shift", 0.0, 0.60, 0.0, 0.05, "%.2f")')
+b.append('    mscale("упреждение, мс", "mini_lookahead_ms", 60, 800, 120, 10, "%.0f")')
+s = s.rstrip(NL) + NL + NL.join(b) + NL
+open(p, "w", encoding="utf-8").write(s)
+print("params.py: MINI-TUNING v1 — два ползунка")

@@ -14,6 +14,8 @@ class MiniCtrl:
         p = p or {}
         self.band = float(p.get("band", 0.35))
         self.lookahead_ms = float(p.get("lookahead_ms", 120))
+        # RIGHT-BAND v1: сдвиг цели вправо, 0.0 = ничего не меняется
+        self.target_shift = float(p.get("target_shift", 0.0))
         self.hold_dir = int(p.get("hold_dir", 1))
         self.done_at = float(p.get("done_at", 0.99))
         self.done_prog = float(p.get("done_prog", 0.85))
@@ -99,7 +101,7 @@ class MiniCtrl:
                             self.v_alpha * vi + (1 - self.v_alpha) * self.v)
             self._x = x
             self._t = t_ms
-            pred = off if self.v is None else off + self.v * self.lookahead_ms / half
+            pred = off - self.target_shift + (0.0 if self.v is None else self.v * self.lookahead_ms / half)
             pred = max(-2.0, min(2.0, pred))
             if pred < -self.band:
                 want = 1
