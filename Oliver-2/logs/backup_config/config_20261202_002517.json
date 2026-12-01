@@ -6,7 +6,7 @@
     "topmost": false
   },
   "windows": {
-    "main": "390x520+0+0",
+    "main": "430x640+0+0",
     "settings": "470x540+488+151",
     "logs": "640x420+430+60",
     "preview": "412x381+0+459"
@@ -44,10 +44,10 @@
     "mini_color": "#7ee787",
     "cast_box_color": "#ff4040",
     "mini_roi": {
-      "x0": 0.35,
-      "x1": 0.7,
-      "y0": 0.6,
-      "y1": 0.8
+      "x0": 0.25,
+      "y0": 0.3,
+      "x1": 0.75,
+      "y1": 0.7
     },
     "det_box": "#c96a4a",
     "det_roi": "#5aa0d6",
@@ -71,7 +71,8 @@
     "on": true,
     "run": "F1",
     "mode": "F2",
-    "panic": "F3"
+    "panic": "shift+F4",
+    "auto": "F3"
   },
   "focus": {
     "fps_scan": 8,
@@ -83,8 +84,8 @@
     "mini_pad": 30
   },
   "act": {
-    "enabled": true,
-    "dry_run": false,
+    "enabled": false,
+    "dry_run": true,
     "limit": 999,
     "panic_key": "shift+F4",
     "move_ms": [
@@ -141,10 +142,10 @@
     }
   },
   "cast": {
-    "roi_y0": 0.689,
+    "roi_y0": 0.68,
     "roi_y1": 0.75,
-    "roi_x0": 0.389,
-    "roi_x1": 0.601,
+    "roi_x0": 0.38,
+    "roi_x1": 0.6,
     "min_row": 8,
     "min_h": 4,
     "max_h": 30,
@@ -170,5 +171,15 @@
   "mini": {
     "dry_run": true
   },
-  "auto_cycle": {}
+  "auto_cycle": {
+    "enabled": true,
+    "delay_s": 5,
+    "delay_on": false
+  },
+  "cycle": {
+    "probe_zw_min": 120,
+    "probe_zw_max": 200,
+    "dive_win": 14,
+    "dive_ratio": 0.5
+  }
 }

@@ -1,5 +1,5 @@
-"""OLIVER-MAIN v5.1: F1 старт/стоп, F2 режим, F3 паника (XRecord, игру не трогаем).
-Красная полоса = боевой режим. limit 0 = без лимита. СТОП не сбрасывает режим.
+"""OLIVER-MAIN v6 NEUTRAL-UI: F1 старт/стоп, F2 ждать/действовать, F3 рыбалка, паника shift+F4.
+Спокойная серая полоса = боевой режим. limit 0 = без лимита. СТОП не сбрасывает режим.
 """
 import time
 import sys  # ADD-SYS-IMPORT
@@ -15,6 +15,7 @@ from ui.logs_window import Logs
 from ui.preview import Preview
 from ui.settings_window import Settings
 from ui.tokens import P
+CBKW = lambda: dict(bg=P.get("bg", "#14181d"), fg=P.get("ink", "#e8e8e8"), selectcolor=P.get("surf", "#1b2027"), activebackground=P.get("bg", "#14181d"), activeforeground=P.get("accent", "#8fc9a9"), highlightthickness=0, bd=0)  # UI-COLORS v7
 
 STATE_COLOR = {"calm": "sage", "bite": "clay", "lost": "sand", "noise": "muted",
                "mini": "accent", "aim": "deep", "cast": "clay"}
@@ -84,24 +85,31 @@ class App(tk.Tk):
         self.auto_joy = tk.BooleanVar(value=bool(ac.get("joy", True)))
         
         ttk.Label(self.tab_auto, text="Элементы цикла (вкл/выкл):", font=("DejaVu Sans", 10, "bold")).pack(anchor="w", padx=8, pady=(8, 4))
-        ttk.Checkbutton(self.tab_auto, text="✅ Заброс", variable=self.auto_cast, command=self.save_auto_cycle).pack(anchor="w", padx=16, pady=2)
-        ttk.Checkbutton(self.tab_auto, text="✅ Подсечка", variable=self.auto_strike, command=self.save_auto_cycle).pack(anchor="w", padx=16, pady=2)
-        ttk.Checkbutton(self.tab_auto, text="✅ Мини-игра", variable=self.auto_mini, command=self.save_auto_cycle).pack(anchor="w", padx=16, pady=2)
-        ttk.Checkbutton(self.tab_auto, text="✅ Радость (Блок)", variable=self.auto_joy, command=self.save_auto_cycle).pack(anchor="w", padx=16, pady=2)
+        tk.Checkbutton(self.tab_auto, text="Заброс", variable=self.auto_cast, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
+        tk.Checkbutton(self.tab_auto, text="Подсечка", variable=self.auto_strike, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
+        tk.Checkbutton(self.tab_auto, text="Мини-игра", variable=self.auto_mini, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
+        tk.Checkbutton(self.tab_auto, text="Блок (радость)", variable=self.auto_joy, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
         
+        ttk.Label(self.tab_auto, text="Пауза перед стартом:", font=("DejaVu Sans", 10, "bold")).pack(anchor="w", padx=8, pady=(10, 2))  # DELAY-UI v7
+        dr = ttk.Frame(self.tab_auto); dr.pack(fill="x", padx=16, pady=2)
+        self.auto_delay_on = tk.BooleanVar(value=bool(ac.get("delay_on", True)))
+        self.auto_delay_s = tk.StringVar(value=str(int(ac.get("delay_s", 5))))
+        tk.Checkbutton(dr, text="делать паузу", variable=self.auto_delay_on, command=self.save_auto_delay, **CBKW()).pack(side="left")
+        ttk.Entry(dr, textvariable=self.auto_delay_s, width=4).pack(side="left", padx=(10, 4))
+        ttk.Label(dr, text="сек (0 = сразу)").pack(side="left")
+        self.auto_delay_s.trace_add("write", lambda *a: self.save_auto_delay())
         ttk.Label(self.tab_auto, text="💡 Совет: отключите 'Заброс', чтобы искать рыбу вручную, но пусть бот сам играет в мини.", wraplength=320, justify="left").pack(anchor="w", padx=8, pady=(12, 8))
         self.mode_lab = tk.Label(self, text="", anchor="w")
-        self.mode_lab.pack(fill="x", padx=8, pady=(2, 0))
+        # строка режима скрыта  # UI-TIDY v8
         ttk.Label(self, style="Dim.TLabel", justify="left",
-                  text="F1 старт/стоп · F2 режим · F3 паника · луч и зона — в ПРЕВЬЮ").pack(
+                  text="F1 старт/стоп · F2 ждать/действовать · F3 рыбалка · паника shift+F4").pack(  # NEUTRAL-UI v6
             anchor="w", padx=8, pady=(0, 4))
         wr = ttk.Frame(self); wr.pack(fill="x", padx=6, pady=2)
         ttk.Button(wr, text="ПРЕВЬЮ", command=self.open_preview).pack(side="left", expand=True, fill="x", padx=1)
         ttk.Button(wr, text="НАСТРОЙКИ", command=self.open_settings).pack(side="left", expand=True, fill="x", padx=1)
         ttk.Button(wr, text="ДАННЫЕ", command=self.open_logs).pack(side="left", expand=True, fill="x", padx=1)
         self.top_var = tk.BooleanVar(value=bool(self.cfg["app"].get("topmost", False)))
-        ttk.Checkbutton(self, text="поверх всех окон", variable=self.top_var,
-                        command=self.on_top).pack(anchor="w", padx=8)
+        tk.Checkbutton(self, text="поверх всех окон", variable=self.top_var, command=self.on_top, **CBKW()).pack(anchor="w", padx=8)  # UI-TIDY v8
         self.attributes("-topmost", self.top_var.get())
         self.strip = tk.Canvas(self, height=16, highlightthickness=0, bd=0)
         self.strip.pack(fill="x", padx=6, pady=(4, 0))
@@ -143,14 +151,14 @@ class App(tk.Tk):
         lim = int(a.get("limit", 0))
         try:
             self.mode_lab.configure(
-                text=("БОЕВОЙ РЕЖИМ · кликов %d%s · F3 паника"
+                text=("БОЕВОЙ РЕЖИМ · кликов %d%s · паника shift+F4"
                       % (self.loop.real_strikes, "" if lim <= 0 else "/%d" % lim))
                 if armed else "РЕЖИМ ЖДАТЬ · кликов нет · нажми F2",
-                fg=P["deep"] if armed else P["muted"],
-                bg=P["clay"] if armed else P["bg"],
+                fg=P.get("ink", "#e8e8e8") if armed else P["muted"],  # NEUTRAL-UI v6
+                bg=P.get("steel", "#3f4a57") if armed else P["bg"],  # NEUTRAL-UI v6
                 font=("DejaVu Sans Mono", max(8, int(self.cfg["app"]["font"]) - 1)))
-            self.b_wait.configure(style="TButton" if armed else "On.TButton")
-            self.b_act.configure(style="Stop.TButton" if armed else "TButton")
+            self.b_wait.configure(style="Mute.TButton" if armed else "On.TButton")
+            self.b_act.configure(style="Go.TButton" if armed else "Mute.TButton")
         except tk.TclError:
             pass
 
@@ -193,7 +201,7 @@ class App(tk.Tk):
             return
         a["enabled"] = True; a["dry_run"] = False
         self.ctx.permit = "act"; self.save_soon()
-        self.ctx.log("bot", "ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит %s · F3 паника"
+        self.ctx.log("bot", "ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит %s · паника shift+F4"
                      % a.get("limit", 0), "err")
         self._paint_mode()
 
@@ -224,7 +232,7 @@ class App(tk.Tk):
             self.stop(); return
         self._fires = 0; self._seen_ev = 0
         self.loop.start()
-        self.b_run.configure(text="■  СТОП  (F1)", style="Stop.TButton")
+        self.b_run.configure(text="■  СТОП  (F1)", style="Go.TButton")
         self.ctx.log("bot", "СТАРТ: режим %s"
                      % ("БОЕВОЙ — будут клики" if self.ctx.permit == "act"
                         else "ЖДАТЬ — ни одного клика"), "ok")
@@ -233,7 +241,7 @@ class App(tk.Tk):
     def stop(self):
         self._auto_stop()  # AUTO-MODE v3
         self.loop.stop()
-        self.b_run.configure(text="▶  СТАРТ  (F1)", style="Go.TButton")
+        self.b_run.configure(text="▶  СТАРТ  (F1)", style="Mute.TButton")
         self.st1.configure(text="остановлено", fg=P["muted"])
         self.ctx.log("bot", "СТОП", "dim")
 
@@ -304,16 +312,16 @@ class App(tk.Tk):
             on = bool(self._auto_cfg().get("enabled", False))
             run = self.auto_proc is not None or getattr(self, "_auto_job", None) is not None
             if not on:
-                self.b_auto.configure(text="🎣 АВТОРЫБАЛКА: ВЫКЛ", style="TButton")
+                self.b_auto.configure(text="🎣 АВТОРЫБАЛКА: ВЫКЛ", style="Mute.TButton")
             elif run:
-                self.b_auto.configure(text="🎣 АВТОРЫБАЛКА: ВКЛ · ИДЁТ", style="Stop.TButton")
+                self.b_auto.configure(text="🎣 АВТОРЫБАЛКА: ВКЛ · ИДЁТ", style="Go.TButton")
             else:
                 self.b_auto.configure(text="🎣 АВТОРЫБАЛКА: ВКЛ", style="Go.TButton")
             if on:  # HK-AUTO v4
                 self.b_run.configure(text=("■  СТОП  (F1)" if run else "▶  СТАРТ  (F1)"),
-                                     style=("Stop.TButton" if run else "Go.TButton"))
+                                     style=("Go.TButton" if run else "Mute.TButton"))  # UI-COLORS v7
             elif not self.loop.active:
-                self.b_run.configure(text="▶  СТАРТ  (F1)", style="Go.TButton")
+                self.b_run.configure(text="▶  СТАРТ  (F1)", style="Mute.TButton")
         except Exception:
             pass
 
@@ -328,13 +336,36 @@ class App(tk.Tk):
             self.ctx.log("bot", "АВТОРЫБАЛКА: режим ВЫКЛ", "ok")
         self._auto_label()
 
-    def _auto_begin(self):  # AUTO-MODE v3
+    def _auto_begin(self):  # AUTO-DELAY v7
         if self.loop.active:
             self.loop.stop()
             self.ctx.log("bot", "АВТОРЫБАЛКА: GUI-цикл остановлен", "ok")
-        self._auto_job = self.after(5000, self._auto_start)
-        self._auto_label()
-        self.ctx.log("bot", "АВТОРЫБАЛКА: старт через 5 с — курсор на дом, Alt+Tab в игру", "ok")
+        ac = self._auto_cfg()
+        d = int(ac.get("delay_s", 5)) if bool(ac.get("delay_on", True)) else 0
+        self._auto_left = max(0, min(60, d))
+        self._auto_count()
+
+    def _auto_count(self):  # AUTO-DELAY v7
+        n = int(getattr(self, "_auto_left", 0))
+        if n <= 0:
+            self._auto_job = None
+            self._auto_start()
+            return
+        self.b_auto.configure(text="⏳ %d с: курсор на дом + Alt+Tab" % n, style="Go.TButton")
+        self.b_run.configure(text="■  СТОП  (F1)", style="Go.TButton")
+        self.ctx.log("bot", "АВТОРЫБАЛКА: старт через %d с" % n, "dim")
+        self._auto_left = n - 1
+        self._auto_job = self.after(1000, self._auto_count)
+
+    def save_auto_delay(self):  # AUTO-DELAY v7
+        ac = self._auto_cfg()
+        ac["delay_on"] = bool(self.auto_delay_on.get())
+        try:
+            v = int(str(self.auto_delay_s.get()).strip() or "0")
+        except Exception:
+            v = 5
+        ac["delay_s"] = max(0, min(60, v))
+        self.save_soon()
 
     def _auto_start(self):  # AUTO-MODE v3
         import os

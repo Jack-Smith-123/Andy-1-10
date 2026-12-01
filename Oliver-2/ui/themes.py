@@ -32,6 +32,7 @@ THEMES = {
     },
 }
 SWATCH = ("bg", "surf", "accent", "sage", "clay")
+_lighten = lambda h, k: "#%02x%02x%02x" % tuple(min(255, int(int(str(h).lstrip("#")[i:i+2], 16) * k)) for i in (0, 2, 4))  # BTN-COLORS v9
 
 
 def tokens_of(cfg):
@@ -69,8 +70,8 @@ def _styles(root, cfg):
     s.map("TButton",
           background=[("disabled", P["surf"]), ("pressed", P["line"]), ("active", P["line"])],
           foreground=[("disabled", P.get("muted", "#8a8f98"))])
-    for name, col in (("Go", P.get("sage", "#8fc9a9")), ("Stop", P.get("clay", "#c96a4a")),
-                      ("Warn", P.get("sand", "#d9b26a")), ("On", P.get("sage", "#8fc9a9"))):
+    for name, col in (("Go", P.get("sage", "#8fc9a9")), ("Stop", P.get("steel", "#8a97a6")),
+                      ("Warn", P.get("sand", "#d9b26a")), ("On", P.get("sage", "#8fc9a9")), ("Mute", P.get("steel", "#8a97a6"))):  # UI-COLORS v7
         s.configure(name + ".TButton", background=col, foreground=P.get("deep", "#0e1116"),
                     bordercolor=col, focusthickness=0)
         s.map(name + ".TButton",
@@ -82,6 +83,25 @@ def _styles(root, cfg):
     s.configure("TRadiobutton", background=P.get("bg", "#14181d"), foreground=P.get("ink", "#e8e8e8"), font=f)
     s.map("TRadiobutton", background=[("active", P.get("bg", "#14181d"))])
     s.configure("TNotebook", background=P.get("bg", "#14181d"), borderwidth=0, tabmargins=(2, 2, 2, 0))
+    ub = cfg.get("ui_buttons") or {}  # BTN-COLORS v9
+    idle = ub.get("idle") or _lighten(P.get("surf", "#1d2126"), 1.20)
+    hov = ub.get("hover") or _lighten(idle, 1.25)
+    act = ub.get("active") or P.get("sage", "#8fc9a9")
+    wrn = ub.get("warn") or P.get("sand", "#d9b26a")
+    ink = P.get("ink", "#e8e8e8")
+    deep = P.get("deep", "#0e1116")
+    s.configure("TButton", background=idle)
+    s.map("TButton", background=[("disabled", idle), ("pressed", hov), ("active", hov)])
+    s.configure("Mute.TButton", background=idle, bordercolor=idle, foreground=ink)
+    s.map("Mute.TButton", background=[("disabled", idle), ("pressed", hov), ("active", hov)])
+    s.configure("Stop.TButton", background=idle, bordercolor=idle, foreground=ink)
+    s.map("Stop.TButton", background=[("disabled", idle), ("pressed", hov), ("active", hov)])
+    s.configure("Go.TButton", background=act, bordercolor=act, foreground=deep)
+    s.map("Go.TButton", background=[("disabled", idle), ("active", act)])
+    s.configure("On.TButton", background=act, bordercolor=act, foreground=deep)
+    s.map("On.TButton", background=[("disabled", idle), ("active", act)])
+    s.configure("Warn.TButton", background=wrn, bordercolor=wrn, foreground=deep)
+    s.map("Warn.TButton", background=[("disabled", idle), ("active", wrn)])
     s.configure("TNotebook.Tab", background=P["surf"], foreground=P.get("muted", "#8a8f98"),
                 padding=(10, 4), font=font(cfg, -1), bordercolor=P["line"])
     s.map("TNotebook.Tab",
@@ -167,3 +187,4 @@ def paint(w, cfg):
         pass
     for c in w.winfo_children():
         paint(c, cfg)
+# NEUTRAL-UI v6: Stop.TButton = сине-серый вместо красного

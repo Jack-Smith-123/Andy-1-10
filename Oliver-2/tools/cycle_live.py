@@ -1,4 +1,4 @@
-"""OLIVER-CYCLE-LIVE v15 — полный цикл: заброс -> ожидание клёва -> подсечка ->
+"""OLIVER-CYCLE-LIVE v16 — полный цикл: заброс -> ожидание клёва -> подсечка ->
 мини-игра -> радость -> повтор. --dry = только лог (ввод НЕ отправляется),
 --wet = реальные мышь/клавиатура. Дом = куда навёл курсор перед запуском.
 Запуск: ~/Apps/Andy-8/venv/bin/python tools/cycle_live.py --secs 300 --wet
@@ -10,7 +10,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import config, gamewin, ray
+from app import config, gamewin, ray, miniroi  # MINI-ROI v16
 from act.human import Human
 from act.mini_mouse import MiniMouse
 from brain.mini_ep import MiniEp
@@ -162,7 +162,7 @@ def main():
     mini_prev_t = 0.0
     mini_play_at = 0.0
     home = io.pointer()
-    say("цикл-живой v15 · %s · %.0f с · дом (%d,%d) · заброс %.0f-%.0f мс"
+    say("цикл-живой v16 · %s · %.0f с · дом (%d,%d) · заброс %.0f-%.0f мс"
         % ("WET" if wet else "DRY", secs, home[0], home[1],
            hum.cast_hold_min, hum.cast_hold_max))
     t0 = time.monotonic()
@@ -220,6 +220,7 @@ def main():
                     % (nw["width"], nw["height"], nw["left"], nw["top"]))
                 reg = nw
             geom = ray.solve(cfg, mon_wh, pt, win)
+            _mroi = config.load().get('preview', {}).get('mini_roi') or {}  # MINI-ROI v16
             hs = {"out": None, "off": False, "outside": 0}
             if geom:
                 say("луч заморожен: (%d,%d) -> (%d,%d)"
@@ -357,7 +358,8 @@ def main():
 
         elif state == "PROBE":
             # PROBE-LOG v7: telemetriya kadra i otveta chitatelya, povedenie to zhe
-            _pf = cap.grab(reg)
+            _rb = miniroi.box(_mroi, reg)  # MINI-ROI v16
+            _pf = cap.grab(_rb)
             try:
                 g = mini.read(_pf, det)
                 _err = ""
@@ -380,7 +382,7 @@ def main():
                 _pf.save(_o.path.join(_d, "s%d_t%d.png" % (stat["strikes"], _pn)))
             if g is not None and g.get("marker") is not None and g.get("prog") is not None and zw_min <= (g.get("zw") or 0) <= zw_max:  # ZW-BAND v14
                 say("полоса появилась — мини-игра")
-                mini_reg = minibox.box(g, mon_wh, origin=(reg["left"], reg["top"]))  # MINIBOX-ABS v10
+                mini_reg = minibox.box(g, mon_wh, origin=(_rb["left"], _rb["top"]))  # MINIBOX-ABS v10 + MINI-ROI v16
                 ep = MiniEp(mp)
                 last_cmd = "release"
                 mini_t0 = time.monotonic()
@@ -423,11 +425,11 @@ def main():
                 mini_good = now_m
             elif mini_reg is not None and now_m - mini_good > 0.5:
                 try:
-                    gf = mini.read(cap.grab(reg), det)
+                    gf = mini.read(cap.grab(_rb), det)  # MINI-ROI v16
                 except Exception:
                     gf = None
                 if gf is not None and gf.get("zone") is not None:
-                    mini_reg = minibox.box(gf, mon_wh, origin=(reg["left"], reg["top"]))  # MINIBOX-ABS v10
+                    mini_reg = minibox.box(gf, mon_wh, origin=(_rb["left"], _rb["top"]))  # MINIBOX-ABS v10 + MINI-ROI v16
                     g = gf
                     mini_good = now_m
             t_mini = (now_m - mini_t0) * 1000.0

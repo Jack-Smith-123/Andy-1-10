@@ -10,20 +10,42 @@ from ui.tabs_app import appearance
 from ui.tabs_bot import act, capture, cast, params, ray, colors
 from ui.tokens import P
 TABS = (params, capture, ray, cast, act, appearance, colors)
+APP_MODS = (appearance,)  # NESTED-TABS v9
 class Settings(tk.Toplevel):
     def __init__(self, app):
         super().__init__(app)
         self.app = app; self.ctx = app.ctx
-        self.title("Oliver-1 — Настройки")
+        self.title("Oliver-2 — Настройки")
         self.geometry(self.ctx.cfg["windows"].get("settings", "480x560+430+60"))
         self.protocol("WM_DELETE_WINDOW", self.close)
         widgets.style(self)
         nb = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=6, pady=6)
         self._cvs = []
+        subs = {}  # NESTED-TABS v9
+        fish_nb = None  # BOT-SECTIONS v10
         for mod in TABS:
-            outer = ttk.Frame(nb)
-            nb.add(outer, text=getattr(mod, "TITLE", mod.__name__))
+            gname = "ПРИЛОЖЕНИЕ" if mod in APP_MODS else "БОТ"
+            if gname not in subs:
+                gf = ttk.Frame(nb)
+                nb.add(gf, text=gname)
+                subs[gname] = ttk.Notebook(gf)
+                subs[gname].pack(fill="both", expand=True, padx=2, pady=2)
+            target = subs[gname]
+            if gname == "БОТ":  # BOT-SECTIONS v10
+                if fish_nb is None:
+                    ff = ttk.Frame(target); target.add(ff, text="Рыбалка")
+                    fish_nb = ttk.Notebook(ff)
+                    fish_nb.pack(fill="both", expand=True, padx=2, pady=2)
+                    mf = ttk.Frame(target); target.add(mf, text="Карта")
+                    ttk.Label(mf, text="КАРТА — в разработке", style="Head.TLabel").pack(anchor="w", padx=10, pady=(12, 4))
+                    ttk.Label(mf, text="Точки, маршруты, перемещение.", style="Dim.TLabel").pack(anchor="w", padx=10)
+                    bf = ttk.Frame(target); target.add(bf, text="Бой")
+                    ttk.Label(bf, text="БОЙ — в разработке", style="Head.TLabel").pack(anchor="w", padx=10, pady=(12, 4))
+                    ttk.Label(bf, text="Настройки боя появятся позже.", style="Dim.TLabel").pack(anchor="w", padx=10)
+                target = fish_nb
+            outer = ttk.Frame(target)
+            target.add(outer, text=getattr(mod, "TITLE", mod.__name__))
             cv = tk.Canvas(outer, highlightthickness=0, bd=0, bg=P["bg"])
             sb = ttk.Scrollbar(outer, orient="vertical", command=cv.yview)
             inner = ttk.Frame(cv)
