@@ -1,4 +1,4 @@
-"""OLIVER-PREVIEW v11 «ЗРЕНИЕ БОТА»: живой кадр, оверлеи, редактируемые рамки.
+"""OLIVER-PREVIEW v12 «ЗРЕНИЕ БОТА»: живой кадр, оверлеи, редактируемые рамки.
 Кадр даёт GUI-Loop, а если он остановлен — app.pvfeed.Feed.
 Рамка МИНИ = реальная зона поиска мини-игры; цикл перечитывает её каждый заброс."""
 import json
@@ -9,6 +9,9 @@ from collections import deque
 from PIL import ImageDraw, ImageEnhance, ImageFont
 from app.pvfeed import Feed
 from ui.image import to_tk
+from ui.tokens import P  # PREVIEW-THEME v12
+from app import winplace  # PREVIEW-GATE v13
+from brain import hunt  # PREVIEW-GATE v13
 from vision import legacy, mini
 
 C = {"bg": "#070d14", "surf": "#0e1822", "over": "#14232f", "line": "#22384a",
@@ -16,8 +19,25 @@ C = {"bg": "#070d14", "surf": "#0e1822", "over": "#14232f", "line": "#22384a",
                     "track": "#3fa9ff", "ray": "#ffc233", "mini": "#ff5ce1", "cast": "#9d7bff",
                     "ok": "#35e08a", "warn": "#ffc233", "bad": "#ff3b5c", "info": "#3fa9ff"}
 DEF = dict(fps=8.0, zoom=1.0, min_n=8.0, trail=40.0, dim=0.25, width=2.0,
-                                            det=True, ray=True, roi=True, cur=True, lab=True, grid=False)
+                                            det=True, ray=True, roi=True, cur=True, lab=True, grid=False, raw=False)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _sync_theme(cfg):  # PREVIEW-THEME v12
+    pv = cfg.get('preview') or {}
+    C.update({'bg': P.get('bg', '#14171a'), 'surf': P.get('surf', '#1d2126'),
+    'over': P.get('line', '#2a3038'), 'line': P.get('line', '#2a3038'),
+    'ink': P.get('ink', '#e8e8e8'), 'dim': P.get('muted', '#8a8f98'),
+    'accent': P.get('accent', '#8fc9a9'), 'deep': P.get('deep', '#0e1116'),
+    'ok': P.get('sage', '#8fc9a9'), 'warn': P.get('sand', '#d9b26a'),
+    'bad': P.get('clay', '#d9825f'),
+    'bob': pv.get('cast_box_color', '#ff4040'),
+    'zone': pv.get('zone_color', '#8fc9a9'),
+    'track': pv.get('det_roi', '#5aa0d6'),
+    'ray': pv.get('ray_color', '#ffd24a'),
+    'mini': pv.get('mini_color', '#7ee787'),
+    'cast': pv.get('cast_color', '#ff5ce1'),
+    'info': pv.get('cursor_color', '#4fc3f7')})
 
 
 def _font(sz):
@@ -65,9 +85,10 @@ class Preview(tk.Toplevel):
                                 super().__init__(app)
                                 self.app = app
                                 self.cfg = app.cfg
+                                _sync_theme(app.cfg)  # PREVIEW-THEME v12
                                 self.title("Oliver-2 — Зрение бота")
                                 self.geometry(self.cfg.get("windows", {}).get("preview", "1180x760+120+40"))
-                                self.minsize(900, 560)
+                                self.minsize(380, 260)  # PREVIEW-THEME v12
                                 self.configure(bg=C["bg"])
                                 self.protocol("WM_DELETE_WINDOW", self.close)
                                 self.view = dict(DEF)
@@ -99,12 +120,19 @@ class Preview(tk.Toplevel):
                                 self._tv = {}
                                 self.trail = deque(maxlen=200)
                                 self._build()
+                                winplace.place(self, self.cfg, "preview")  # PREVIEW-GATE v13
                                 self.feed.start()
                                 self.after(60, self._tick)
 
                 def _build(self):
                                 head = tk.Frame(self, bg=C["surf"])
                                 head.pack(fill="x")
+                                self.panel = bool((self.cfg.get("preview") or {}).get("panel", False))  # PREVIEW-PANEL v12
+                                self.b_detail = tk.Button(head, text="ПОДРОБНО", command=self._toggle_panel,
+                                bg=C["over"], fg=C["dim"], relief="flat", bd=0,
+                                highlightthickness=0, padx=12, pady=6, cursor="hand2",
+                                font=("DejaVu Sans", 9, "bold"))
+                                self.b_detail.pack(side="left", padx=(10, 6), pady=8)
                                 tk.Label(head, text="ЗРЕНИЕ БОТА", bg=C["surf"], fg=C["ink"],
                                                                     font=("DejaVu Sans", 13, "bold")).pack(side="left", padx=14, pady=10)
                                 self.chip = tk.Label(head, text="поток превью", bg=C["over"], fg=C["track"],
@@ -118,8 +146,10 @@ class Preview(tk.Toplevel):
                                 body.pack(fill="both", expand=True)
                                 self.canvas = tk.Canvas(body, bg=C["bg"], highlightthickness=0, bd=0)
                                 self.canvas.pack(side="left", fill="both", expand=True, padx=(8, 4), pady=8)
-                                rail = tk.Frame(body, bg=C["surf"], width=274)
-                                rail.pack(side="right", fill="y", padx=(0, 8), pady=8)
+                                rail = tk.Frame(body, bg=C["surf"], width=268)
+                                self.rail = rail  # PREVIEW-PANEL v12
+                                if self.panel:  # PREVIEW-PANEL v12
+                                    rail.pack(side="right", fill="y", padx=(0, 8), pady=8)
                                 rail.pack_propagate(False)
                                 self.rc = tk.Canvas(rail, bg=C["surf"], highlightthickness=0, bd=0)
                                 self.bar = Bar(rail, self.rc)
@@ -131,6 +161,7 @@ class Preview(tk.Toplevel):
                                 self.rc.bind("<Configure>", lambda e: self.rc.itemconfigure(self._rwin, width=e.width))
                                 self.rc.configure(yscrollcommand=lambda a, b: self.bar.paint())
                                 self._rail(inner)
+                                self._paint_detail()  # PREVIEW-PANEL v12
                                 self.canvas.bind("<ButtonPress-1>", self._down)
                                 self.canvas.bind("<B1-Motion>", self._move)
                                 self.canvas.bind("<ButtonRelease-1>", self._up)
@@ -170,6 +201,7 @@ class Preview(tk.Toplevel):
                                 self._toggle(p, "cur", "курсор", C["info"])
                                 self._toggle(p, "lab", "подписи", C["ink"])
                                 self._toggle(p, "grid", "сетка 64 px", C["track"])
+                                self._toggle(p, "raw", "сырые кандидаты (отладка)", C["warn"])  # PREVIEW-GATE v13
                                 self._head(p, "ЧТО ВИДИТ ЧИТАТЕЛЬ МИНИ")
                                 self.mlab = tk.Label(p, text="ждём кадр…", bg=C["over"], fg=C["dim"], justify="left",
                                                                                                                     anchor="w", wraplength=232, font=("DejaVu Sans Mono", 9), padx=8, pady=6)
@@ -221,10 +253,12 @@ class Preview(tk.Toplevel):
                                 self._tv[key] = v
 
                 def _btn(self, p, text, cmd, col):
-                                b = tk.Button(p, text=text, command=cmd, bg=C["over"], fg=col, activebackground=col,
-                                                                                        activeforeground=C["bg"], relief="flat", bd=0, highlightthickness=0,
-                                                                                        font=("DejaVu Sans", 9, "bold"), pady=6, cursor="hand2")
+                                b = tk.Button(p, text=text, command=cmd, bg=C["over"], fg=C["dim"],
+                                                                                        activebackground=C["line"], activeforeground=C["ink"], relief="flat", bd=0, highlightthickness=0,
+                                                                                        font=("DejaVu Sans", 9), pady=6, cursor="hand2")
                                 b.pack(fill="x", padx=10, pady=3)
+                                b.bind("<Enter>", lambda e, w=b: w.configure(bg=C["line"], fg=C["ink"]))
+                                b.bind("<Leave>", lambda e, w=b: w.configure(bg=C["over"], fg=C["dim"]))
 
                 def _set(self, k, v):
                                 self.view[k] = bool(v)
@@ -238,8 +272,26 @@ class Preview(tk.Toplevel):
                 def _paint_sel(self):
                                 for k, (b, col) in self._fb.items():
                                                 on = (k == self.sel)
-                                                b.configure(bg=col if on else C["over"], fg=C["bg"] if on else C["dim"],
-                                                                                                activebackground=col, activeforeground=C["bg"])
+                                                b.configure(bg=C.get("accent", col) if on else C["over"],
+                                                                                                fg=C.get("deep", "#0e1116") if on else C["dim"],
+                                                                                                activebackground=C.get("accent", col), activeforeground=C.get("deep", "#0e1116"))
+
+                def _paint_detail(self):  # PREVIEW-PANEL v12
+                    self.b_detail.configure(text=("ПОДРОБНО ✓" if self.panel else "ПОДРОБНО"),
+                    bg=C.get("accent", C["over"]) if self.panel else C["over"],
+                    fg=C.get("deep", C["ink"]) if self.panel else C["dim"])
+
+                def _toggle_panel(self):  # PREVIEW-PANEL v12
+                    self.panel = not self.panel
+                    self.cfg.setdefault("preview", {})["panel"] = bool(self.panel)
+                    winplace.place(self, self.cfg, "preview")  # PREVIEW-GATE v13
+                    self.app.save_soon()
+                    if self.panel:
+                        self.rail.pack(side="right", fill="y", padx=(0, 8), pady=8)
+                    else:
+                        self.rail.pack_forget()
+                    self._paint_detail()
+                    self._rerender()
 
                 def show(self, item, loop):
                                 self._loop_item = item
@@ -292,9 +344,16 @@ class Preview(tk.Toplevel):
                                 self._geom_v = geom
                                 self._ptr = ptr
                                 self._off = off
+                                self._lock = None  # PREVIEW-GATE v13
+                                if not self.view["raw"]:
+                                    _c30 = [c for c in self._cands if not c.get("bite") and (c.get("n") or 0) >= 30]
+                                    try:
+                                        self._lock = hunt.pick(_c30, self._geom_v, reg, 0.0, {"out": None, "off": False, "outside": 0}, 1e9)
+                                    except Exception:
+                                        self._lock = None
                                 calm = [c for c in self._cands if not c.get("bite")]
-                                if calm:
-                                                b = max(calm, key=lambda c: c.get("n") or 0)
+                                if calm and (self.view["raw"] or self._lock):
+                                                b = self._lock if (self._lock and not self.view["raw"]) else max(calm, key=lambda c: c.get("n") or 0)
                                                 self.trail.append((float(b["cx"]) + off[0], float(b["by"]) + off[1]))
                                 self._mini_probe()
                                 self._rerender()
@@ -349,7 +408,7 @@ class Preview(tk.Toplevel):
                                                                 if self.view["lab"]:
                                                                                 P.append(("text", [x0 + 3, max(2, y0 - 15)], col, 11, name + (" • ПРАВКА" if hot else "")))
                                 if self.view["det"]:
-                                                for c in self._cands:
+                                                for c in (self._cands if self.view["raw"] else ([self._lock] if self._lock else [])):  # PREVIEW-GATE v13
                                                                 n = int(c.get("n") or 0)
                                                                 if n < int(self.view["min_n"]):
                                                                                 continue

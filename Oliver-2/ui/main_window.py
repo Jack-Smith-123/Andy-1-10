@@ -15,6 +15,7 @@ from ui.logs_window import Logs
 from ui.preview import Preview
 from ui.settings_window import Settings
 from ui.tokens import P
+from app import winplace  # WIN-PLACE v1
 CBKW = lambda: dict(bg=P.get("bg", "#14181d"), fg=P.get("ink", "#e8e8e8"), selectcolor=P.get("surf", "#1b2027"), activebackground=P.get("bg", "#14181d"), activeforeground=P.get("accent", "#8fc9a9"), highlightthickness=0, bd=0)  # UI-COLORS v7
 
 STATE_COLOR = {"calm": "sage", "bite": "clay", "lost": "sand", "noise": "muted",
@@ -117,6 +118,7 @@ class App(tk.Tk):
         self.st2 = tk.Label(self, text="", anchor="w"); self.st2.pack(fill="x", padx=8, pady=(2, 8))
         self.protocol("WM_DELETE_WINDOW", self.quit_app)
         self._paint_mode()
+        self._place_all()  # WIN-PLACE v1
         self.after(120, self.tick)
 
     def region_update(self):
@@ -290,11 +292,15 @@ class App(tk.Tk):
         if self.preview:
             self.preview.lift(); return
         self.preview = Preview(self)
+        winplace.place(self.preview, self.cfg, "preview")  # WIN-PLACE v1
+        self.save_soon()
 
     def open_logs(self):
         if self.logs:
             self.logs.lift(); return
         self.logs = Logs(self); self.logs.feed(self.backlog)
+        winplace.place(self.logs, self.cfg, "logs")  # WIN-PLACE v1
+        self.save_soon()
 
     def save_auto_cycle(self):
         ac = self.cfg.setdefault("auto_cycle", {})
@@ -336,12 +342,23 @@ class App(tk.Tk):
             self.ctx.log("bot", "АВТОРЫБАЛКА: режим ВЫКЛ", "ok")
         self._auto_label()
 
+    def _place_all(self):  # WIN-PLACE v1
+        for w, name in ((self, "main"), (self.preview, "preview"), (self.logs, "logs"), (self.settings, "settings")):
+            if w is None:
+                continue
+            try:
+                winplace.place(w, self.cfg, name)
+            except Exception:
+                pass
+        self.save_soon()
+
     def _auto_begin(self):  # AUTO-DELAY v7
         if self.loop.active:
             self.loop.stop()
             self.ctx.log("bot", "АВТОРЫБАЛКА: GUI-цикл остановлен", "ok")
         ac = self._auto_cfg()
         d = int(ac.get("delay_s", 5)) if bool(ac.get("delay_on", True)) else 0
+        self._place_all()  # WIN-PLACE v1
         self._auto_left = max(0, min(60, d))
         self._auto_count()
 
@@ -428,6 +445,8 @@ class App(tk.Tk):
         if self.settings:
             self.settings.lift(); return
         self.settings = Settings(self)
+        winplace.place(self.settings, self.cfg, "settings")  # WIN-PLACE v1
+        self.save_soon()
 
     def paint_strip(self):
         c = self.strip; c.delete("all")

@@ -1,4 +1,4 @@
-"""OLIVER-CYCLE-LIVE v16 — полный цикл: заброс -> ожидание клёва -> подсечка ->
+"""OLIVER-CYCLE-LIVE v17 — полный цикл: заброс -> ожидание клёва -> подсечка ->
 мини-игра -> радость -> повтор. --dry = только лог (ввод НЕ отправляется),
 --wet = реальные мышь/клавиатура. Дом = куда навёл курсор перед запуском.
 Запуск: ~/Apps/Andy-8/venv/bin/python tools/cycle_live.py --secs 300 --wet
@@ -162,7 +162,7 @@ def main():
     mini_prev_t = 0.0
     mini_play_at = 0.0
     home = io.pointer()
-    say("цикл-живой v16 · %s · %.0f с · дом (%d,%d) · заброс %.0f-%.0f мс"
+    say("цикл-живой v17 · %s · %.0f с · дом (%d,%d) · заброс %.0f-%.0f мс"
         % ("WET" if wet else "DRY", secs, home[0], home[1],
            hum.cast_hold_min, hum.cast_hold_max))
     t0 = time.monotonic()
@@ -205,7 +205,7 @@ def main():
 
         if state == "CAST":
             time.sleep(hum.rng.uniform(0.5, 1.5))
-            pt = home  # NO-MOVE v4
+            pt = hum.cast_point(home) if hum.cast_jitter_px > 0 else home  # CAST-JITTER v17
             hold = hum.cast_hold_ms()
             say("ЗАБРОС %d: (%d,%d) удержание %.0f мс"
                 % (stat["casts"] + 1, int(pt[0]), int(pt[1]), hold))

@@ -51,3 +51,20 @@ def build(parent, app):
             pv["cast_color"] = col; paint(); app.save_soon()
     ttk.Button(row, text="цвет рамки заброса", command=pick).pack(side="left", padx=6)
     paint()
+    # CAST-TUNING v11
+    ttk.Label(parent, text="ЗАБРОС: УДЕРЖАНИЕ И ДЖИТТЕР", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    ttk.Label(parent, style="Dim.TLabel", justify="left", text="Дальность заброса = время удержания ЛКМ. Джиттер = разброс точки клика вокруг дома.").pack(anchor="w", padx=8)
+    cy = cfg.setdefault("cycle", {})
+    def cscale(title, key, lo, hi, default):
+        lab = ttk.Label(parent, style="Dim.TLabel", text="%s: %d" % (title, int(cy.get(key, default))))
+        lab.pack(anchor="w", padx=8, pady=(4, 0))
+        def on(v):
+            cy[key] = int(float(v))
+            lab.configure(text="%s: %d" % (title, cy[key]))
+            app.save_soon()
+        s = tk.Scale(parent, from_=lo, to=hi, orient="horizontal", showvalue=False, command=on, length=250)
+        s.set(int(cy.get(key, default)))
+        s.pack(anchor="w", padx=8)
+    cscale("удержание мин, мс", "cast_hold_min_ms", 100, 900, 350)
+    cscale("удержание макс, мс", "cast_hold_max_ms", 150, 1200, 550)
+    cscale("джиттер точки, px", "cast_jitter_px", 0, 30, 8)

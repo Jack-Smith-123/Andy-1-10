@@ -1,15 +1,15 @@
 {
   "version": 1,
   "app": {
-    "theme": "oliver",
-    "font": 11,
+    "theme": "coal",
+    "font": 12,
     "topmost": false
   },
   "windows": {
-    "main": "390x520+0+0",
-    "settings": "470x540+488+151",
-    "logs": "640x420+430+60",
-    "preview": "412x381+0+459"
+    "main": "405x574+4+4",
+    "settings": "420x617+4+4",
+    "logs": "420x420+4+4",
+    "preview": "405x349+4+547"
   },
   "paths": {
     "andy_shots": "/home/jack/Apps/Andy-8/shots",
@@ -44,14 +44,15 @@
     "mini_color": "#7ee787",
     "cast_box_color": "#ff4040",
     "mini_roi": {
-      "x0": 0.25,
-      "y0": 0.3,
-      "x1": 0.75,
-      "y1": 0.7
+      "x0": 0.361,
+      "y0": 0.444,
+      "x1": 0.644,
+      "y1": 0.59
     },
     "det_box": "#c96a4a",
     "det_roi": "#5aa0d6",
-    "det_cross": "#d9b26a"
+    "det_cross": "#d9b26a",
+    "panel": false
   },
   "guard": {
     "resolution": true,
@@ -64,7 +65,7 @@
     "cy": 400,
     "d0": 110,
     "d1": 459,
-    "width": 90,
+    "width": 126,
     "give_ms": 1200
   },
   "hotkeys": {
@@ -84,8 +85,8 @@
     "mini_pad": 30
   },
   "act": {
-    "enabled": false,
-    "dry_run": true,
+    "enabled": true,
+    "dry_run": false,
     "limit": 999,
     "panic_key": "shift+F4",
     "move_ms": [
@@ -144,8 +145,8 @@
   "cast": {
     "roi_y0": 0.68,
     "roi_y1": 0.75,
-    "roi_x0": 0.38,
-    "roi_x1": 0.6,
+    "roi_x0": 0.39,
+    "roi_x1": 0.61,
     "min_row": 8,
     "min_h": 4,
     "max_h": 30,
@@ -173,8 +174,8 @@
   },
   "auto_cycle": {
     "enabled": true,
-    "delay_s": 5,
-    "delay_on": false
+    "delay_s": 0,
+    "delay_on": true
   },
   "cycle": {
     "probe_zw_min": 120,

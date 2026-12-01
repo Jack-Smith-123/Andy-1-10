@@ -1,5 +1,5 @@
 OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
-собран: 2026-12-02 00:06:16
+собран: 2026-12-02 02:13:10
 проект: /home/jack/Apps/Oliver-2
 игра: Albion Online · Linux X11 (VMware) · экран [1440, 900]
 этап: v0.2 «только подсечка», заброс делает человек
@@ -18,6 +18,11 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
 == 2. ВЕРСИИ МОДУЛЕЙ (маркеры)
 ======================================================================
   oliver.py                        —
+  Margaret-1/margaret/__init__.py  —
+  Margaret-1/margaret/geom.py      —
+  Margaret-1/margaret/map.py       —
+  Margaret-1/margaret/pix.py       —
+  Margaret-1/tools/live.py         —
   act/__init__.py                  —
   act/gates.py                     OLIVER-GATES v2
   act/hotkeys.py                   OLIVER-HOTKEYS v1
@@ -39,9 +44,11 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
   app/loop.py                      OLIVER-LOOP v8.2
   app/minibox.py                   OLIVER-MINIBOX v1.1
   app/miniroi.py                   OLIVER-MINI-ROI v1
+  app/pvfeed.py                    OLIVER-PVFEED v1
   app/ray.py                       OLIVER-RAY v1
   app/report.py                    OLIVER-REPORT v1.1
   app/session.py                   OLIVER-SESSION v1
+  app/winplace.py                  OLIVER-WINPLACE v3
   brain/__init__.py                —
   brain/hunt.py                    OLIVER-HUNT v1
   brain/mini_ctrl.py               OLIVER-MINI-CTRL v2
@@ -86,7 +93,7 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
   ui/image.py                      OLIVER-IMG v1
   ui/logs_window.py                OLIVER-LOGS v3.1
   ui/main_window.py                OLIVER-MAIN v6
-  ui/preview.py                    OLIVER-PREVIEW v10.1
+  ui/preview.py                    OLIVER-PREVIEW v12
   ui/ray_editor.py                 OLIVER-RAY-EDITOR v1
   ui/settings_window.py            OLIVER-SETTINGS v8
   ui/themes.py                     OLIVER-THEMES v2.1
@@ -135,7 +142,7 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
 ======================================================================
   окно игры: id=58720264 1024x768+413+24 class='Albion-Online Albion-Online' title='Albion Online Client'
   окно игры: id=75497475 1440x843+0+24 class='Navigator firefox' title='Albion Online | Sandbox MMORPG в фэнтези-сеттинге — Mozilla Firefox'
-  курсор: (660, 108)
+  курсор: (280, 52)
   экран: 1440x900
   активное окно: !logs toplevel oliver-1 — данные
 
@@ -235,15 +242,15 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
 {
   "version": 1,
   "app": {
-    "theme": "oliver",
-    "font": 11,
+    "theme": "coal",
+    "font": 12,
     "topmost": false
   },
   "windows": {
-    "main": "390x520+0+0",
-    "settings": "470x540+488+151",
-    "logs": "640x420+430+60",
-    "preview": "412x381+0+459"
+    "main": "405x574+4+4",
+    "settings": "420x617+4+4",
+    "logs": "420x420+4+4",
+    "preview": "405x349+4+547"
   },
   "paths": {
     "andy_shots": "/home/jack/Apps/Andy-8/shots",
@@ -278,14 +285,15 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
     "mini_color": "#7ee787",
     "cast_box_color": "#ff4040",
     "mini_roi": {
-      "x0": 0.25,
-      "y0": 0.3,
-      "x1": 0.75,
-      "y1": 0.7
+      "x0": 0.361,
+      "y0": 0.444,
+      "x1": 0.644,
+      "y1": 0.59
     },
     "det_box": "#c96a4a",
     "det_roi": "#5aa0d6",
-    "det_cross": "#d9b26a"
+    "det_cross": "#d9b26a",
+    "panel": false
   },
   "guard": {
     "resolution": true,
@@ -298,7 +306,7 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
     "cy": 400,
     "d0": 110,
     "d1": 459,
-    "width": 90,
+    "width": 126,
     "give_ms": 1200
   },
   "hotkeys": {
@@ -376,10 +384,10 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
     }
   },
   "cast": {
-    "roi_y0": 0.689,
+    "roi_y0": 0.68,
     "roi_y1": 0.75,
-    "roi_x0": 0.389,
-    "roi_x1": 0.601,
+    "roi_x0": 0.39,
+    "roi_x1": 0.61,
     "min_row": 8,
     "min_h": 4,
     "max_h": 30,
@@ -407,8 +415,8 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
   },
   "auto_cycle": {
     "enabled": true,
-    "delay_s": 5,
-    "delay_on": false
+    "delay_s": 0,
+    "delay_on": true
   },
   "cycle": {
     "probe_zw_min": 120,
@@ -421,131 +429,6 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
 ======================================================================
 == 13. ХВОСТ ЖУРНАЛА logs/journal.log (200 строк)
 ======================================================================
-21:21:57 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:21:57 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:21:57 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:22:28 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:22:28 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:22:29 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:22:35 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
-21:22:35 vision   warn  разрешение 1280x800 -> 1440x900: подстроился
-21:22:35 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-21:22:35 vision   ok    захват окна игры: 1024x768+413+24
-21:22:35 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
-21:22:35 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
-21:22:41 vision   dim   поток остановлен: 51 кадров, сухих 0, реальных 0, вне коридора 0
-21:22:41 bot      dim   СТОП
-21:22:41 bot      dim   ЖДАТЬ: реальные клики запрещены
-21:32:30 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:32:30 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:32:30 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:32:49 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
-21:32:49 vision   warn  разрешение 1280x800 -> 1440x900: подстроился
-21:32:49 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-21:32:49 vision   ok    захват окна игры: 1024x768+413+24
-21:32:49 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
-21:32:49 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
-21:32:54 vision   dim   поток остановлен: 36 кадров, сухих 0, реальных 0, вне коридора 0
-21:32:54 bot      dim   СТОП
-21:32:54 bot      dim   ЖДАТЬ: реальные клики запрещены
-21:40:28 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:40:28 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:40:28 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:46:05 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:46:05 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:46:06 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:46:11 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
-21:46:11 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-21:46:11 vision   ok    захват окна игры: 1024x768+413+24
-21:46:11 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
-21:46:11 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
-21:46:14 vision   dim   поток остановлен: 29 кадров, сухих 0, реальных 0, вне коридора 0
-21:46:14 bot      dim   СТОП
-21:46:15 bot      dim   ЖДАТЬ: реальные клики запрещены
-21:48:02 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:48:02 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:48:02 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:49:00 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:49:00 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:49:00 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:49:01 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:03 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:04 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:04 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:04 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:05 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:05 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
-21:49:06 bot      ok    СТАРТ: режим БОЕВОЙ — будут клики
-21:49:06 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-21:49:06 vision   ok    захват окна игры: 1024x768+413+24
-21:49:06 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
-21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:49:17 vision   dim   поток остановлен: 87 кадров, сухих 0, реальных 0, вне коридора 0
-21:49:17 bot      dim   СТОП
-21:52:11 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:52:11 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:52:11 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:52:13 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:16 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:17 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:17 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:17 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:46 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:46 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:52:46 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:53:43 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
-21:56:10 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-21:56:10 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-21:56:10 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-21:56:22 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, фокус в игру
-21:56:27 bot      ok    АВТОРЫБАЛКА запущена PID 33856 · лимит 3600 с
-21:56:30 bot      ok    АВТОРЫБАЛКА остановлена
-21:56:34 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
-21:56:34 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-21:56:34 vision   ok    захват окна игры: 1024x768+413+24
-21:56:34 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
-21:56:35 vision   dim   поток остановлен: 12 кадров, сухих 0, реальных 0, вне коридора 0
-21:56:35 bot      dim   СТОП
-21:56:35 bot      ok    АВТОРЫБАЛКА: GUI-цикл остановлен
-21:56:35 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, фокус в игру
-21:56:40 bot      ok    АВТОРЫБАЛКА запущена PID 33878 · лимит 3600 с
-21:57:55 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
-21:57:55 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-21:57:56 vision   dim   поток остановлен: 9 кадров, сухих 0, реальных 0, вне коридора 0
-21:57:56 bot      dim   СТОП
-21:57:57 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
-21:57:57 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-21:58:12 vision   dim   поток остановлен: 116 кадров, сухих 0, реальных 0, вне коридора 0
-21:58:12 bot      dim   СТОП
-21:58:14 bot      ok    АВТОРЫБАЛКА остановлена
-22:03:51 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-22:03:51 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-22:03:51 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-22:03:53 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
-22:03:53 vision   ok    поток запущен: 1440x900, взвод 1200 мс
-22:03:53 vision   ok    захват окна игры: 1024x768+413+24
-22:03:53 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
-22:03:54 vision   dim   поток остановлен: 7 кадров, сухих 0, реальных 0, вне коридора 0
-22:03:54 bot      dim   СТОП
-22:03:54 bot      ok    АВТОРЫБАЛКА: GUI-цикл остановлен
-22:03:54 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, фокус в игру
-22:03:56 bot      ok    АВТОРЫБАЛКА: отсчёт отменён
-22:06:53 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-22:06:53 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-22:06:53 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-22:06:57 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-22:06:57 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-22:06:57 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
-22:06:58 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
-22:06:59 bot      ok    АВТОРЫБАЛКА: режим ВЫКЛ
 22:06:59 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
 22:07:01 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
 22:07:02 bot      dim   ЖДАТЬ: реальные клики запрещены
@@ -607,36 +490,175 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
 00:04:51 bot      dim   АВТОРЫБАЛКА: старт через 4 с
 00:05:01 bot      ok    АВТОРЫБАЛКА запущена PID 41801 · лимит 3600 с
 00:06:10 bot      ok    АВТОРЫБАЛКА остановлена
+00:06:20 data     ok    ОТЧЁТ ДЛЯ НЕЙРОСЕТИ: 35018 символов, 794 строк, скопирован (xclip)
+00:06:20 data     dim   отчёт сохранён: /home/jack/Apps/Oliver-2/logs/report/report_20261202_000620.txt
+00:06:21 ui       ok    журнал: «ОТЧЁТ» — 35018 символов выделено и скопировано (xclip)
+00:09:09 bot      dim   ЖДАТЬ: реальные клики запрещены
+00:09:10 bot      ok    АВТОРЫБАЛКА запущена PID 42216 · лимит 3600 с
+00:09:16 ui       ok    превью: правка ВКЛ · активна рамка ЗАБРОС
+00:09:18 ui       dim   превью: правка ВЫКЛ · активна рамка ЗАБРОС
+00:09:35 vision   ok    окно игры: 'Albion Online Client' 1024x768
+00:14:43 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+00:14:43 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+00:14:44 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+00:20:36 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+00:20:36 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+00:20:36 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+00:25:12 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+00:25:12 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+00:25:13 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+00:25:17 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+00:25:17 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+00:25:18 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+00:25:54 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+00:25:54 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+00:25:55 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+00:26:04 ui       ok    тема: Ночь (синяя)
+00:26:05 ui       ok    тема: Уголь (серая)
+00:26:07 ui       ok    тема: Оливер (зелень)
+00:26:09 ui       ok    тема: Уголь (серая)
+00:26:37 bot      ok    АВТОРЫБАЛКА запущена PID 43738 · лимит 3600 с
+00:35:06 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+00:35:06 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+00:35:06 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+00:35:09 bot      ok    АВТОРЫБАЛКА запущена PID 44023 · лимит 3600 с
+00:35:12 bot      ok    АВТОРЫБАЛКА остановлена
+00:36:18 bot      dim   ЖДАТЬ: реальные клики запрещены
+00:36:19 bot      ok    АВТОРЫБАЛКА запущена PID 44091 · лимит 3600 с
+00:36:22 bot      ok    АВТОРЫБАЛКА остановлена
+00:36:36 bot      ok    АВТОРЫБАЛКА запущена PID 44148 · лимит 3600 с
+00:36:40 bot      ok    АВТОРЫБАЛКА остановлена
+00:49:16 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+00:49:16 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+00:49:16 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+01:01:45 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+01:01:45 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+01:01:46 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+01:01:49 bot      ok    АВТОРЫБАЛКА запущена PID 44697 · лимит 3600 с
+01:01:50 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+01:02:02 bot      ok    АВТОРЫБАЛКА остановлена
+01:02:14 bot      dim   ЖДАТЬ: реальные клики запрещены
+01:02:15 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+01:02:15 bot      ok    АВТОРЫБАЛКА запущена PID 44740 · лимит 3600 с
+01:02:26 bot      ok    АВТОРЫБАЛКА остановлена
+01:02:44 bot      ok    АВТОРЫБАЛКА запущена PID 44754 · лимит 3600 с
+01:02:53 bot      ok    АВТОРЫБАЛКА остановлена
+01:03:22 bot      ok    АВТОРЫБАЛКА запущена PID 44770 · лимит 3600 с
+01:03:25 bot      ok    АВТОРЫБАЛКА остановлена
+01:03:25 bot      ok    АВТОРЫБАЛКА запущена PID 44782 · лимит 3600 с
+01:03:59 bot      ok    АВТОРЫБАЛКА остановлена
+01:04:12 bot      ok    АВТОРЫБАЛКА запущена PID 44797 · лимит 3600 с
+01:04:40 bot      ok    АВТОРЫБАЛКА остановлена
+01:06:11 bot      ok    АВТОРЫБАЛКА запущена PID 44818 · лимит 3600 с
+01:06:15 bot      ok    АВТОРЫБАЛКА остановлена
+01:06:22 bot      ok    АВТОРЫБАЛКА запущена PID 44832 · лимит 3600 с
+01:06:25 bot      ok    АВТОРЫБАЛКА остановлена
+01:06:25 bot      ok    АВТОРЫБАЛКА запущена PID 44844 · лимит 3600 с
+01:06:26 bot      ok    АВТОРЫБАЛКА остановлена
+01:07:16 bot      ok    АВТОРЫБАЛКА запущена PID 44867 · лимит 3600 с
+01:07:49 bot      ok    АВТОРЫБАЛКА остановлена
+01:08:30 bot      ok    АВТОРЫБАЛКА запущена PID 44885 · лимит 3600 с
+01:28:48 bot      ok    АВТОРЫБАЛКА остановлена
+01:28:48 bot      ok    АВТОРЫБАЛКА остановлена: режим ЖДАТЬ
+01:28:48 bot      dim   ЖДАТЬ: реальные клики запрещены
+01:34:41 bot      ok    АВТОРЫБАЛКА запущена PID 45430 · лимит 3600 с
+01:34:50 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+01:34:54 bot      ok    АВТОРЫБАЛКА остановлена
+01:34:55 bot      ok    АВТОРЫБАЛКА запущена PID 45444 · лимит 3600 с
+01:35:24 bot      ok    АВТОРЫБАЛКА остановлена
+01:35:35 data     ok    ОТЧЁТ ДЛЯ НЕЙРОСЕТИ: 36883 символов, 830 строк, скопирован (xclip)
+01:35:35 data     dim   отчёт сохранён: /home/jack/Apps/Oliver-2/logs/report/report_20261202_013534.txt
+01:35:36 ui       ok    журнал: «ОТЧЁТ» — 36883 символов выделено и скопировано (xclip)
+01:44:47 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+01:44:47 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+01:44:47 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+01:45:44 bot      ok    АВТОРЫБАЛКА запущена PID 46106 · лимит 3600 с
+01:49:11 bot      ok    АВТОРЫБАЛКА остановлена
+01:49:14 bot      ok    АВТОРЫБАЛКА запущена PID 46161 · лимит 3600 с
+01:49:24 bot      ok    АВТОРЫБАЛКА остановлена
+01:52:03 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+01:52:03 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+01:52:03 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+01:53:10 bot      ok    АВТОРЫБАЛКА запущена PID 46476 · лимит 3600 с
+01:53:23 bot      ok    АВТОРЫБАЛКА остановлена
+01:57:06 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+01:57:06 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+01:57:07 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+01:57:14 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+01:57:14 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+01:57:14 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+01:57:18 bot      ok    АВТОРЫБАЛКА запущена PID 46751 · лимит 3600 с
+01:57:40 bot      ok    АВТОРЫБАЛКА остановлена
+01:58:01 data     ok    ОТЧЁТ ДЛЯ НЕЙРОСЕТИ: 35170 символов, 809 строк, скопирован (xclip)
+01:58:01 data     dim   отчёт сохранён: /home/jack/Apps/Oliver-2/logs/report/report_20261202_015801.txt
+01:58:03 ui       ok    журнал: «ОТЧЁТ» — 35170 символов выделено и скопировано (xclip)
+02:00:14 ui       ok    журнал: «ОТЧЁТ» — 35170 символов выделено и скопировано (xclip)
+02:00:16 bot      dim   ЖДАТЬ: реальные клики запрещены
+02:00:22 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+02:00:25 bot      ok    АВТОРЫБАЛКА запущена PID 47066 · лимит 3600 с
+02:00:42 bot      ok    АВТОРЫБАЛКА остановлена
+02:00:59 bot      ok    АВТОРЫБАЛКА запущена PID 47194 · лимит 3600 с
+02:01:14 bot      ok    АВТОРЫБАЛКА остановлена
+02:01:41 bot      ok    АВТОРЫБАЛКА запущена PID 47305 · лимит 3600 с
+02:02:08 bot      ok    АВТОРЫБАЛКА остановлена
+02:02:12 bot      ok    АВТОРЫБАЛКА запущена PID 47471 · лимит 3600 с
+02:02:15 bot      ok    АВТОРЫБАЛКА остановлена
+02:02:16 bot      ok    АВТОРЫБАЛКА запущена PID 47508 · лимит 3600 с
+02:03:03 bot      ok    АВТОРЫБАЛКА остановлена
+02:05:38 bot      ok    АВТОРЫБАЛКА запущена PID 47812 · лимит 3600 с
+02:07:00 bot      ok    АВТОРЫБАЛКА остановлена
+02:10:07 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+02:10:07 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+02:10:07 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+02:10:10 bot      ok    АВТОРЫБАЛКА запущена PID 48584 · лимит 3600 с
+02:10:23 bot      ok    АВТОРЫБАЛКА остановлена
+02:10:24 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+02:10:25 bot      dim   ЖДАТЬ: реальные клики запрещены
+02:10:26 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+02:10:26 bot      ok    АВТОРЫБАЛКА: режим ВЫКЛ
+02:10:27 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+02:10:28 bot      ok    АВТОРЫБАЛКА запущена PID 48598 · лимит 3600 с
+02:10:39 bot      ok    АВТОРЫБАЛКА остановлена
+02:12:08 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+02:12:08 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+02:12:08 ui       ok    хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+02:12:10 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+02:12:12 bot      dim   ЖДАТЬ: реальные клики запрещены
+02:12:12 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+02:12:13 bot      ok    АВТОРЫБАЛКА: режим ВЫКЛ
+02:12:13 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+02:12:15 bot      ok    АВТОРЫБАЛКА запущена PID 48723 · лимит 3600 с
+02:13:07 bot      ok    АВТОРЫБАЛКА остановлена
 
 ======================================================================
 == 14. ЖУРНАЛ В ПАМЯТИ (120 строк)
 ======================================================================
-  00:04:40 app      Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
-  00:04:40 app      заморожено: mt=2 mb=0 K=3 D=0 min_n=0
-  00:04:40 ui       хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
-  00:04:42 bot      ЖДАТЬ: реальные клики запрещены
-  00:04:42 bot      ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
-  00:04:46 bot      АВТОРЫБАЛКА: старт через 5 с
-  00:04:47 bot      АВТОРЫБАЛКА: старт через 4 с
-  00:04:47 bot      АВТОРЫБАЛКА остановлена: режим ЖДАТЬ
-  00:04:47 bot      ЖДАТЬ: реальные клики запрещены
-  00:04:48 bot      ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
-  00:04:49 bot      АВТОРЫБАЛКА: старт через 5 с
-  00:04:50 bot      АВТОРЫБАЛКА: старт через 5 с
-  00:04:51 bot      АВТОРЫБАЛКА: старт через 4 с
-  00:05:01 bot      АВТОРЫБАЛКА запущена PID 41801 · лимит 3600 с
-  00:06:10 bot      АВТОРЫБАЛКА остановлена
+  02:12:08 app      Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+  02:12:08 app      заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+  02:12:08 ui       хоткеи (record): run=F1, mode=F2, panic=shift+F4, auto=F3
+  02:12:10 bot      ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+  02:12:12 bot      ЖДАТЬ: реальные клики запрещены
+  02:12:12 bot      ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · паника shift+F4
+  02:12:13 bot      АВТОРЫБАЛКА: режим ВЫКЛ
+  02:12:13 bot      АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+  02:12:15 bot      АВТОРЫБАЛКА запущена PID 48723 · лимит 3600 с
+  02:13:07 bot      АВТОРЫБАЛКА остановлена
 
 ======================================================================
 == 15. ДЕРЕВО ФАЙЛОВ
 ======================================================================
        722  PROVENANCE.txt
-      3278  config.json
+      3291  config.json
       3237  config_defaults.json
        826  oliver.py
         84  requirements.txt
        590  start-test.sh
        593  start.sh
+        92  Margaret-1/margaret/__init__.py
+      1334  Margaret-1/margaret/geom.py
+      4623  Margaret-1/margaret/map.py
+      2347  Margaret-1/margaret/pix.py
+      3255  Margaret-1/tools/live.py
          0  act/__init__.py
       2229  act/gates.py
       8144  act/hotkeys.py
@@ -658,9 +680,11 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
      25407  app/loop.py
       1276  app/minibox.py
        390  app/miniroi.py
+      7054  app/pvfeed.py
       2982  app/ray.py
      13241  app/report.py
       1337  app/session.py
+      2944  app/winplace.py
          0  brain/__init__.py
       1237  brain/hunt.py
       6239  brain/mini_ctrl.py
@@ -670,16 +694,16 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
          0  data/__init__.py
       1383  data/sets.py
       1279  data/times.py
-      3079  logs/backup_config/config_20261201_215210.json
-      3079  logs/backup_config/config_20261201_215609.json
-      3079  logs/backup_config/config_20261201_220350.json
-      3079  logs/backup_config/config_20261201_220652.json
-      3079  logs/backup_config/config_20261201_220656.json
-      3102  logs/backup_config/config_20261201_221115.json
-      3237  logs/backup_config/config_20261201_234811.json
-      3237  logs/backup_config/config_20261201_234820.json
-      3237  logs/backup_config/config_20261201_235010.json
-      3277  logs/backup_config/config_20261202_000438.json
+      3274  logs/backup_config/config_20261202_002554.json
+      3272  logs/backup_config/config_20261202_003505.json
+      3272  logs/backup_config/config_20261202_004915.json
+      3272  logs/backup_config/config_20261202_010144.json
+      3271  logs/backup_config/config_20261202_014446.json
+      3298  logs/backup_config/config_20261202_015202.json
+      3293  logs/backup_config/config_20261202_015705.json
+      3300  logs/backup_config/config_20261202_015713.json
+      3297  logs/backup_config/config_20261202_021006.json
+      3291  logs/backup_config/config_20261202_021207.json
       2215  tools/castbar.py
       2577  tools/castdump.py
       4673  tools/castfuse.py
@@ -714,11 +738,11 @@ OLIVER-1 — ОТЧЁТ ДЛЯ НЕЙРОСЕТИ
       1599  ui/clip.py
        424  ui/image.py
       7915  ui/logs_window.py
-     25283  ui/main_window.py
-     18307  ui/preview.py
+     26060  ui/main_window.py
+     56724  ui/preview.py
       6375  ui/ray_editor.py
-      2765  ui/settings_window.py
-     10135  ui/themes.py
+      4278  ui/settings_window.py
+     11579  ui/themes.py
        405  ui/tokens.py
       4658  ui/widgets.py
          0  ui/tabs_app/__init__.py

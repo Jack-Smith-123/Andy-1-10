@@ -1,15 +1,15 @@
 {
   "version": 1,
   "app": {
-    "theme": "oliver",
-    "font": 11,
+    "theme": "coal",
+    "font": 12,
     "topmost": false
   },
   "windows": {
-    "main": "390x520+0+0",
-    "settings": "470x540+488+151",
+    "main": "430x640+0+0",
+    "settings": "470x617+488+151",
     "logs": "640x420+430+60",
-    "preview": "412x381+0+459"
+    "preview": "900x560+0+280"
   },
   "paths": {
     "andy_shots": "/home/jack/Apps/Andy-8/shots",
@@ -142,10 +142,10 @@
     }
   },
   "cast": {
-    "roi_y0": 0.689,
+    "roi_y0": 0.68,
     "roi_y1": 0.75,
-    "roi_x0": 0.389,
-    "roi_x1": 0.601,
+    "roi_x0": 0.38,
+    "roi_x1": 0.6,
     "min_row": 8,
     "min_h": 4,
     "max_h": 30,
@@ -173,7 +173,7 @@
   },
   "auto_cycle": {
     "enabled": true,
-    "delay_s": 5,
+    "delay_s": 0,
     "delay_on": true
   },
   "cycle": {
