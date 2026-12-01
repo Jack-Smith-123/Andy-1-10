@@ -1,0 +1,201 @@
+     0.1s захват: 1024x768+413+24 (окно игры)
+     0.1s цикл-живой v15 · WET · 120 с · дом (675,192) · заброс 350-550 мс
+     0.6s ЗАБРОС 1: (675,192) удержание 519 мс
+     1.1s луч заморожен: (925,408) -> (675,192)
+     2.5s поплавок в воде: якорь (778,294) — жду клёв
+     2.5s BITE-log: /home/jack/Apps/Oliver-2/logs/bite/20261201_225138.jsonl
+     2.5s жду клёв... 0 с
+     5.6s жду клёв... 3 с
+     8.6s жду клёв... 6 с
+    11.6s жду клёв... 9 с
+    14.2s КЛЁВ ПОДТВЕРЖДЁН — подсечка
+    14.6s подсечка (675,192) тап 61 мс
+    14.7s PROBE 0.03s #0: zw=206 mk=False fish=False prog=None
+    14.8s PROBE 0.10s #1: zw=206 mk=False fish=False prog=None
+    14.9s PROBE 0.17s #2: zw=206 mk=False fish=False prog=None
+    14.9s PROBE 0.24s #3: zw=206 mk=False fish=False prog=None
+    15.0s PROBE 0.31s #4: zw=206 mk=False fish=False prog=None
+    15.1s PROBE 0.38s #5: zw=206 mk=False fish=False prog=None
+    15.1s PROBE 0.45s #6: zw=206 mk=False fish=False prog=None
+    15.2s PROBE 0.52s #7: zw=206 mk=False fish=False prog=None
+    15.3s PROBE 0.59s #8: zw=206 mk=False fish=False prog=None
+    15.4s PROBE 0.66s #9: zw=206 mk=False fish=False prog=None
+    15.4s PROBE 0.73s #10: zw=206 mk=False fish=False prog=None
+    15.5s PROBE 0.80s #11: zw=206 mk=False fish=False prog=None
+    15.6s PROBE 0.87s #12: zw=206 mk=False fish=False prog=None
+    15.6s PROBE 0.94s #13: zw=206 mk=False fish=False prog=None
+    15.7s PROBE 1.01s #14: zw=206 mk=False fish=False prog=None
+    15.8s PROBE 1.07s #15: zw=206 mk=False fish=False prog=None
+    15.8s PROBE 1.14s #16: zw=206 mk=False fish=False prog=None
+    15.9s PROBE 1.21s #17: zw=206 mk=False fish=False prog=None
+    16.0s PROBE 1.28s #18: zw=206 mk=False fish=False prog=None
+    16.0s PROBE 1.35s #19: zw=206 mk=False fish=False prog=None
+    16.1s PROBE 1.42s #20: zw=206 mk=False fish=False prog=None
+    16.2s PROBE 1.49s #21: zw=206 mk=False fish=False prog=None
+    16.3s PROBE 1.56s #22: zw=206 mk=False fish=False prog=None
+    16.3s PROBE 1.63s #23: zw=206 mk=False fish=False prog=None
+    16.7s PROBE-кадр сохранён: logs/probe/fail_s1.png
+    16.7s полоса не появилась — перезаброс
+    18.1s ЗАБРОС 2: (675,192) удержание 501 мс
+    18.6s луч заморожен: (925,408) -> (675,192)
+    22.7s поплавок не найден за 4 с (подряд 1)
+    24.0s ЗАБРОС 3: (675,192) удержание 435 мс
+    24.4s луч заморожен: (925,408) -> (675,192)
+    25.7s поплавок в воде: якорь (789,305) — жду клёв
+    25.7s жду клёв... 0 с
+    28.7s жду клёв... 3 с
+    31.8s жду клёв... 6 с
+    34.8s жду клёв... 9 с
+    37.8s жду клёв... 12 с
+    39.1s КЛЁВ ПОДТВЕРЖДЁН — подсечка
+    39.6s подсечка (675,192) тап 41 мс
+    39.6s PROBE 0.02s #0: zw=206 mk=False fish=False prog=None
+    39.7s PROBE 0.09s #1: zw=206 mk=False fish=False prog=None
+    39.8s PROBE 0.17s #2: zw=206 mk=False fish=False prog=None
+    39.9s PROBE 0.24s #3: zw=206 mk=False fish=False prog=None
+    39.9s PROBE 0.31s #4: zw=206 mk=False fish=False prog=None
+    40.0s PROBE 0.38s #5: zw=206 mk=False fish=False prog=None
+    40.1s PROBE 0.45s #6: zw=206 mk=False fish=False prog=None
+    40.1s PROBE 0.53s #7: zw=206 mk=False fish=False prog=None
+    40.2s PROBE 0.60s #8: zw=206 mk=False fish=False prog=None
+    40.3s PROBE 0.67s #9: zw=206 mk=False fish=False prog=None
+    40.4s PROBE 0.74s #10: zw=206 mk=False fish=False prog=None
+    40.4s PROBE 0.81s #11: zw=206 mk=False fish=False prog=None
+    40.5s PROBE 0.87s #12: zw=206 mk=False fish=False prog=None
+    40.6s PROBE 0.94s #13: zw=206 mk=False fish=False prog=None
+    40.6s PROBE 1.01s #14: zw=206 mk=False fish=False prog=None
+    40.7s PROBE 1.08s #15: zw=206 mk=False fish=False prog=None
+    40.8s PROBE 1.15s #16: zw=206 mk=False fish=False prog=None
+    40.8s PROBE 1.22s #17: zw=206 mk=False fish=False prog=None
+    40.9s PROBE 1.29s #18: zw=206 mk=False fish=False prog=None
+    41.0s PROBE 1.36s #19: zw=206 mk=False fish=False prog=None
+    41.1s PROBE 1.43s #20: zw=206 mk=False fish=False prog=None
+    41.1s PROBE 1.50s #21: zw=206 mk=False fish=False prog=None
+    41.2s PROBE 1.57s #22: zw=206 mk=False fish=False prog=None
+    41.3s PROBE 1.64s #23: zw=206 mk=False fish=False prog=None
+    41.6s PROBE-кадр сохранён: logs/probe/fail_s2.png
+    41.6s полоса не появилась — перезаброс
+    42.7s ЗАБРОС 4: (675,192) удержание 494 мс
+    43.2s луч заморожен: (925,408) -> (675,192)
+    47.3s поплавок не найден за 4 с (подряд 2)
+    48.3s ЗАБРОС 5: (675,192) удержание 428 мс
+    48.7s луч заморожен: (925,408) -> (675,192)
+    49.9s поплавок в воде: якорь (792,307) — жду клёв
+    49.9s жду клёв... 0 с
+    52.9s жду клёв... 3 с
+    55.9s жду клёв... 6 с
+    56.7s КЛЁВ ПОДТВЕРЖДЁН — подсечка
+    57.0s подсечка (675,192) тап 82 мс
+    57.1s PROBE 0.03s #0: zw=206 mk=False fish=False prog=None
+    57.2s PROBE 0.10s #1: zw=206 mk=False fish=False prog=None
+    57.3s PROBE 0.17s #2: zw=206 mk=False fish=False prog=None
+    57.3s PROBE 0.24s #3: zw=206 mk=False fish=False prog=None
+    57.4s PROBE 0.31s #4: zw=206 mk=False fish=False prog=None
+    57.5s PROBE 0.37s #5: zw=206 mk=False fish=False prog=None
+    57.5s PROBE 0.44s #6: zw=206 mk=False fish=False prog=None
+    57.6s PROBE 0.51s #7: zw=206 mk=False fish=False prog=None
+    57.7s PROBE 0.58s #8: zw=206 mk=False fish=False prog=None
+    57.7s PROBE 0.64s #9: zw=206 mk=False fish=False prog=None
+    57.8s PROBE 0.71s #10: zw=206 mk=False fish=False prog=None
+    57.9s PROBE 0.78s #11: zw=206 mk=False fish=False prog=None
+    57.9s PROBE 0.85s #12: zw=206 mk=False fish=False prog=None
+    58.0s PROBE 0.92s #13: zw=206 mk=False fish=False prog=None
+    58.1s PROBE 0.99s #14: zw=206 mk=False fish=False prog=None
+    58.1s PROBE 1.06s #15: zw=206 mk=False fish=False prog=None
+    58.2s PROBE 1.13s #16: zw=206 mk=False fish=False prog=None
+    58.3s PROBE 1.21s #17: zw=206 mk=False fish=False prog=None
+    58.4s PROBE 1.29s #18: zw=206 mk=False fish=False prog=None
+    58.4s PROBE 1.36s #19: zw=206 mk=False fish=False prog=None
+    58.5s PROBE 1.43s #20: zw=206 mk=False fish=False prog=None
+    58.6s PROBE 1.50s #21: zw=206 mk=False fish=False prog=None
+    58.6s PROBE 1.57s #22: zw=206 mk=False fish=False prog=None
+    58.7s PROBE 1.65s #23: zw=206 mk=False fish=False prog=None
+    59.1s PROBE-кадр сохранён: logs/probe/fail_s3.png
+    59.1s полоса не появилась — перезаброс
+    60.3s ЗАБРОС 6: (675,192) удержание 398 мс
+    60.7s луч заморожен: (925,408) -> (675,192)
+    62.0s поплавок в воде: якорь (795,310) — жду клёв
+    62.0s жду клёв... 0 с
+    65.0s жду клёв... 3 с
+    68.1s жду клёв... 6 с
+    71.1s жду клёв... 9 с
+    74.1s жду клёв... 12 с
+    77.2s жду клёв... 15 с
+    77.9s КЛЁВ ПОДТВЕРЖДЁН — подсечка
+    78.3s подсечка (675,192) тап 52 мс
+    78.4s PROBE 0.02s #0: zw=208 mk=False fish=False prog=None
+    78.4s PROBE 0.09s #1: zw=208 mk=False fish=False prog=None
+    78.5s PROBE 0.15s #2: zw=208 mk=False fish=False prog=None
+    78.6s PROBE 0.22s #3: zw=208 mk=False fish=False prog=None
+    78.6s PROBE 0.29s #4: zw=208 mk=False fish=False prog=None
+    78.7s PROBE 0.36s #5: zw=208 mk=False fish=False prog=None
+    78.8s PROBE 0.45s #6: zw=208 mk=False fish=False prog=None
+    78.9s PROBE 0.52s #7: zw=208 mk=False fish=False prog=None
+    78.9s PROBE 0.59s #8: zw=208 mk=False fish=False prog=None
+    79.0s PROBE 0.66s #9: zw=208 mk=False fish=False prog=None
+    79.1s PROBE 0.73s #10: zw=208 mk=False fish=False prog=None
+    79.1s PROBE 0.80s #11: zw=208 mk=False fish=False prog=None
+    79.2s PROBE 0.86s #12: zw=208 mk=False fish=False prog=None
+    79.3s PROBE 0.98s #13: zw=208 mk=False fish=False prog=None
+    79.4s PROBE 1.05s #14: zw=208 mk=False fish=False prog=None
+    79.5s PROBE 1.12s #15: zw=208 mk=False fish=False prog=None
+    79.5s PROBE 1.19s #16: zw=208 mk=False fish=False prog=None
+    79.6s PROBE 1.26s #17: zw=208 mk=False fish=False prog=None
+    79.7s PROBE 1.33s #18: zw=208 mk=False fish=False prog=None
+    79.7s PROBE 1.40s #19: zw=208 mk=False fish=False prog=None
+    79.8s PROBE 1.47s #20: zw=208 mk=False fish=False prog=None
+    79.9s PROBE 1.54s #21: zw=208 mk=False fish=False prog=None
+    80.0s PROBE 1.61s #22: zw=208 mk=False fish=False prog=None
+    80.3s PROBE-кадр сохранён: logs/probe/fail_s4.png
+    80.3s полоса не появилась — перезаброс
+    81.6s ЗАБРОС 7: (675,192) удержание 488 мс
+    82.1s луч заморожен: (925,408) -> (675,192)
+    86.2s поплавок не найден за 4 с (подряд 3)
+    86.9s ЗАБРОС 8: (675,192) удержание 451 мс
+    87.4s луч заморожен: (925,408) -> (675,192)
+    88.7s поплавок в воде: якорь (789,305) — жду клёв
+    88.7s жду клёв... 0 с
+    91.7s жду клёв... 3 с
+    94.8s жду клёв... 6 с
+    97.8s жду клёв... 9 с
+   100.8s жду клёв... 12 с
+   101.2s КЛЁВ ПОДТВЕРЖДЁН — подсечка
+   102.1s подсечка (675,192) тап 78 мс
+   102.2s PROBE 0.02s #0: zw=207 mk=False fish=False prog=None
+   102.2s PROBE 0.09s #1: zw=207 mk=False fish=False prog=None
+   102.3s PROBE 0.16s #2: zw=207 mk=False fish=False prog=None
+   102.4s PROBE 0.23s #3: zw=207 mk=False fish=False prog=None
+   102.5s PROBE 0.30s #4: zw=207 mk=False fish=False prog=None
+   102.5s PROBE 0.37s #5: zw=207 mk=False fish=False prog=None
+   102.6s PROBE 0.44s #6: zw=207 mk=False fish=False prog=None
+   102.7s PROBE 0.50s #7: zw=207 mk=False fish=False prog=None
+   102.7s PROBE 0.57s #8: zw=207 mk=False fish=False prog=None
+   102.8s PROBE 0.64s #9: zw=207 mk=False fish=False prog=None
+   102.9s PROBE 0.71s #10: zw=207 mk=False fish=False prog=None
+   102.9s PROBE 0.79s #11: zw=207 mk=False fish=False prog=None
+   103.0s PROBE 0.86s #12: zw=207 mk=False fish=False prog=None
+   103.1s PROBE 0.94s #13: zw=207 mk=False fish=False prog=None
+   103.2s PROBE 1.01s #14: zw=207 mk=False fish=False prog=None
+   103.2s PROBE 1.07s #15: zw=207 mk=False fish=False prog=None
+   103.3s PROBE 1.14s #16: zw=207 mk=False fish=False prog=None
+   103.4s PROBE 1.21s #17: zw=207 mk=False fish=False prog=None
+   103.4s PROBE 1.28s #18: zw=207 mk=False fish=False prog=None
+   103.5s PROBE 1.35s #19: zw=207 mk=False fish=False prog=None
+   103.6s PROBE 1.42s #20: zw=207 mk=False fish=False prog=None
+   103.6s PROBE 1.49s #21: zw=207 mk=False fish=False prog=None
+   103.7s PROBE 1.57s #22: zw=207 mk=False fish=False prog=None
+   103.8s PROBE 1.64s #23: zw=207 mk=False fish=False prog=None
+   104.2s PROBE-кадр сохранён: logs/probe/fail_s5.png
+   104.2s полоса не появилась — перезаброс
+   105.6s ЗАБРОС 9: (675,192) удержание 383 мс
+   105.9s луч заморожен: (925,408) -> (675,192)
+   110.0s поплавок не найден за 4 с (подряд 4)
+   111.4s ЗАБРОС 10: (675,192) удержание 513 мс
+   111.9s луч заморожен: (925,408) -> (675,192)
+   113.3s поплавок в воде: якорь (774,290) — жду клёв
+   113.3s жду клёв... 0 с
+   116.3s жду клёв... 3 с
+   119.4s жду клёв... 6 с
+   120.1s ИТОГ: забросов 10 · подсечек 5 · поймано 0 · радости []
+   120.1s сбои: не всплыл 4 · не клюёт 0 · пропал поплавок 0 · мимо подсечки 5 · мини без рыбы 0
+кнопка отпущена, выход

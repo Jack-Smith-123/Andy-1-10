@@ -1,0 +1,158 @@
+21:21:57 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:21:57 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:21:57 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:22:28 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:22:28 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:22:29 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:22:35 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+21:22:35 vision   warn  разрешение 1280x800 -> 1440x900: подстроился
+21:22:35 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+21:22:35 vision   ok    захват окна игры: 1024x768+413+24
+21:22:35 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
+21:22:35 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+21:22:41 vision   dim   поток остановлен: 51 кадров, сухих 0, реальных 0, вне коридора 0
+21:22:41 bot      dim   СТОП
+21:22:41 bot      dim   ЖДАТЬ: реальные клики запрещены
+21:32:30 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:32:30 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:32:30 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:32:49 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+21:32:49 vision   warn  разрешение 1280x800 -> 1440x900: подстроился
+21:32:49 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+21:32:49 vision   ok    захват окна игры: 1024x768+413+24
+21:32:49 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
+21:32:49 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+21:32:54 vision   dim   поток остановлен: 36 кадров, сухих 0, реальных 0, вне коридора 0
+21:32:54 bot      dim   СТОП
+21:32:54 bot      dim   ЖДАТЬ: реальные клики запрещены
+21:40:28 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:40:28 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:40:28 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:46:05 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:46:05 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:46:06 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:46:11 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+21:46:11 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+21:46:11 vision   ok    захват окна игры: 1024x768+413+24
+21:46:11 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
+21:46:11 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+21:46:14 vision   dim   поток остановлен: 29 кадров, сухих 0, реальных 0, вне коридора 0
+21:46:14 bot      dim   СТОП
+21:46:15 bot      dim   ЖДАТЬ: реальные клики запрещены
+21:48:02 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:48:02 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:48:02 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:49:00 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:49:00 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:49:00 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:49:01 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:03 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:04 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:04 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:04 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:05 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:05 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+21:49:06 bot      ok    СТАРТ: режим БОЕВОЙ — будут клики
+21:49:06 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+21:49:06 vision   ok    захват окна игры: 1024x768+413+24
+21:49:06 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
+21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:08 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:49:17 vision   dim   поток остановлен: 87 кадров, сухих 0, реальных 0, вне коридора 0
+21:49:17 bot      dim   СТОП
+21:52:11 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:52:11 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:52:11 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:52:13 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:16 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:17 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:17 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:17 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:18 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:46 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:46 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:52:46 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:53:43 bot      err   Ошибка запуска: expected str, bytes or os.PathLike object, not function
+21:56:10 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+21:56:10 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+21:56:10 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+21:56:22 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, фокус в игру
+21:56:27 bot      ok    АВТОРЫБАЛКА запущена PID 33856 · лимит 3600 с
+21:56:30 bot      ok    АВТОРЫБАЛКА остановлена
+21:56:34 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+21:56:34 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+21:56:34 vision   ok    захват окна игры: 1024x768+413+24
+21:56:34 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
+21:56:35 vision   dim   поток остановлен: 12 кадров, сухих 0, реальных 0, вне коридора 0
+21:56:35 bot      dim   СТОП
+21:56:35 bot      ok    АВТОРЫБАЛКА: GUI-цикл остановлен
+21:56:35 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, фокус в игру
+21:56:40 bot      ok    АВТОРЫБАЛКА запущена PID 33878 · лимит 3600 с
+21:57:55 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+21:57:55 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+21:57:56 vision   dim   поток остановлен: 9 кадров, сухих 0, реальных 0, вне коридора 0
+21:57:56 bot      dim   СТОП
+21:57:57 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+21:57:57 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+21:58:12 vision   dim   поток остановлен: 116 кадров, сухих 0, реальных 0, вне коридора 0
+21:58:12 bot      dim   СТОП
+21:58:14 bot      ok    АВТОРЫБАЛКА остановлена
+22:03:51 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+22:03:51 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+22:03:51 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+22:03:53 bot      ok    СТАРТ: режим ЖДАТЬ — ни одного клика
+22:03:53 vision   ok    поток запущен: 1440x900, взвод 1200 мс
+22:03:53 vision   ok    захват окна игры: 1024x768+413+24
+22:03:53 vision   ok    мышь: XRecord наблюдает ЛКМ (без граба)
+22:03:54 vision   dim   поток остановлен: 7 кадров, сухих 0, реальных 0, вне коридора 0
+22:03:54 bot      dim   СТОП
+22:03:54 bot      ok    АВТОРЫБАЛКА: GUI-цикл остановлен
+22:03:54 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, фокус в игру
+22:03:56 bot      ok    АВТОРЫБАЛКА: отсчёт отменён
+22:06:53 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+22:06:53 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+22:06:53 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+22:06:57 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+22:06:57 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+22:06:57 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+22:06:58 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+22:06:59 bot      ok    АВТОРЫБАЛКА: режим ВЫКЛ
+22:06:59 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+22:07:01 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+22:07:02 bot      dim   ЖДАТЬ: реальные клики запрещены
+22:07:03 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+22:07:03 bot      dim   ЖДАТЬ: реальные клики запрещены
+22:07:05 bot      err   АВТОРЫБАЛКА: включи ДЕЙСТВОВАТЬ (F2), потом СТАРТ
+22:07:07 bot      err   АВТОРЫБАЛКА: включи ДЕЙСТВОВАТЬ (F2), потом СТАРТ
+22:07:08 bot      err   АВТОРЫБАЛКА: включи ДЕЙСТВОВАТЬ (F2), потом СТАРТ
+22:07:08 bot      err   АВТОРЫБАЛКА: включи ДЕЙСТВОВАТЬ (F2), потом СТАРТ
+22:07:08 bot      err   АВТОРЫБАЛКА: включи ДЕЙСТВОВАТЬ (F2), потом СТАРТ
+22:07:09 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+22:07:10 bot      ok    АВТОРЫБАЛКА: режим ВЫКЛ
+22:07:10 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+22:07:14 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, Alt+Tab в игру
+22:07:19 bot      ok    АВТОРЫБАЛКА запущена PID 34222 · лимит 3600 с
+22:07:22 bot      ok    АВТОРЫБАЛКА остановлена
+22:07:23 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, Alt+Tab в игру
+22:07:28 bot      ok    АВТОРЫБАЛКА запущена PID 34236 · лимит 3600 с
+22:07:59 bot      ok    АВТОРЫБАЛКА остановлена
+22:11:15 app      ok    Oliver-1 запущен: v0.2 подсечка · режим — кнопка или F2
+22:11:15 app      dim   заморожено: mt=2 mb=0 K=3 D=0 min_n=0
+22:11:16 ui       ok    хоткеи (record): run=F1, mode=F2, panic=F3
+22:11:19 bot      err   АВТОРЫБАЛКА: включи ДЕЙСТВОВАТЬ (F2), потом СТАРТ
+22:11:21 bot      err   АВТОРЫБАЛКА: включи ДЕЙСТВОВАТЬ (F2), потом СТАРТ
+22:11:24 bot      ok    АВТОРЫБАЛКА: режим ВЫКЛ
+22:11:25 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+22:11:26 bot      dim   ЖДАТЬ: реальные клики запрещены
+22:11:26 bot      err   ДЕЙСТВОВАТЬ: РЕАЛЬНЫЕ КЛИКИ ВКЛЮЧЕНЫ · лимит 999 · F3 паника
+22:11:27 bot      ok    АВТОРЫБАЛКА: режим ВЫКЛ
+22:11:27 bot      ok    АВТОРЫБАЛКА: режим ВКЛ — выбери ДЕЙСТВОВАТЬ (F2), потом СТАРТ (F1)
+22:11:28 bot      ok    АВТОРЫБАЛКА: старт через 5 с — курсор на дом, Alt+Tab в игру
+22:11:33 bot      ok    АВТОРЫБАЛКА запущена PID 34399 · лимит 3600 с
+22:12:13 bot      ok    АВТОРЫБАЛКА остановлена

@@ -1,0 +1,68 @@
+     0.1s захват: 1024x768+413+24 (окно игры)
+     0.1s цикл-живой v12 · WET · 3600 с · дом (630,160) · заброс 350-550 мс
+     1.0s ЗАБРОС 1: (630,160) удержание 514 мс
+     1.5s луч заморожен: (925,408) -> (630,160)
+     2.9s поплавок в воде: якорь (768,290) — жду клёв
+     2.9s BITE-log: /home/jack/Apps/Oliver-2/logs/bite/20261201_221136.jsonl
+     2.9s жду клёв... 0 с
+     6.0s жду клёв... 3 с
+     9.0s жду клёв... 6 с
+    12.0s жду клёв... 9 с
+    15.0s жду клёв... 12 с
+    16.3s КЛЁВ ПОДТВЕРЖДЁН — подсечка
+    16.7s подсечка (630,160) тап 42 мс
+    16.8s PROBE 0.03s #0: zw=65 mk=True fish=False prog=None
+    16.8s PROBE 0.10s #1: zw=65 mk=True fish=False prog=None
+    16.9s PROBE 0.17s #2: zw=65 mk=True fish=False prog=None
+    17.0s PROBE 0.24s #3: zw=65 mk=True fish=False prog=None
+    17.0s PROBE 0.31s #4: zw=65 mk=True fish=False prog=None
+    17.1s PROBE 0.38s #5: zw=65 mk=True fish=False prog=None
+    17.2s PROBE 0.45s #6: zw=65 mk=True fish=False prog=None
+    17.3s PROBE 0.51s #7: zw=65 mk=True fish=False prog=None
+    17.3s PROBE 0.58s #8: zw=65 mk=True fish=False prog=None
+    17.4s PROBE 0.65s #9: zw=65 mk=True fish=False prog=None
+    17.5s PROBE 0.72s #10: zw=65 mk=True fish=False prog=None
+    17.5s PROBE 0.79s #11: zw=65 mk=True fish=False prog=None
+    17.6s PROBE 0.86s #12: zw=65 mk=True fish=False prog=None
+    17.7s PROBE 0.93s #13: zw=65 mk=True fish=False prog=None
+    17.7s PROBE 1.00s #14: zw=65 mk=True fish=False prog=None
+    17.8s PROBE 1.06s #15: zw=65 mk=True fish=False prog=None
+    17.9s PROBE 1.13s #16: zw=65 mk=True fish=False prog=None
+    17.9s PROBE 1.20s #17: zw=65 mk=True fish=False prog=None
+    18.0s PROBE 1.26s #18: zw=65 mk=True fish=False prog=None
+    18.1s PROBE 1.33s #19: zw=65 mk=True fish=False prog=None
+    18.1s PROBE 1.40s #20: zw=64 mk=True fish=False prog=None
+    18.2s PROBE 1.47s #21: zw=65 mk=True fish=False prog=None
+    18.3s PROBE 1.54s #22: zw=65 mk=True fish=False prog=None
+    18.3s PROBE 1.61s #23: zw=65 mk=True fish=False prog=None
+    18.3s полоса не появилась — перезаброс
+    19.8s ЗАБРОС 2: (630,160) удержание 426 мс
+    20.3s луч заморожен: (925,408) -> (630,160)
+    24.4s поплавок не найден за 4 с (подряд 1)
+    25.5s ЗАБРОС 3: (630,160) удержание 420 мс
+    26.0s луч заморожен: (925,408) -> (630,160)
+    27.2s поплавок в воде: якорь (799,321) — жду клёв
+    27.2s жду клёв... 0 с
+    30.3s жду клёв... 3 с
+    33.3s жду клёв... 6 с
+    34.8s КЛЁВ ПОДТВЕРЖДЁН — подсечка
+    35.2s подсечка (630,160) тап 90 мс
+    35.4s PROBE 0.07s #0: zw=235 mk=False fish=True prog=0.979
+    35.5s PROBE 0.19s #1: zw=235 mk=False fish=True prog=0.979
+    35.6s PROBE 0.31s #2: zw=235 mk=False fish=True prog=0.979
+    35.7s PROBE 0.43s #3: zw=235 mk=False fish=True prog=0.979
+    35.9s PROBE 0.56s #4: zw=235 mk=False fish=True prog=0.979
+    36.0s PROBE 0.69s #5: zw=235 mk=False fish=True prog=0.979
+    36.1s PROBE 0.82s #6: zw=235 mk=False fish=True prog=0.979
+    36.3s PROBE 0.94s #7: zw=235 mk=False fish=True prog=0.979
+    36.4s PROBE 1.07s #8: zw=235 mk=False fish=True prog=0.979
+    36.5s PROBE 1.19s #9: zw=235 mk=False fish=True prog=0.979
+    36.6s PROBE 1.32s #10: zw=235 mk=False fish=True prog=0.979
+    36.8s PROBE 1.49s #11: zw=235 mk=False fish=True prog=0.979
+    36.9s PROBE 1.61s #12: zw=235 mk=False fish=True prog=0.979
+    36.9s полоса не появилась — перезаброс
+    38.1s ЗАБРОС 4: (630,160) удержание 442 мс
+    38.6s луч заморожен: (925,408) -> (630,160)
+    39.3s ИТОГ: забросов 4 · подсечек 2 · поймано 0 · радости []
+    39.3s сбои: не всплыл 1 · не клюёт 0 · пропал поплавок 0 · мимо подсечки 2 · мини без рыбы 0
+кнопка отпущена, выход
