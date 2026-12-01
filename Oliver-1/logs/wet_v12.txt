@@ -1,0 +1,4 @@
+  File "/home/jack/Apps/Oliver-1/tools/cycle_live.py", line 355
+    if g is not None and g.get("marker") is not None and g.get("prog") is not None
+                                                                                  ^
+SyntaxError: expected ':'

@@ -1,4 +1,4 @@
-"""OLIVER-MINI-LIVE v4 — живой СУХОЙ прогон + запись PNG в ФОНОВОМ потоке.
+"""OLIVER-MINI-LIVE v5 — живой СУХОЙ прогон + запись PNG в ФОНОВОМ потоке.
 [ЗАМЕР 30.11 v2] im.save в цикле стоил ~340 мс/кадр -> 2.4 fps во время игры с --rec.
 v3: писатель в отдельном потоке, очередь 16 кадров; не успевает — кадр дропается
 (счётчик dropped), цикл НЕ ждёт. jsonl полный всегда. Мышь СУХАЯ по умолчанию.
@@ -73,7 +73,7 @@ def main():
     cap = Capture()
     mon = cap.open()
     reg = dict(mon)
-    print("мини-живой v3: %dx%d · %s · %.0f с · запись=%s · играет человек"
+    print("мини-живой v5: %dx%d · %s · %.0f с · запись=%s · играет человек"
           % (mon["width"], mon["height"], "DRY" if mm.dry else "WET", secs,
              ("да, макс %d кадров, фон.поток" % rec_max) if rec else "нет"))
     print("каталог: %s" % out)
@@ -114,7 +114,11 @@ def main():
                            fn=fh["n"] if fh else None,
                            prog=m.get("prog"), inside=m.get("inside"),
                            off=m.get("off"))
-                if rec and saved < rec_max:
+                if ep.last:
+                    row["zref"] = list(ep.last.get("zone") or ())
+                    row["offr"] = ep.last.get("off")
+                    row["inr"] = ep.last.get("inside")
+            if rec and saved < rec_max:
                     name = "f%04d.png" % frames
                     try:
                         q.put_nowait((os.path.join(fdir, name), im))

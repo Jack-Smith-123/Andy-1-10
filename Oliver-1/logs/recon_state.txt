@@ -1,0 +1,53 @@
+=== 1. ВЕРСИИ КЛЮЧЕВЫХ МОДУЛЕЙ ===
+--- brain/trigger.py
+"""OLIVER-TRIGGER v2.2 — чистый автомат подтверждения клёва.
+
+--- act/human.py
+"""OLIVER-ACT-HUMAN v4 — генератор человеческих таймингов и смещений.
+Чистый модуль: без Tk, без X11, без часов. Случайности через self.rng (seed можно).
+--- brain/hunt.py
+"""OLIVER-HUNT v1: выбор поплавка из кандидатов (копия loop.py 407-433).
+Чистая функция: время t_ms и состояние st приходят снаружи.
+--- tools/cycle_live.py
+"""OLIVER-CYCLE-LIVE v6 — полный цикл: заброс -> ожидание клёва -> подсечка ->
+мини-игра -> радость -> повтор. --dry = только лог (ввод НЕ отправляется),
+
+=== 2. СОСТАВ act/ И brain/ ===
+act/:
+gates.py
+hotkeys.py
+human.py
+human.py.bak-20261201-142258
+human.py.bak-20261201-142554
+human.py.bak-20261201-145954
+__init__.py
+mini_mouse.py
+mouse.py
+mousewatch.py
+panic.py
+__pycache__
+verify.py
+winfind.py
+xstate.py
+
+brain/:
+hunt.py
+__init__.py
+mini_ctrl.py
+mini_ep.py
+mini_ep_v1.py.bak
+mini_ep_v21.bak
+mini_ep_v22.bak
+__pycache__
+trigger.py
+zone_ref.py
+
+=== 3. BASELINE-АРХИВЫ ===
+-rw-rw-r-- 1 jack jack 135287 дек  1 14:32 /home/jack/oliver_cycle_v5_baseline.tgz
+-rw-rw-r-- 1 jack jack 134189 дек  1 14:02 /home/jack/oliver_cycle_wet_baseline.tgz
+-rw-rw-r-- 1 jack jack 139709 дек  1 16:18 /home/jack/oliver_flyfix_baseline.tgz
+-rw-rw-r-- 1 jack jack 135586 дек  1 15:02 /home/jack/oliver_joyfix_baseline.tgz
+-rw-rw-r-- 1 jack jack  75222 ноя 30 22:50 /home/jack/oliver_mini_baseline.tgz
+-rw-rw-r-- 1 jack jack 286846 ноя 30 21:58 /home/jack/oliver_wet4_baseline.tgz
+
+=== ГОТОВО ===

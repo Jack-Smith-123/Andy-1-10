@@ -1,0 +1,39 @@
+=== 1. МИНИ-ЛАГ СЕЙЧАС: human.mini_delay_ms ===
+    def mini_delay_ms(self, off):
+        if off is None or abs(off) > self.mini_safe_off:
+            return 0.0
+        return self.rng.uniform(self.mini_lag[0], self.mini_lag[1])
+
+    def joy_plan(self):
+        """wait = переждать радость; tap_pair = S-сброс + сразу W-компенсация;
+        debt_wait/debt_return = копим S-долг, гасим одним длинным W."""
+--- как cycle его зовёт ---
+303:            time.sleep(hum.strike_delay_ms() / 1000.0)
+341:                lag = hum.mini_delay_ms((g or {}).get("off")) / 1000.0
+
+=== 2. REPLAY-ИНСТРУМЕНТЫ МИНИ ===
+tools/mini_live_replay.py
+tools/mini_replay.py
+tools/mini_sim.py
+"""OLIVER-MINI-LIVE-REPLAY v3 — офлайн-реплей живой записи по ВСЕЙ ленте jsonl.
+[ЗАМЕР 30.11 v2] метка "маркер ездит" считала УНИКАЛЬНЫЕ x (субпиксельное дрожащение
+давало 22 уникальных при размахе 3 px) -> врала. v3: движение = РАЗМАХ max-min >= 20 px.
+Строка без PNG = зоны не было = m None (полная лента, эпизоды как вживую).
+Запуск: ~/Apps/Andy-8/venv/bin/python tools/mini_live_replay.py [папка_записи]
+"""
+import glob
+import json
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from PIL import Image
+
+=== 3. КОНФИГ МИНИ ===
+44:    "mini_color": "#7ee787",
+46:    "mini_roi": {
+79:    "fps_mini": 30,
+82:    "mini_gone_ms": 700,
+83:    "mini_pad": 30
+170:  "mini": {
+
+=== ГОТОВО ===

@@ -62,9 +62,9 @@
     "center": "window",
     "cx": 640,
     "cy": 400,
-    "d0": 60,
+    "d0": 110,
     "d1": 459,
-    "width": 183,
+    "width": 90,
     "give_ms": 1200
   },
   "hotkeys": {

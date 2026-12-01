@@ -1,0 +1,66 @@
+=== 1. BASELINE рубежа v5-лаг ===
+-rw-rw-r-- 1 jack jack 143816 дек  1 17:39 /home/jack/oliver_minilag_baseline.tgz
+
+=== 2. ПЕРЕДЫШКИ: текущая пауза между забросами ===
+69:                time.sleep(left)
+79:        time.sleep(max(0.04, hold_ms / 1000.0))
+94:        time.sleep(ms / 1000.0)
+178:        say("%s — пауза 20-40 с" % msg)
+179:        pause_until = time.monotonic() + hum.rng.uniform(20.0, 40.0)
+186:                say("пауза окончена — забрасываю")
+189:                time.sleep(0.2)
+193:            time.sleep(hum.rng.uniform(0.5, 1.5))
+213:            time.sleep(0.4)
+226:                time.sleep(0.5)
+248:                time.sleep(0.8)
+250:                time.sleep(0.08)
+300:            time.sleep(0.05)
+303:            time.sleep(hum.strike_delay_ms() / 1000.0)
+331:                time.sleep(0.05)
+343:                    time.sleep(lag)
+368:                    time.sleep(1.0)
+370:                time.sleep(0.03)
+375:                    time.sleep(wait_b / 1000.0)
+378:            time.sleep(joy_plan["sleep_ms"] / 1000.0)
+
+=== 3. JOY -> CAST (хвост радости, строки 372-395) ===
+        elif state == "JOY":
+            for (k, ms, wait_b) in joy_plan["actions"]:
+                if wait_b > 0:
+                    time.sleep(wait_b / 1000.0)
+                say("радость: тап %s %.0f мс" % (k.upper(), ms))
+                io.key(k, ms)
+            time.sleep(joy_plan["sleep_ms"] / 1000.0)
+            say("радость закончена (%s) — забрасываю" % joy_plan["mode"])
+            state = "CAST"
+
+    mm.release()
+    mm.close()
+    try:
+        cap.sct.close()
+    except Exception:
+        pass
+    say("ИТОГ: забросов %d · подсечек %d · поймано %d · радости %s"
+        % (stat["casts"], stat["strikes"], stat["catches"], stat["joys"]))
+    say("сбои: не всплыл %d · не клюёт %d · пропал поплавок %d · мимо подсечки %d · мини без рыбы %d"
+        % (stat["fly_fail"], stat["no_bite"], stat["lost_bobber"],
+           stat["miss_strike"], stat["mini_fail"]))
+    print("кнопка отпущена, выход")
+
+
+
+=== 4. ДЕДЛАЙН --secs (как цикл ограничивает время) ===
+4:Запуск: ~/Apps/Andy-8/venv/bin/python tools/cycle_live.py --secs 300 --wet
+60:        t0 = time.monotonic()
+67:            left = dur_ms / 1000.0 * (i + 1) / steps - (time.monotonic() - t0)
+99:T0 = time.monotonic()
+103:    print("  %6.1fs %s" % (time.monotonic() - T0, msg), flush=True)
+108:    secs = float(arg(argv, "--secs", "300"))
+152:        % ("WET" if wet else "DRY", secs, home[0], home[1],
+154:    t0 = time.monotonic()
+168:    st_t0 = time.monotonic()
+173:    drift_next = time.monotonic() + hum.next_drift()[0]
+179:        pause_until = time.monotonic() + hum.rng.uniform(20.0, 40.0)
+183:    while not stop["v"] and (time.monotonic() - t0) < secs:
+
+=== ГОТОВО ===

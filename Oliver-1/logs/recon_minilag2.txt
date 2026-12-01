@@ -1,0 +1,65 @@
+=== 1. ДЕФОЛТЫ ЛАГА (human.__init__) ===
+25:        self.mini_lag = tuple(p.get("mini_lag_ms", (0.0, 60.0)))
+26:        self.mini_safe_off = float(p.get("mini_safe_off", 0.6))
+60:        if off is None or abs(off) > self.mini_safe_off:
+62:        return self.rng.uniform(self.mini_lag[0], self.mini_lag[1])
+
+=== 2. КАК cycle ПРИМЕНЯЕТ ЛАГ (строки 335-352) ===
+                g = mini.read(cap.grab(reg), det)
+            except Exception:
+                g = None
+            stt = ep.feed((time.monotonic() - mini_t0) * 1000.0, g)
+            cmd = ep.cmd
+            if cmd != last_cmd:
+                lag = hum.mini_delay_ms((g or {}).get("off")) / 1000.0
+                if lag > 0:
+                    time.sleep(lag)
+                if cmd == "hold":
+                    mm.hold()
+                else:
+                    mm.release()
+                last_cmd = cmd
+            if stt in ("done", "timeout"):
+                mm.release()
+                last_cmd = "release"
+                result = ep.ctrl.result
+
+=== 3. mini_sim: физика+ctrl офлайн? ===
+"""OLIVER-MINI-SIM v2: физика-сим + юнит-тесты done-детекта v2. Без игры/X11/кадров.
+Запуск: ~/Apps/Andy-8/venv/bin/python tools/mini_sim.py
+"""
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from brain.mini_ctrl import MiniCtrl
+
+FPS = 12.0
+W = 520.0
+HALF = 55.0
+VMAX = 260.0
+--- mini_live_replay: ctrl/лаг внутри? ---
+26:def main():
+
+=== 4. ЗАПИСИ МИНИ ДЛЯ REPLAY ===
+20261130_194908
+20261130_201205
+20261130_201339
+20261130_204254
+20261130_204340
+20261130_204825
+20261130_215256
+20261130_215356
+20261130_215424
+20261130_215455
+20261130_220053
+20261130_222939
+20261130_224306
+
+=== 5. КОНФИГ mini (строки 170-186) ===
+  "mini": {
+    "dry_run": true
+  }
+}
+=== ГОТОВО ===

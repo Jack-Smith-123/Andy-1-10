@@ -1,0 +1,93 @@
+=== 1. ТРИГГЕР v2.2: need_ms жив или вытеснен? ===
+1:"""OLIVER-TRIGGER v2.2 — чистый автомат подтверждения клёва.
+9:v2: обратный взвод по ВРЕМЕНИ (rearm_ms), а не по кадрам.
+13:v2.1: граница эпизода = покой >= rearm_ms, независимо от взвода
+22:        self.need_ms = float(p.get("need_ms", 0))
+26:        self.rearm_ms = float(p.get("rearm_ms", 1200))
+81:                    self.need_ms <= 0 or run_ms >= self.need_ms):
+93:                if self.calm_ms >= self.rearm_ms:
+
+=== 2. ЧТО НОВОГО: cycle v6 / human v4 / zone_ref ===
+"""OLIVER-CYCLE-LIVE v6 — полный цикл: заброс -> ожидание клёва -> подсечка ->
+мини-игра -> радость -> повтор. --dry = только лог (ввод НЕ отправляется),
+--wet = реальные мышь/клавиатура. Дом = куда навёл курсор перед запуском.
+Запуск: ~/Apps/Andy-8/venv/bin/python tools/cycle_live.py --secs 300 --wet
+"""
+import os
+import signal
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app import config, gamewin, ray
+from act.human import Human
+from act.mini_mouse import MiniMouse
+from brain.mini_ep import MiniEp
+from brain.trigger import Trigger
+from brain.hunt import pick
+from vision import legacy, mini, scan
+from vision.capture import Capture
+
+
+def arg(argv, name, default=None):
+    if name in argv:
+        i = argv.index(name)
+        if i + 1 < len(argv):
+--- joy/fly в cycle v6 ---
+126:    fly_max_s = float(c.get("cast_fly_max_s", 4.0))
+240:            elif time.monotonic() - st_t0 > fly_max_s:
+243:                say("поплавок не найден за %.0f с (подряд %d)" % (fly_max_s, fails))
+359:                    state = "JOY"
+372:        elif state == "JOY":
+--- human v4 ---
+"""OLIVER-ACT-HUMAN v4 — генератор человеческих таймингов и смещений.
+Чистый модуль: без Tk, без X11, без часов. Случайности через self.rng (seed можно).
+Джиттер: заброс, подсечка, мини-игра; дрейф курсора на простое; радость после
+улова с WASD в двух вариантах (тап-пара и возврат долгом) против дрейфа персонажа.
+"""
+import math
+import random
+
+
+class Human:
+    def __init__(self, p=None, seed=None):
+        p = dict(p or {})
+        self.rng = random.Random(seed)
+        self.cast_hold_min = float(p.get("cast_hold_min_ms", 350.0))
+        self.cast_hold_max = float(p.get("cast_hold_max_ms", 550.0))
+        self.cast_jitter_px = float(p.get("cast_jitter_px", 8.0))
+--- zone_ref ---
+"""OLIVER-ZONE-REF v1 — эталон зоны мини-игры на эпизод (деокклюзия левого края).
+[ЗАМЕР 30.11, wet 204340/204825] зона статична (|Δ|<=2 px за 15-20 с), правый край
+не менялся ни разу; левый сужается 694->704 ТОЛЬКО когда маркер у левого края
+(плюмаж закрывает зелёные колонки): 42/53 кадров, inside неверен 29/33,
+в зоне 0.757->0.852 и 0.784->0.868 при пересчёте по модальной зоне.
+Правило: окклюзия только СУЖАЕТ -> эталон = самый широкий правдоподобный extent.
+
+=== 3. КОНФИГ: что перекрывает дефолты ===
+126:    "need_ms": 140,
+129:    "rearm_calm": 4,
+130:    "rearm_ms": 1200,
+
+=== 4. СВЕЖИЕ ЛОГИ (что запускалось после 16:18) ===
+итого 1992
+-rw-rw-r--  1 jack jack    3839 дек  1 17:15 recon_delta.txt
+drwxrwxr-x 57 jack jack    4096 дек  1 17:15 .
+-rw-rw-r--  1 jack jack    1882 дек  1 17:13 recon_state.txt
+drwxrwxr-x  2 jack jack    4096 дек  1 16:31 bite
+-rw-rw-r--  1 jack jack    1797 дек  1 13:12 cycle_dry_v3.log
+-rw-rw-r--  1 jack jack    2411 дек  1 13:02 cycle_dry_v2.log
+drwxrwxr-x 12 jack jack    4096 дек  1 12:53 ..
+drwxrwxr-x  2 jack jack    4096 дек  1 12:47 paste_trash
+-rw-rw-r--  1 jack jack 1204225 ноя 30 23:35 cycle_probe.png
+drwxrwxr-x 15 jack jack    4096 ноя 30 22:43 mini_live
+-rw-rw-r--  1 jack jack    2542 ноя 30 21:22 mini_replay.json
+-rw-rw-r--  1 jack jack   75948 ноя 30 21:22 mini_measure.json
+-rw-rw-r--  1 jack jack   87783 ноя 30 18:57 journal.log
+-rw-rw-r--  1 jack jack       0 ноя 30 18:57 last.log
+drwxrwxr-x  2 jack jack    4096 ноя 30 18:36 minidump
+-rw-rw-r--  1 jack jack   13881 ноя 30 18:23 mini_blobs.json
+-rw-rw-r--  1 jack jack      49 ноя 30 16:56 files_v43.txt
+
+=== ГОТОВО ===

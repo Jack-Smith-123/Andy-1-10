@@ -1,0 +1,56 @@
+=== 1. JOYFIX: режимы радости полностью ===
+    def joy_plan(self):
+        """wait = переждать радость; tap_pair = S-сброс + сразу W-компенсация;
+        debt_wait/debt_return = копим S-долг, гасим одним длинным W."""
+        tap = self.rng.uniform(self.joy_tap[0], self.joy_tap[1])
+        r = self.rng.random()
+        if r < 0.34:
+            return dict(mode="wait", actions=[],
+                        sleep_ms=self.rng.uniform(self.joy_ms[0], self.joy_ms[1]))
+        if r < 0.67:
+            # JOY-FIX v4: dolg ne stiraem, gasit tolko debt_return
+            return dict(mode="tap_pair",
+                        actions=[("s", tap, 0.0),
+                                 ("w", tap, self.rng.uniform(400.0, 1200.0))],
+                        sleep_ms=self.rng.uniform(300.0, 700.0))
+        self.debt_ms += tap
+        if self.debt_ms >= 180.0:
+            back = self.debt_ms * self.rng.uniform(1.05, 1.2)
+            self.debt_ms = 0.0
+            return dict(mode="debt_return",
+                        actions=[("s", tap, 0.0),
+                                 ("w", back, self.rng.uniform(800.0, 2500.0))],
+                        sleep_ms=self.rng.uniform(400.0, 900.0))
+        return dict(mode="debt_wait", actions=[("s", tap, 0.0)],
+                    sleep_ms=self.rng.uniform(400.0, 900.0))
+
+=== 2. FLYFIX: предел неудач + пауза ===
+130:    max_fails = int(c.get("max_fails", 3))
+176:    def to_pause(msg):
+244:                if fails >= max_fails:
+245:                    to_pause("поплавок не находится")
+364:                    if fails >= max_fails:
+365:                        to_pause("серия без рыбы")
+
+=== 3. ПРОГОН 16:31: структура bite-дампа ===
+318 logs/bite/20261201_163100.jsonl
+{"t": 101680.5, "w": 131.2, "ep": 16157.69, "x": 348, "y": 281, "n": 54, "b": false, "off": false, "out": 3, "run": 0, "fires": 0}
+{"t": 101840.7, "w": 291.5, "ep": 16157.69, "x": 347, "y": 281, "n": 62, "b": false, "off": false, "out": 3, "run": 0, "fires": 0}
+{"t": 179936.2, "w": 2119.8, "ep": 16233.957, "x": 355, "y": 289, "n": 59, "b": false, "off": false, "out": 4, "run": 0, "fires": 0}
+{"t": 180068.4, "w": 2252.0, "ep": 16233.957, "x": 355, "y": 289, "n": 55, "b": false, "off": false, "out": 4, "run": 0, "fires": 0}
+
+=== 4. КУДА cycle ПИШЕТ ЛОГИ ===
+133:    mon = cap.open()
+266:                globals()["_blp"] = _o.path.join(_d, time.strftime("%Y%m%d_%H%M%S") + ".jsonl")
+269:            with open(globals()["_blp"], "a", encoding="utf-8") as _f:
+
+=== 5. ЧТО В flyfix-АРХИВЕ (jsonl/bite) ===
+Oliver-1/tools/cycle_live.py.bak-20261201-155936
+Oliver-1/tools/cycle_live.py.bak-20261201-125059
+Oliver-1/tools/cycle_live.py
+Oliver-1/tools/cycle_probe.py
+Oliver-1/tools/cycle_live.py.bak-20261201-142258
+Oliver-1/tools/cycle_live.py.bak-20261201-130747
+Oliver-1/tools/cycle_live_v1.bak
+
+=== ГОТОВО ===

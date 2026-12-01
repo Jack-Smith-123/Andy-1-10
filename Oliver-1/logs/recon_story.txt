@@ -1,0 +1,99 @@
+=== 1. ЛОГИ ЗА 1 ДЕК: где прячутся ===
+итого 52
+drwxrwxr-x 57 jack jack  4096 дек  1 17:19 ..
+-rw-rw-r--  1 jack jack 42210 дек  1 16:32 20261201_163100.jsonl
+drwxrwxr-x  2 jack jack  4096 дек  1 16:31 .
+--- все .log в корне logs ---
+-rw-rw-r-- 1 jack jack  1797 дек  1 13:12 logs/cycle_dry_v3.log
+-rw-rw-r-- 1 jack jack  2411 дек  1 13:02 logs/cycle_dry_v2.log
+-rw-rw-r-- 1 jack jack 87783 ноя 30 18:57 logs/journal.log
+-rw-rw-r-- 1 jack jack     0 ноя 30 18:57 logs/last.log
+
+=== 2. ЛОГИ ВНУТРИ flyfix-АРХИВА (срез 16:18) ===
+
+=== 3. ТРИГГЕР v2.2: замысел need_ms ===
+"""OLIVER-TRIGGER v2.2 — чистый автомат подтверждения клёва.
+
+Время снаружи (t_ms, monotonic). Внутри нет часов, Tk, ввода.
+Состояния кадра: calm / bite / lost / noise.
+  lost  = детектор вернул None. НЕ покой: взвод не восстанавливает.
+  noise = якорь мелкий (n < min_n). min_n=0 = выключен (замер group1).
+K подряд bite -> fire, ОДИН на эпизод клёва.
+
+v2: обратный взвод по ВРЕМЕНИ (rearm_ms), а не по кадрам.
+Причина: 4 кадра ≈ 333 мс, а покой между нырками внутри одного клёва
+~300-400 мс → 3-4 fire на один клёв (живой лог 30.11).
+Пороги детектора не дублирует: r["bite"] берётся как есть.
+v2.1: граница эпизода = покой >= rearm_ms, независимо от взвода
+(иначе клёв без fire не закрывал эпизод и счётчик врал).
+"""
+
+--- условие fire (строки 78-88) ---
+            self.calm_ms = 0.0
+            run_ms = (t_ms - self._run_t0) if self._run_t0 is not None else 0.0
+            if self.armed and self.run >= self.K and (
+                    self.need_ms <= 0 or run_ms >= self.need_ms):
+                self.armed = False
+                self.fires += 1
+                if self.first_fire is None:
+                    self.first_fire = t_ms
+                self.events.append((t_ms, "fire"))
+        else:
+            self.run = 0
+--- блок trigger в конфиге ---
+    "min_blob": 0
+  },
+  "trigger": {
+    "need_run": 3,
+    "need_ms": 140,
+    "min_shift": 0,
+    "ref": 8,
+    "rearm_calm": 4,
+    "rearm_ms": 1200,
+    "min_n": 0
+  },
+  "scan": {
+
+=== 4. JOYFIX: режимы human v4 + как cycle их зовёт ===
+11:    def __init__(self, p=None, seed=None):
+27:        self.joy_ms = tuple(p.get("joy_ms", (2600.0, 3600.0)))
+28:        self.joy_tap = tuple(p.get("joy_tap_ms", (50.0, 80.0)))
+29:        self.debt_ms = 0.0
+31:    def cast_hold_ms(self):
+34:    def jitter_point(self, base, radius):
+39:    def cast_point(self, home):
+42:    def strike_delay_ms(self):
+47:    def strike_point(self, anchor):
+50:    def strike_tap_ms(self):
+53:    def next_drift(self):
+59:    def mini_delay_ms(self, off):
+64:    def joy_plan(self):
+65:        """wait = переждать радость; tap_pair = S-сброс + сразу W-компенсация;
+--- cycle -> human/joy ---
+14:from act.human import Human
+116:    hum = Human(c)
+158:                lost_bobber=0, miss_strike=0, mini_fail=0, joys=[])
+171:    joy_plan = None
+356:                    joy_plan = hum.joy_plan()
+357:                    stat["joys"].append(joy_plan["mode"])
+358:                    say("ПОЙМАНА! радость=%s" % joy_plan["mode"])
+373:            for (k, ms, wait_b) in joy_plan["actions"]:
+378:            time.sleep(joy_plan["sleep_ms"] / 1000.0)
+379:            say("радость закончена (%s) — забрасываю" % joy_plan["mode"])
+
+=== 5. FLYFIX: что делает cycle при серии неудач ===
+                beat = 0.0
+                state = "BITE"
+            elif time.monotonic() - st_t0 > fly_max_s:
+                stat["fly_fail"] += 1
+                fails += 1
+                say("поплавок не найден за %.0f с (подряд %d)" % (fly_max_s, fails))
+                if fails >= max_fails:
+                    to_pause("поплавок не находится")
+                else:
+                    state = "CAST"
+                time.sleep(0.8)
+            else:
+                time.sleep(0.08)
+
+=== ГОТОВО ===

@@ -1,0 +1,49 @@
+--- /tmp/v5ref/Oliver-1/tools/cycle_live.py	2026-12-01 14:22:58.000000000 +0700
++++ tools/cycle_live.py	2026-12-01 16:26:45.679781109 +0700
+@@ -1,4 +1,4 @@
+-"""OLIVER-CYCLE-LIVE v4 — полный цикл: заброс -> ожидание клёва -> подсечка ->
++"""OLIVER-CYCLE-LIVE v6 — полный цикл: заброс -> ожидание клёва -> подсечка ->
+ мини-игра -> радость -> повтор. --dry = только лог (ввод НЕ отправляется),
+ --wet = реальные мышь/клавиатура. Дом = куда навёл курсор перед запуском.
+ Запуск: ~/Apps/Andy-8/venv/bin/python tools/cycle_live.py --secs 300 --wet
+@@ -148,7 +148,7 @@
+     signal.signal(signal.SIGTERM, on_sig)
+ 
+     home = io.pointer()
+-    say("цикл-живой v4 · %s · %.0f с · дом (%d,%d) · заброс %.0f-%.0f мс"
++    say("цикл-живой v6 · %s · %.0f с · дом (%d,%d) · заброс %.0f-%.0f мс"
+         % ("WET" if wet else "DRY", secs, home[0], home[1],
+            hum.cast_hold_min, hum.cast_hold_max))
+     t0 = time.monotonic()
+@@ -219,7 +219,7 @@
+                 calm = [c for c in cands if not c["bite"]]
+                 r = pick(calm, geom, reg,
+                          (time.monotonic() - t0) * 1000.0, hs,
+-                         float(cfg.get("ray", {}).get("give_ms", 1200)))
++                         float(c.get("fly_give_ms", 1e9)))
+             except Exception as e:
+                 r = None
+                 say("детектор: %s" % e)
+@@ -257,6 +257,22 @@
+             except Exception:
+                 r = None
+             tr.feed((time.monotonic() - st_t0) * 1000.0, r)
++            # BITE-LOG v6: telemetriya kadra, tolko log
++            if globals().get("_blp") is None:
++                import os as _o
++                _r = getattr(config, "ROOT", _o.path.expanduser("~/Apps/Oliver-1"))
++                _d = _o.path.join(_r, "logs", "bite")
++                _o.makedirs(_d, exist_ok=True)
++                globals()["_blp"] = _o.path.join(_d, time.strftime("%Y%m%d_%H%M%S") + ".jsonl")
++                say("BITE-log: %s" % globals()["_blp"])
++            import json as _j
++            with open(globals()["_blp"], "a", encoding="utf-8") as _f:
++                _f.write(_j.dumps(dict(t=round((time.monotonic() - t0) * 1000.0, 1),
++                    w=round((time.monotonic() - st_t0) * 1000.0, 1), ep=round(st_t0, 3),
++                    x=(int(r["cx"]) if r else None), y=(int(r["by"]) if r else None),
++                    n=(r.get("n") if r else None), b=(r.get("bite") if r else None),
++                    off=bool(hs.get("off")), out=int(hs.get("outside", 0)),
++                    run=int(tr.run), fires=int(tr.fires))) + chr(10))
+             if r is None:
+                 if lost_since is None:
+                     lost_since = time.monotonic()

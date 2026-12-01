@@ -1,0 +1,21 @@
+=== МИНИ-ЛАГ v5: внедряем кандидата A (60-180мс), гейт 0.6 не трогаем ===
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+human v5 записан: mini_lag 0-60 -> 60-180
+
+=== РЕГРЕССИЯ ===
+compile: OK
+"""OLIVER-ACT-HUMAN v5 — генератор человеческих таймингов и смещений.
+26:        self.mini_lag = tuple(p.get("mini_lag_ms", (60.0, 180.0)))
+--- конфиг не перекрывает? (ждём пусто) ---
+в конфиге mini_lag нет — дефолт v5 правит
+--- Human() дефолт ---
+mini_lag= (60.0, 180.0) safe_off= 0.6
+--- mini_sim (контроллер, ждём ВСЁ ЗЕЛЁНОЕ) ---
+  glitch (первый кадр prog .95, зона жива): не done OK
+  safety (release на done): OK
+ВСЁ ЗЕЛЁНОЕ: физика + done-детект v2
+--- replay (триггер, ждём РЕПЛЕЙ СОВПАЛ) ---
+СВЕРКА с эталоном Andy: ложных 0, клёв 4/4, медиана ~176 мс, худшая ~179 мс
+РЕПЛЕЙ СОВПАЛ :)
+
+=== ГОТОВО ===
