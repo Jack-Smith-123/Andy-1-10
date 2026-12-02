@@ -183,6 +183,8 @@ def main():
     say("дом персонажа: ±%.0f × ±%.0f мс (0 = выкл)" % hum.home_char)
     # BLOCK-ALWAYS v1
     say("БЛОК: тап всегда %.0f (0 = как раньше)" % hum.block_always_tap)
+    # BLOCK-WAIT-SLEEP v6
+    say("БЛОК: сон tap_wait %.0f-%.0f мс (0 = как раньше)" % hum.block_wait_sleep)
     # RECOVERY-PAUSE v1
     say("пауза после неудач: %.0f-%.0f с, порог %d (0 = выкл)" % (recover_s[0], recover_s[1], max_fails))
     t0 = time.monotonic()

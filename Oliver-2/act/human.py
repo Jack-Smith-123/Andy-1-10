@@ -1,4 +1,4 @@
-"""OLIVER-ACT-HUMAN v5 — генератор человеческих таймингов и смещений.
+"""OLIVER-ACT-HUMAN v6 — генератор человеческих таймингов и смещений.
 Чистый модуль: без Tk, без X11, без часов. Случайности через self.rng (seed можно).
 Джиттер: заброс, подсечка, мини-игра; дрейф курсора на простое; БЛОК после
 улова с WASD в двух вариантах (тап-пара и возврат долгом) против дрейфа персонажа.
@@ -32,6 +32,8 @@ class Human:
         self.block_pause = tuple(p.get("block_pause_ms", (0.0, 0.0)))
         # BLOCK-ALWAYS v1: 0 = как раньше
         self.block_always_tap = float(p.get("block_always_tap", 0.0))
+        # BLOCK-WAIT-SLEEP v6: 0 = как раньше
+        self.block_wait_sleep = tuple(p.get("block_wait_sleep_ms", (0.0, 0.0)))
         # HOME-CURSOR v1: 0 = выкл
         self.home_cursor = tuple(p.get("home_cursor_px", (0.0, 0.0)))
         # HOME-CHAR v1: 0 = выкл, ось S/W
@@ -97,10 +99,11 @@ class Human:
         r = self.rng.random()
         if r < 0.34:
             if self.block_always_tap > 0:
+                ws = self.block_wait_sleep if self.block_wait_sleep[1] > 0 else self.joy_ms
                 return dict(mode="tap_wait",
                             actions=[("s", tap, 0.0),
                                      ("w", self._tap_w(tap), self.rng.uniform(400.0, 1200.0))],
-                            sleep_ms=self.rng.uniform(self.joy_ms[0], self.joy_ms[1]))
+                            sleep_ms=self.rng.uniform(ws[0], ws[1]))
             return dict(mode="wait", actions=[],
                         sleep_ms=self.rng.uniform(self.joy_ms[0], self.joy_ms[1]))
         if r < 0.67:

@@ -195,6 +195,10 @@
       0.0
     ],
     "block_always_tap": 0.0,
+    "block_wait_sleep_ms": [
+      0.0,
+      0.0
+    ],
     "max_fails": 3,
     "recover_pause_s": [
       0.0,

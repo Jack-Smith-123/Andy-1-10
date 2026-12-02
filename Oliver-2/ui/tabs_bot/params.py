@@ -115,3 +115,8 @@ def build(parent, app):
     _ttk.Label(parent, style="Dim.TLabel", justify="left", text="После N неудач подряд бот ждёт случайную паузу и НЕ кликает (персонаж не убегает). Длительность 0 = выключено.").pack(anchor="w", padx=8)
     mscale("неудач подряд до паузы", "max_fails", 1, 10, 3, 1, "%.0f")
     mscale_pair("пауза восстановления, с", "recover_pause_s", 0, 60, 0, 0, 5, "%.0f")
+
+    # BLOCK-WAIT-SLEEP v6: сон после сбивающего тапа
+    _ttk.Label(parent, text="СОН БЛОКА (tap_wait)", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="Блок уже сбит первым тапом, долгий сон не нужен. 0 = как раньше (2600-3600 мс). Боевое 300-700 мс, как у tap_pair.").pack(anchor="w", padx=8)
+    mscale_pair("сон после тапа, мс", "block_wait_sleep_ms", 0, 4000, 0, 0, 50, "%.0f")
