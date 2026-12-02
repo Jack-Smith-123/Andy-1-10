@@ -14,7 +14,7 @@ meta = json.load(open("zone.json"))
 cfg = json.load(open("config.json"))
 pos = meta["player_uv"]
 exits = [t["uv"] for t in meta["exits_nav"]]
-p = dict(grid=grid, N=N, rmax=int(cfg.get("zone_rmax", 10)), look=int(cfg["nav"]["look"]),
+p = dict(grid=grid, N=N, rmax=int(cfg.get("zone_rmax", 10)), look=int(cfg["nav"].get("path_len", 8)),
          arrive_cells=int(cfg["nav"]["arrive_cells"]), max_px=float(cfg["nav"]["max_px"]),
          A=cfg["nav"]["A"])
 n = nav.Nav(p)
@@ -27,7 +27,7 @@ print("dry A=None:", r)
 s = 183.0
 Bm = np.array([[99.0, -99.0], [67.0, 67.5]])
 A_real = s * Bm
-n2 = nav.Nav(dict(grid=grid, N=N, rmax=int(cfg.get("zone_rmax", 10)), look=int(cfg["nav"]["look"]),
+n2 = nav.Nav(dict(grid=grid, N=N, rmax=int(cfg.get("zone_rmax", 10)), look=int(cfg["nav"].get("path_len", 8)),
                   arrive_cells=int(cfg["nav"]["arrive_cells"]), max_px=float(cfg["nav"]["max_px"]),
                   A=A_real.tolist()))
 r2 = n2.feed(0, pos, [], exits)
