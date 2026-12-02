@@ -30,8 +30,14 @@ class Human:
         # BLOCK-JITTER v1: 0 = поведение как раньше
         self.block_tap_spread = float(p.get("block_tap_spread", 0.0))
         self.block_pause = tuple(p.get("block_pause_ms", (0.0, 0.0)))
+        # BLOCK-ALWAYS v1: 0 = как раньше
+        self.block_always_tap = float(p.get("block_always_tap", 0.0))
         # HOME-CURSOR v1: 0 = выкл
         self.home_cursor = tuple(p.get("home_cursor_px", (0.0, 0.0)))
+        # HOME-CHAR v1: 0 = выкл, ось S/W
+        self.home_char = tuple(p.get("home_char_ms", (0.0, 0.0)))
+        self.char_w_factor = max(1.0, float(p.get("char_w_factor", 1.125)))
+        self.char_pos = [0.0, 0.0]
         self.debt_ms = 0.0
 
     def cast_hold_ms(self):
@@ -81,6 +87,7 @@ class Human:
     def joy_plan(self):
         d = self._joy_plan_raw()
         d["pause_ms"] = self._pause()
+        d["actions"] = self.char_budget(d["actions"])
         return d
 
     def _joy_plan_raw(self):
@@ -89,6 +96,11 @@ class Human:
         tap = self.rng.uniform(self.joy_tap[0], self.joy_tap[1])
         r = self.rng.random()
         if r < 0.34:
+            if self.block_always_tap > 0:
+                return dict(mode="tap_wait",
+                            actions=[("s", tap, 0.0),
+                                     ("w", self._tap_w(tap), self.rng.uniform(400.0, 1200.0))],
+                            sleep_ms=self.rng.uniform(self.joy_ms[0], self.joy_ms[1]))
             return dict(mode="wait", actions=[],
                         sleep_ms=self.rng.uniform(self.joy_ms[0], self.joy_ms[1]))
         if r < 0.67:
@@ -115,3 +127,32 @@ class Human:
         dx = max(-hx, min(hx, pt[0] - home[0]))
         dy = max(-hy, min(hy, pt[1] - home[1]))
         return (home[0] + dx, home[1] + dy)
+
+    def _char_room(self, key):
+        hy = self.home_char[1]
+        if key == "s":
+            return max(0.0, hy - self.char_pos[1])
+        return max(0.0, (hy + self.char_pos[1]) * self.char_w_factor)
+
+    def char_budget(self, actions):
+        if self.home_char[1] <= 0:
+            return list(actions)
+        out = []
+        for (k, ms, wait_b) in actions:
+            key = str(k).lower()
+            if key not in ("s", "w"):
+                out.append((k, ms, wait_b))
+                continue
+            room = self._char_room(key)
+            if room < 20.0:
+                key = "w" if key == "s" else "s"
+                room = self._char_room(key)
+            if room < 20.0:
+                continue
+            use = min(float(ms), room)
+            if key == "s":
+                self.char_pos[1] += use
+            else:
+                self.char_pos[1] -= use / self.char_w_factor
+            out.append((key, use, wait_b))
+        return out

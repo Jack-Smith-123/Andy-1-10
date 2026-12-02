@@ -1,0 +1,10 @@
+# O2-GITIGNORE v1
+venv/
+Margaret-1/venv/
+__pycache__/
+*.pyc
+*.bak
+*.bak-*
+=
+logs/*
+!logs/regress_*.txt

@@ -88,3 +88,30 @@ def build(parent, app):
         sc.pack(anchor="w", padx=8)
     hscale("полуширина X", 0)
     hscale("полувысота Y", 1)
+
+    # HOME-CHAR v1: дом персонажа в мс ходьбы, ось S/W (0 = выкл)
+    _ttk.Label(parent, text="ДОМ ПЕРСОНАЖА (мс)", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="Половина зоны по оси S/W в мс ходьбы. Тапы WASD не выведут персонажа за неё. 0 = выключено. Ось A/D появится во v2.").pack(anchor="w", padx=8)
+    hm = cy.setdefault("home_char_ms", [0.0, 0.0])
+    def cscale(title, idx):
+        lab = _ttk.Label(parent, style="Dim.TLabel", text="%s: %.0f мс" % (title, float(hm[idx])))
+        lab.pack(anchor="w", padx=8, pady=(4, 0))
+        def on(v):
+            hm[idx] = float(v)
+            lab.configure(text="%s: %.0f мс" % (title, hm[idx]))
+            app.save_soon()
+        sc = _tk.Scale(parent, from_=0, to=600, resolution=10, orient="horizontal", showvalue=False, command=on, length=250)
+        sc.set(float(hm[idx]))
+        sc.pack(anchor="w", padx=8)
+    cscale("полувысота Y (S/W)", 1)
+
+    # BLOCK-ALWAYS v1: обязательный тап после улова
+    _ttk.Label(parent, text="БЛОК: ТАП ВСЕГДА", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="1 = тап WASD после каждой рыбы, блок празднования сбивается всегда (длинная пауза сохраняется). 0 = как раньше: иногда бот просто ждёт и блок остаётся.").pack(anchor="w", padx=8)
+    mscale("тап всегда (0=нет, 1=да)", "block_always_tap", 0.0, 1.0, 0.0, 1.0, "%.0f")
+
+    # RECOVERY-PAUSE v1: пауза после серии неудач
+    _ttk.Label(parent, text="ПАУЗА ПОСЛЕ НЕУДАЧ", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="После N неудач подряд бот ждёт случайную паузу и НЕ кликает (персонаж не убегает). Длительность 0 = выключено.").pack(anchor="w", padx=8)
+    mscale("неудач подряд до паузы", "max_fails", 1, 10, 3, 1, "%.0f")
+    mscale_pair("пауза восстановления, с", "recover_pause_s", 0, 60, 0, 0, 5, "%.0f")

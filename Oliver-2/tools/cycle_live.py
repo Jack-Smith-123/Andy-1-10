@@ -143,6 +143,8 @@ def main():
     dive_win = int(c.get("dive_win", 14))  # DIVE-GATE v15
     dive_ratio = float(c.get("dive_ratio", 0.5))  # DIVE-GATE v15
     max_fails = int(c.get("max_fails", 3))
+    # RECOVERY-PAUSE v1: 0 = выкл
+    recover_s = tuple(c.get("recover_pause_s", (0.0, 0.0)))
 
     cap = Capture()
     mon = cap.open()
@@ -177,6 +179,12 @@ def main():
            hum.cast_hold_min, hum.cast_hold_max))
     # HOME-CURSOR v1
     say("дом курсора: ±%.0f × ±%.0f px (0 = выкл)" % hum.home_cursor)
+    # HOME-CHAR v1
+    say("дом персонажа: ±%.0f × ±%.0f мс (0 = выкл)" % hum.home_char)
+    # BLOCK-ALWAYS v1
+    say("БЛОК: тап всегда %.0f (0 = как раньше)" % hum.block_always_tap)
+    # RECOVERY-PAUSE v1
+    say("пауза после неудач: %.0f-%.0f с, порог %d (0 = выкл)" % (recover_s[0], recover_s[1], max_fails))
     t0 = time.monotonic()
     state = "CAST"
     fails = 0
@@ -201,8 +209,12 @@ def main():
 
     def to_pause(msg):
         nonlocal fails, state, pause_until
-        say("%s — пауза 20-40 с" % msg)
-        pause_until = time.monotonic() + hum.rng.uniform(20.0, 40.0)
+        lo, hi = recover_s
+        if hi <= 0:
+            state = "CAST"
+            return
+        say("%s — пауза %.0f-%.0f с" % (msg, lo, hi))
+        pause_until = time.monotonic() + hum.rng.uniform(lo, hi)
         fails = 0
         state = "PAUSE"
 
@@ -279,7 +291,7 @@ def main():
                 fails += 1
                 say("поплавок не найден за %.0f с (подряд %d)" % (fly_max_s, fails))
                 if fails >= max_fails:
-                    state = "CAST"  # PAUSES-OFF v9
+                    to_pause("поплавок не находится")  # RECOVERY-PAUSE v1
                 else:
                     state = "CAST"
                 time.sleep(0.2)  # PAUSES-OFF v9
@@ -503,7 +515,7 @@ def main():
                     fails += 1
                     say("мини-игра без рыбы (%s), подряд %d" % (result, fails))
                     if fails >= max_fails:
-                        state = "CAST"  # PAUSES-OFF v9
+                        to_pause("серия без рыбы")  # RECOVERY-PAUSE v1
                     else:
                         state = "CAST"
                     time.sleep(0.2)  # PAUSES-OFF v9
