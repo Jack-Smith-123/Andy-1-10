@@ -1,0 +1,67 @@
+"""MARGARET-NAV v2: путь по сетке зоны + клик-ту-мув.
+Контракт: Nav(p).feed(t_ms, pos, reds, exits) -> {click:(dx,dy)|None, state, ...}.
+A = матрица uv->ЭКРАННЫЕ px (2x2), калибруется замкнутым контуром (navcal).
+A нет -> click None, state uncalibrated (безопасный дефолт).
+Чистый модуль: numpy, без X11/Tk/часов.
+"""
+import numpy as np
+from margaret import zone
+class Nav:
+    def __init__(self, p):
+        self.grid = p["grid"]
+        self.N = int(p["N"])
+        self.rmax = int(p.get("rmax", 6))
+        self.look = int(p.get("path_len", 8))
+        self.arrive = int(p.get("arrive_cells", 2))
+        self.max_px = float(p.get("max_px", 0.0))
+        a = p.get("A")
+        self.A = np.array(a, float) if a is not None else None
+    def _uv(self, cell):
+        return [(cell[1] + 0.5) / self.N, (cell[0] + 0.5) / self.N]
+    def feed(self, t_ms, pos, reds, exits):
+        out = dict(click=None, state="no_data", goal=None, wp=None, duv=None, dist=None)
+        if not pos or not exits:
+            return out
+        start = zone.cell_of(pos, self.N)
+        if self.grid[start] < 0:
+            out["state"] = "start_blocked"
+            return out
+        reach = zone.reachable(self.grid, start)
+        best = None
+        for e in exits:
+            goal, dd = zone.snap_goal(reach, zone.cell_of(e, self.N), self.rmax)
+            if goal is None:
+                continue
+            d = float(np.hypot(e[0] - pos[0], e[1] - pos[1]))
+            if best is None or d < best[0]:
+                best = (d, e, goal, dd)
+        if best is None:
+            out["state"] = "no_goal"
+            return out
+        d, e, goal, dd = best
+        out["goal"] = [round(float(t), 4) for t in e]
+        out["snap"] = round(float(dd), 1)
+        path = zone.path(self.grid, start, goal)
+        if not path:
+            out["state"] = "no_path"
+            return out
+        out["dist"] = len(path) - 1
+        if len(path) - 1 <= self.arrive:
+            out["state"] = "arrived"
+            return out
+        wp = path[min(self.look, len(path) - 1)]
+        wuv = self._uv(wp)
+        duv = [wuv[0] - pos[0], wuv[1] - pos[1]]
+        out["wp"] = list(wp)
+        out["duv"] = [round(float(t), 4) for t in duv]
+        if self.A is None:
+            out["state"] = "uncalibrated"
+            return out
+        c = self.A @ np.array(duv, float)
+        if self.max_px > 0:
+            n = float(np.hypot(c[0], c[1]))
+            if n > self.max_px:
+                c = c * (self.max_px / n)
+        out["click"] = (int(round(c[0])), int(round(c[1])))
+        out["state"] = "moving"
+        return out

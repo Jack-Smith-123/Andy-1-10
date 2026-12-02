@@ -41,5 +41,7 @@
    403.33
   ]
  ],
- "big_para": 3.4
+ "big_para": 3.4,
+ "zone_ring_cut": 1,
+ "zone_rmax": 10
 }

@@ -1,6 +1,6 @@
-"""OLIVER-ACT-HUMAN v4 — генератор человеческих таймингов и смещений.
+"""OLIVER-ACT-HUMAN v5 — генератор человеческих таймингов и смещений.
 Чистый модуль: без Tk, без X11, без часов. Случайности через self.rng (seed можно).
-Джиттер: заброс, подсечка, мини-игра; дрейф курсора на простое; радость после
+Джиттер: заброс, подсечка, мини-игра; дрейф курсора на простое; БЛОК после
 улова с WASD в двух вариантах (тап-пара и возврат долгом) против дрейфа персонажа.
 """
 import math
@@ -22,7 +22,8 @@ class Human:
         self.drift_radius = float(p.get("drift_radius_px", 10.0))
         self.still_s = tuple(p.get("still_s", (20.0, 90.0)))
         self.drift_ms = tuple(p.get("drift_ms", (250.0, 700.0)))
-        self.mini_lag = tuple(p.get("mini_lag_ms", (0.0, 60.0)))
+        # v5: мини-лаг 60-180мс (сим 200/200 уловов; гейт |off|<=0.6 и край=0 не тронуты)
+        self.mini_lag = tuple(p.get("mini_lag_ms", (60.0, 180.0)))
         self.mini_safe_off = float(p.get("mini_safe_off", 0.6))
         self.joy_ms = tuple(p.get("joy_ms", (2600.0, 3600.0)))
         self.joy_tap = tuple(p.get("joy_tap_ms", (50.0, 80.0)))
@@ -62,7 +63,7 @@ class Human:
         return self.rng.uniform(self.mini_lag[0], self.mini_lag[1])
 
     def joy_plan(self):
-        """wait = переждать радость; tap_pair = S-сброс + сразу W-компенсация;
+        """wait = переждать БЛОК; tap_pair = S-сброс + сразу W-компенсация;
         debt_wait/debt_return = копим S-долг, гасим одним длинным W."""
         tap = self.rng.uniform(self.joy_tap[0], self.joy_tap[1])
         r = self.rng.random()

@@ -89,7 +89,7 @@ class App(tk.Tk):
         tk.Checkbutton(self.tab_auto, text="Заброс", variable=self.auto_cast, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
         tk.Checkbutton(self.tab_auto, text="Подсечка", variable=self.auto_strike, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
         tk.Checkbutton(self.tab_auto, text="Мини-игра", variable=self.auto_mini, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
-        tk.Checkbutton(self.tab_auto, text="Блок (радость)", variable=self.auto_joy, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
+        tk.Checkbutton(self.tab_auto, text="БЛОК (WASD)", variable=self.auto_joy, command=self.save_auto_cycle, **CBKW()).pack(anchor="w", padx=16, pady=2)
         
         ttk.Label(self.tab_auto, text="Пауза перед стартом:", font=("DejaVu Sans", 10, "bold")).pack(anchor="w", padx=8, pady=(10, 2))  # DELAY-UI v7
         dr = ttk.Frame(self.tab_auto); dr.pack(fill="x", padx=16, pady=2)

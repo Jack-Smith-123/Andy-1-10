@@ -1,4 +1,4 @@
-# MARGARET-ZONEBUILD v3: большая карта -> сетка проходимости+рельеф, BFS-связность, выходы.
+# MARGARET-ZONEBUILD v4: большая карта -> сетка проходимости+рельеф, BFS-связность, выходы.
 import os
 import sys
 import json
@@ -29,6 +29,37 @@ mk = ndimage.binary_dilation(mk, structure=np.ones((3, 3), bool), iterations=2)
 print("marker px", int(mk.sum()))
 cls = zone.classify(h, s, v, inside, mk)
 grid = zone.downsample(cls, u, vv, N)
+RING_CUT = int(cfg.get("zone_ring_cut", 0))
+if RING_CUT:
+    fm = target_hsv(hsv, vmap.DEFAULT_TARGETS["frame"])
+    lb, nn = ndimage.label(fm, structure=np.ones((3, 3), bool))
+    sz = np.bincount(lb.ravel())
+    sz[0] = 0
+    best = None
+    for i in range(1, nn + 1):
+        if sz[i] < 2000:
+            continue
+        yy, xx = np.nonzero(lb == i)
+        ba = (xx.max() - xx.min() + 1) * (yy.max() - yy.min() + 1)
+        if ba > 0.12 * W * H and sz[i] / float(ba) < 0.4:
+            if best is None or ba > best[0]:
+                best = (ba, i)
+    if best is not None:
+        ring = lb == best[1]
+        ci, cj = np.mgrid[0:N, 0:N]
+        cu = (cj + 0.5) / N
+        cv = (ci + 0.5) / N
+        A = np.linalg.inv(M).T
+        rx = top[0] + cu * A[0, 0] + cv * A[1, 0]
+        ry = top[1] + cu * A[0, 1] + cv * A[1, 1]
+        xi = np.clip(np.round(rx).astype(int), 0, W - 1)
+        yi = np.clip(np.round(ry).astype(int), 0, H - 1)
+        onring = ring[yi, xi]
+        n0 = int((grid >= 0).sum())
+        grid[onring] = zone.OUT
+        print("ring cut cells", int(onring.sum()), "walkable", n0, "->", int((grid >= 0).sum()))
+    else:
+        print("ring cut: NO ring candidate")
 counts = {int(k): int((grid == k).sum()) for k in np.unique(grid)}
 print("grid counts:", counts)
 pm = target_hsv(hsv, vmap.DEFAULT_TARGETS["player"])
@@ -55,7 +86,7 @@ print("start cell", start, "class", int(grid[start]) if start else None)
 print("SANITY start walkable:", bool(start and grid[start] >= 0))
 frac = reach.sum() / max(walk.sum(), 1)
 print("walkable", int(walk.sum()), "reachable", int(reach.sum()), "frac %.3f" % frac)
-R = 6
+R = int(cfg.get("zone_rmax", 6))
 enav = []
 for e in ex:
     cell = zone.cell_of(e, N)

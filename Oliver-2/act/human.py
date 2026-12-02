@@ -1,6 +1,6 @@
 """OLIVER-ACT-HUMAN v5 — генератор человеческих таймингов и смещений.
 Чистый модуль: без Tk, без X11, без часов. Случайности через self.rng (seed можно).
-Джиттер: заброс, подсечка, мини-игра; дрейф курсора на простое; радость после
+Джиттер: заброс, подсечка, мини-игра; дрейф курсора на простое; БЛОК после
 улова с WASD в двух вариантах (тап-пара и возврат долгом) против дрейфа персонажа.
 """
 import math
@@ -27,6 +27,9 @@ class Human:
         self.mini_safe_off = float(p.get("mini_safe_off", 0.6))
         self.joy_ms = tuple(p.get("joy_ms", (2600.0, 3600.0)))
         self.joy_tap = tuple(p.get("joy_tap_ms", (50.0, 80.0)))
+        # BLOCK-JITTER v1: 0 = поведение как раньше
+        self.block_tap_spread = float(p.get("block_tap_spread", 0.0))
+        self.block_pause = tuple(p.get("block_pause_ms", (0.0, 0.0)))
         self.debt_ms = 0.0
 
     def cast_hold_ms(self):
@@ -62,8 +65,24 @@ class Human:
             return 0.0
         return self.rng.uniform(self.mini_lag[0], self.mini_lag[1])
 
+    def _tap_w(self, tap):
+        if self.block_tap_spread <= 0:
+            return tap
+        d = self.rng.uniform(-self.block_tap_spread, self.block_tap_spread)
+        return max(20.0, tap * (1.0 + d))
+
+    def _pause(self):
+        if self.block_pause[1] <= 0:
+            return 0.0
+        return self.rng.uniform(self.block_pause[0], self.block_pause[1])
+
     def joy_plan(self):
-        """wait = переждать радость; tap_pair = S-сброс + сразу W-компенсация;
+        d = self._joy_plan_raw()
+        d["pause_ms"] = self._pause()
+        return d
+
+    def _joy_plan_raw(self):
+        """wait = переждать БЛОК; tap_pair = S-сброс + сразу W-компенсация;
         debt_wait/debt_return = копим S-долг, гасим одним длинным W."""
         tap = self.rng.uniform(self.joy_tap[0], self.joy_tap[1])
         r = self.rng.random()
@@ -74,7 +93,7 @@ class Human:
             # JOY-FIX v4: dolg ne stiraem, gasit tolko debt_return
             return dict(mode="tap_pair",
                         actions=[("s", tap, 0.0),
-                                 ("w", tap, self.rng.uniform(400.0, 1200.0))],
+                                 ("w", self._tap_w(tap), self.rng.uniform(400.0, 1200.0))],
                         sleep_ms=self.rng.uniform(300.0, 700.0))
         self.debt_ms += tap
         if self.debt_ms >= 180.0:

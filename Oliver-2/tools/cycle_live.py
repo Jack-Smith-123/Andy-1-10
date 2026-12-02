@@ -1,5 +1,5 @@
 """OLIVER-CYCLE-LIVE v17 — полный цикл: заброс -> ожидание клёва -> подсечка ->
-мини-игра -> радость -> повтор. --dry = только лог (ввод НЕ отправляется),
+мини-игра -> БЛОК -> повтор. --dry = только лог (ввод НЕ отправляется),
 --wet = реальные мышь/клавиатура. Дом = куда навёл курсор перед запуском.
 Запуск: ~/Apps/Andy-8/venv/bin/python tools/cycle_live.py --secs 300 --wet
 """
@@ -489,7 +489,7 @@ def main():
                     fails = 0
                     joy_plan = hum.joy_plan()
                     stat["joys"].append(joy_plan["mode"])
-                    say("ПОЙМАНА! радость=%s" % joy_plan["mode"])
+                    say("ПОЙМАНА! БЛОК=%s" % joy_plan["mode"])
                     state = "JOY"
                 else:
                     stat["mini_fail"] += 1
@@ -507,10 +507,14 @@ def main():
             for (k, ms, wait_b) in joy_plan["actions"]:
                 if wait_b > 0:
                     time.sleep(wait_b / 1000.0)
-                say("радость: тап %s %.0f мс" % (k.upper(), ms))
+                say("БЛОК: тап %s %.0f мс" % (k.upper(), ms))
                 io.key(k, ms)
+                # BLOCK-JITTER v1: пауза после тапа
+                _bp = joy_plan.get("pause_ms", 0.0)
+                if _bp > 0:
+                    time.sleep(_bp / 1000.0)
             time.sleep(joy_plan["sleep_ms"] / 1000.0)
-            say("радость закончена (%s) — забрасываю" % joy_plan["mode"])
+            say("БЛОК прерван (%s) — забрасываю" % joy_plan["mode"])
             state = "CAST"
 
     mm.release()
@@ -519,7 +523,7 @@ def main():
         cap.sct.close()
     except Exception:
         pass
-    say("ИТОГ: забросов %d · подсечек %d · поймано %d · радости %s"
+    say("ИТОГ: забросов %d · подсечек %d · поймано %d · блоки %s"
         % (stat["casts"], stat["strikes"], stat["catches"], stat["joys"]))
     say("сбои: не всплыл %d · не клюёт %d · пропал поплавок %d · мимо подсечки %d · мини без рыбы %d"
         % (stat["fly_fail"], stat["no_bite"], stat["lost_bobber"],

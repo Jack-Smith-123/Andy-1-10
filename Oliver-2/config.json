@@ -186,6 +186,11 @@
     "cast_hold_max_ms": 3000,
     "cast_jitter_px": 8,
     "mini_target_shift": 0.3,
-    "mini_lookahead_ms": 450.0
+    "mini_lookahead_ms": 450.0,
+    "block_tap_spread": 0.0,
+    "block_pause_ms": [
+      0.0,
+      0.0
+    ]
   }
 }

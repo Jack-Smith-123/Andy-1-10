@@ -1,4 +1,4 @@
-"""MARGARET-ZONE v4: модель зоны (большая карта) -> сетка проходимости + рельеф.
+"""MARGARET-ZONE v5: модель зоны (большая карта) -> сетка проходимости + рельеф.
 Классы: -1 obstacle, -2 water, 0 low, 1 high, 2 road/connector, 3 bright, -9 outside.
 Шаг: нельзя obstacle/water; обрыв = полоса obstacle (уже blocked); плавный склон проходим.
 Прыгать с высот нельзя: обрывы режет obstacle-маска [СЛОВ пользователя]. numpy, без X11/Tk.
@@ -24,7 +24,7 @@ def classify(h, s, v, inside, ignore=None):
         cls[inside & ignore] = UNK
     cls[~inside] = OUT
     return cls
-def downsample(cls, u, v, N):
+def downsample(cls, u, v, N, ring=None):
     gx = np.clip((u * N).astype(np.int32), 0, N - 1)
     gy = np.clip((v * N).astype(np.int32), 0, N - 1)
     flat = (gy * N + gx).ravel()
@@ -51,6 +51,9 @@ def downsample(cls, u, v, N):
     if holes.any() and not holes.all():
         idx = ndimage.distance_transform_edt(holes, return_distances=False, return_indices=True)
         grid[holes] = grid[tuple(idx[:, holes])]
+    if ring is not None:
+        c_ring = cnt(ring)
+        grid[c_ring > 0.50 * np.maximum(tot, 1)] = OUT
     return grid
 def step_ok(a, b):
     return a >= 0 and b >= 0
