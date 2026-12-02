@@ -1,0 +1,45 @@
+"""Вкладка БОТ: замороженные параметры, только чтение."""
+from tkinter import ttk
+
+TITLE = "БОТ"
+
+
+def build(parent, app):
+    cfg = app.ctx.cfg
+    ttk.Label(parent, text="ДЕТЕКТОР И ТРИГГЕР — ЗАМОРОЖЕНЫ",
+              style="Head.TLabel").pack(anchor="w", padx=8, pady=(8, 2))
+    ttk.Label(parent, text="замер group1: 0 ложных на 330 кадрах покоя, 4/4 клёва,\n"
+              "медиана 176 мс, худшая 179 мс. Менять — только через новые замеры в Andy.",
+              style="Dim.TLabel", justify="left").pack(anchor="w", padx=8)
+    d, t = cfg["detector"], cfg["trigger"]
+    rows = [("min_total", d["min_total"]), ("min_blob", d["min_blob"]),
+            ("need_run (K)", t["need_run"]), ("min_shift (D)", t["min_shift"]),
+            ("min_n (гейт якоря)", t["min_n"]), ("rearm_ms (взвод)", t.get("rearm_ms", 1200)),
+            ("ref (база by)", t["ref"])]
+    f = ttk.Frame(parent)
+    f.pack(fill="x", padx=8, pady=6)
+    for i, (name, val) in enumerate(rows):
+        ttk.Label(f, text=name).grid(row=i, column=0, sticky="w", pady=1)
+        ttk.Label(f, text=str(val), style="Head.TLabel").grid(
+            row=i, column=1, sticky="e", padx=(16, 0))
+    ttk.Label(parent, text="гейт min_n=0 — замер: нырок сжимает якорь до n=6..7,\n"
+              "гейт 10+ ломает клёв (709..826 мс). Редактирование появится с act/.",
+              style="Dim.TLabel", justify="left").pack(anchor="w", padx=8, pady=(4, 8))
+    # MINI-TUNING v1: цель мини-игры (RIGHT-BAND)
+    import tkinter as _tk
+    from tkinter import ttk as _ttk
+    _ttk.Label(parent, text="МИНИ-ИГРА: ЦЕЛЬ И УПРЕЖДЕНИЕ", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="Сдвиг цели вправо: 0 — как раньше, 0.30 — держим поплавок правее середины. Упреждение — насколько вперёд смотрит контроллер.").pack(anchor="w", padx=8)
+    cy = cfg.setdefault("cycle", {})
+    def mscale(title, key, lo, hi, default, step, fmt):
+        lab = _ttk.Label(parent, style="Dim.TLabel", text=("%s: " + fmt) % (title, float(cy.get(key, default))))
+        lab.pack(anchor="w", padx=8, pady=(4, 0))
+        def on(v):
+            cy[key] = round(float(v), 3)
+            lab.configure(text=("%s: " + fmt) % (title, cy[key]))
+            app.save_soon()
+        sc = _tk.Scale(parent, from_=lo, to=hi, resolution=step, orient="horizontal", showvalue=False, command=on, length=250)
+        sc.set(float(cy.get(key, default)))
+        sc.pack(anchor="w", padx=8)
+    mscale("сдвиг цели", "mini_target_shift", 0.0, 0.60, 0.0, 0.05, "%.2f")
+    mscale("упреждение, мс", "mini_lookahead_ms", 60, 800, 120, 10, "%.0f")

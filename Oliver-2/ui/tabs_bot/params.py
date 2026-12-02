@@ -43,3 +43,48 @@ def build(parent, app):
         sc.pack(anchor="w", padx=8)
     mscale("сдвиг цели", "mini_target_shift", 0.0, 0.60, 0.0, 0.05, "%.2f")
     mscale("упреждение, мс", "mini_lookahead_ms", 60, 800, 120, 10, "%.0f")
+
+    # BLOCK-SLIDERS v1: пауза после тапа WASD + разброс тапа W
+    _ttk.Label(parent, text="БЛОК: ЗАДЕРЖКИ", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="Пауза после каждого тапа WASD (чистое время, персонаж не смещается). Разброс W — независимая длина компенсирующего тапа (включать после дома персонажа).").pack(anchor="w", padx=8)
+    def mscale_pair(title, key, lo, hi, default_lo, default_hi, step, fmt):
+        cur = cy.get(key, [default_lo, default_hi])
+        lab = _ttk.Label(parent, style="Dim.TLabel", text=("%s: " + fmt + ".." + fmt) % (title, float(cur[0]), float(cur[1])))
+        lab.pack(anchor="w", padx=8, pady=(4, 0))
+        def on_lo(v):
+            c = cy.get(key, [default_lo, default_hi])
+            c[0] = min(float(v), c[1])
+            cy[key] = c
+            lab.configure(text=("%s: " + fmt + ".." + fmt) % (title, c[0], c[1]))
+            app.save_soon()
+        def on_hi(v):
+            c = cy.get(key, [default_lo, default_hi])
+            c[1] = max(float(v), c[0])
+            cy[key] = c
+            lab.configure(text=("%s: " + fmt + ".." + fmt) % (title, c[0], c[1]))
+            app.save_soon()
+        sc_lo = _tk.Scale(parent, from_=lo, to=hi, resolution=step, orient="horizontal", showvalue=False, command=on_lo, length=250)
+        sc_lo.set(float(cur[0]))
+        sc_lo.pack(anchor="w", padx=8)
+        sc_hi = _tk.Scale(parent, from_=lo, to=hi, resolution=step, orient="horizontal", showvalue=False, command=on_hi, length=250)
+        sc_hi.set(float(cur[1]))
+        sc_hi.pack(anchor="w", padx=8)
+    mscale_pair("пауза после тапа, мс", "block_pause_ms", 0, 400, 0, 0, 10, "%.0f")
+    mscale("разброс тапа W, доля", "block_tap_spread", 0.0, 0.50, 0.0, 0.05, "%.2f")
+
+    # HOME-CURSOR v1: прямоугольник дома курсора, px (0 = выкл)
+    _ttk.Label(parent, text="ДОМ КУРСОРА (px)", style="Head.TLabel").pack(anchor="w", padx=8, pady=(10, 2))
+    _ttk.Label(parent, style="Dim.TLabel", justify="left", text="Половина ширины и высоты зоны вокруг курсора при старте. Джиттер заброса за неё не выйдет. 0 = выключено (как раньше).").pack(anchor="w", padx=8)
+    hc = cy.setdefault("home_cursor_px", [0.0, 0.0])
+    def hscale(title, idx):
+        lab = _ttk.Label(parent, style="Dim.TLabel", text="%s: %.0f px" % (title, float(hc[idx])))
+        lab.pack(anchor="w", padx=8, pady=(4, 0))
+        def on(v):
+            hc[idx] = float(v)
+            lab.configure(text="%s: %.0f px" % (title, hc[idx]))
+            app.save_soon()
+        sc = _tk.Scale(parent, from_=0, to=200, resolution=5, orient="horizontal", showvalue=False, command=on, length=250)
+        sc.set(float(hc[idx]))
+        sc.pack(anchor="w", padx=8)
+    hscale("полуширина X", 0)
+    hscale("полувысота Y", 1)

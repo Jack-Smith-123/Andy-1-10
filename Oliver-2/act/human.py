@@ -30,6 +30,8 @@ class Human:
         # BLOCK-JITTER v1: 0 = поведение как раньше
         self.block_tap_spread = float(p.get("block_tap_spread", 0.0))
         self.block_pause = tuple(p.get("block_pause_ms", (0.0, 0.0)))
+        # HOME-CURSOR v1: 0 = выкл
+        self.home_cursor = tuple(p.get("home_cursor_px", (0.0, 0.0)))
         self.debt_ms = 0.0
 
     def cast_hold_ms(self):
@@ -41,7 +43,7 @@ class Human:
         return (base[0] + r * math.cos(a), base[1] + r * math.sin(a))
 
     def cast_point(self, home):
-        return self.jitter_point(home, self.cast_jitter_px)
+        return self.home_clamp(self.jitter_point(home, self.cast_jitter_px), home)
 
     def strike_delay_ms(self):
         if self.rng.random() < self.strike_slow_p:
@@ -105,3 +107,11 @@ class Human:
                         sleep_ms=self.rng.uniform(400.0, 900.0))
         return dict(mode="debt_wait", actions=[("s", tap, 0.0)],
                     sleep_ms=self.rng.uniform(400.0, 900.0))
+
+    def home_clamp(self, pt, home):
+        hx, hy = self.home_cursor
+        if hx <= 0 or hy <= 0:
+            return pt
+        dx = max(-hx, min(hx, pt[0] - home[0]))
+        dy = max(-hy, min(hy, pt[1] - home[1]))
+        return (home[0] + dx, home[1] + dy)

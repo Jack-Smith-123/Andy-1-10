@@ -189,8 +189,12 @@
     "mini_lookahead_ms": 450.0,
     "block_tap_spread": 0.0,
     "block_pause_ms": [
-      0.0,
-      0.0
+      60.0,
+      220.0
+    ],
+    "home_cursor_px": [
+      12.0,
+      8.0
     ]
   }
 }

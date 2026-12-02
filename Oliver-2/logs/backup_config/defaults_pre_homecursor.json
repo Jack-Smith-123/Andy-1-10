@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "app": {
+    "theme": "oliver",
+    "font": 11,
+    "topmost": false
+  },
+  "windows": {
+    "main": "390x520+0+0",
+    "settings": "470x540+488+151",
+    "logs": "640x420+430+60",
+    "preview": "412x381+0+459"
+  },
+  "paths": {
+    "andy_shots": "/home/jack/Apps/Andy-8/shots",
+    "replay_group": "group1"
+  },
+  "screen": {
+    "source": "window",
+    "use_region": true,
+    "x": 457,
+    "y": 100,
+    "w": 200,
+    "h": 160,
+    "fps": 12,
+    "mon": [
+      1440,
+      900
+    ]
+  },
+  "preview": {
+    "zoom": 2,
+    "detail": true,
+    "show_ray": true,
+    "ray_color": "#ffd24a",
+    "zone_color": "#8fc9a9",
+    "fit_w": 640,
+    "zoom_max": 6,
+    "active_color": "#ff8c1a",
+    "pv_refresh_ms": 350,
+    "show_cast": true,
+    "cast_color": "#ff5ce1",
+    "cursor_color": "#4fc3f7",
+    "mini_color": "#7ee787",
+    "cast_box_color": "#ff4040",
+    "mini_roi": {
+      "x0": 0.25,
+      "y0": 0.3,
+      "x1": 0.75,
+      "y1": 0.7
+    },
+    "det_box": "#c96a4a",
+    "det_roi": "#5aa0d6",
+    "det_cross": "#d9b26a"
+  },
+  "guard": {
+    "resolution": true,
+    "overlap": true
+  },
+  "ray": {
+    "on": true,
+    "center": "window",
+    "cx": 640,
+    "cy": 400,
+    "d0": 110,
+    "d1": 459,
+    "width": 90,
+    "give_ms": 1200
+  },
+  "hotkeys": {
+    "on": true,
+    "run": "F1",
+    "mode": "F2",
+    "panic": "shift+F4",
+    "auto": "F3"
+  },
+  "focus": {
+    "fps_scan": 8,
+    "fps_track": 30,
+    "fps_mini": 30,
+    "track_size": 96,
+    "lost_ms": 500,
+    "mini_gone_ms": 700,
+    "mini_pad": 30
+  },
+  "act": {
+    "enabled": true,
+    "dry_run": false,
+    "limit": 999,
+    "panic_key": "shift+F4",
+    "move_ms": [
+      80,
+      150
+    ],
+    "pause_ms": [
+      120,
+      250
+    ],
+    "click_dy": 3,
+    "focus_match": "albion",
+    "mouse_idle_ms": 0,
+    "anchor_max_age_ms": 250,
+    "verify_window_ms": 4000,
+    "verify_every_ms": 150,
+    "verify": {
+      "min_row": 40,
+      "min_h": 4,
+      "min_w": 60,
+      "max_w": 400,
+      "max_h": 60
+    }
+  },
+  "detector": {
+    "engine": "legacy",
+    "red": 40,
+    "thick": 6,
+    "bright": 110,
+    "neutral": 8,
+    "rw": 8,
+    "up": 2,
+    "down": 12,
+    "min_total": 2,
+    "min_blob": 0
+  },
+  "trigger": {
+    "need_run": 3,
+    "need_ms": 140,
+    "min_shift": 0,
+    "ref": 8,
+    "rearm_calm": 4,
+    "rearm_ms": 1200,
+    "min_n": 0
+  },
+  "scan": {
+    "max_n": 80,
+    "min_n": 4,
+    "exclude": {
+      "top": 0.05,
+      "bottom": 0.9,
+      "hp_x": 0.22,
+      "hp_y": 0.88
+    }
+  },
+  "cast": {
+    "roi_y0": 0.689,
+    "roi_y1": 0.75,
+    "roi_x0": 0.389,
+    "roi_x1": 0.601,
+    "min_row": 8,
+    "min_h": 4,
+    "max_h": 30,
+    "min_w": 6,
+    "gone_ms": 1200,
+    "hunt_ms": 8000,
+    "red": 25,
+    "gray_neutral": 40,
+    "gray_min": 60,
+    "gray_max": 255,
+    "max_w": 260,
+    "min_red_px": 20,
+    "min_gray_px": 20,
+    "min_run": 6,
+    "cast_max_ms": 6000,
+    "red_min": 110,
+    "min_density": 0.5,
+    "use_mouse": true,
+    "hold_ms": 150,
+    "bar_ttl_ms": 600,
+    "release_ms": 120
+  },
+  "mini": {
+    "dry_run": true
+  },
+  "auto_cycle": {
+    "enabled": true
+  },
+  "cycle": {
+    "probe_zw_min": 120,
+    "probe_zw_max": 200,
+    "dive_win": 14,
+    "dive_ratio": 0.5,
+    "mini_target_shift": 0.3,
+    "mini_lookahead_ms": 450,
+    "block_tap_spread": 0.0,
+    "block_pause_ms": [
+      0.0,
+      0.0
+    ]
+  }
+}

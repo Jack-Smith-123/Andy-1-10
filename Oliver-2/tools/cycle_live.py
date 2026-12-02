@@ -109,6 +109,8 @@ def main():
     wet = "--wet" in argv
     cfg = config.load()
     c = dict(cfg.get("cycle") or {})
+    # BLOCK-WIRE v1: галочка БЛОК из GUI, дефолт True
+    joy_on = bool((cfg.get("auto_cycle") or {}).get("joy", True))
     if arg(argv, "--hold-min") is not None:
         c["cast_hold_min_ms"] = float(arg(argv, "--hold-min"))
     if arg(argv, "--hold-max") is not None:
@@ -173,6 +175,8 @@ def main():
     say("цикл-живой v17 · %s · %.0f с · дом (%d,%d) · заброс %.0f-%.0f мс"
         % ("WET" if wet else "DRY", secs, home[0], home[1],
            hum.cast_hold_min, hum.cast_hold_max))
+    # HOME-CURSOR v1
+    say("дом курсора: ±%.0f × ±%.0f px (0 = выкл)" % hum.home_cursor)
     t0 = time.monotonic()
     state = "CAST"
     fails = 0
@@ -487,7 +491,10 @@ def main():
                 if result == "catch":
                     stat["catches"] += 1
                     fails = 0
-                    joy_plan = hum.joy_plan()
+                    if joy_on:
+                        joy_plan = hum.joy_plan()
+                    else:
+                        joy_plan = dict(mode="off", actions=[], pause_ms=0.0, sleep_ms=hum.rng.uniform(*hum.joy_ms))
                     stat["joys"].append(joy_plan["mode"])
                     say("ПОЙМАНА! БЛОК=%s" % joy_plan["mode"])
                     state = "JOY"
