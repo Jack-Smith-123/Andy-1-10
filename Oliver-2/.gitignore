@@ -8,3 +8,5 @@ __pycache__/
 =
 logs/*
 !logs/regress_*.txt
+
+sounds/

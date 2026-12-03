@@ -103,10 +103,67 @@ def say(msg):
     print("  %6.1fs %s" % (time.monotonic() - T0, msg), flush=True)
 
 
+# AUDIO-WIRE v1
+_AUD = dict(on=False, rec=None, fh=None, wav=None, ev=None, done=False, t0=None)
+_SAY_BASE = say
+
+
+def _aud_say(msg):
+    _SAY_BASE(msg)
+    fh = _AUD["fh"]
+    if fh is None:
+        return
+    import json as _aj
+    try:
+        print(_aj.dumps(dict(t=round((time.monotonic() - T0) * 1000.0, 1), msg=msg)), file=fh, flush=True)
+    except Exception:
+        pass
+
+
+def _aud_finish():
+    if _AUD["done"]:
+        return
+    _AUD["done"] = True
+    rec = _AUD["rec"]
+    info = None
+    if rec is not None:
+        try:
+            info = rec.stop()
+        except Exception:
+            info = None
+    n = 0
+    dur = 0.0
+    if info is not None:
+        n = len(info["raw"])
+        dur = info["dur"]
+        if n:
+            try:
+                from app.audiorec import save_wav as _sw
+                _sw(_AUD["wav"], info)
+            except Exception:
+                pass
+    fh = _AUD["fh"]
+    if fh is not None:
+        try:
+            import json as _aj
+            _m = "AUDIO-FINISH %.3f s %d B" % (dur, n)
+            print(_aj.dumps(dict(t=round((time.monotonic() - T0) * 1000.0, 1), msg=_m)), file=fh, flush=True)
+            fh.close()
+        except Exception:
+            pass
+        _AUD["fh"] = None
+    _SAY_BASE("AUDIO-WIRE: записано %.2f с · %d байт · %s" % (dur, n, _AUD["wav"]))
+
+
+say = _aud_say
+
+
 def main():
     argv = sys.argv[1:]
     secs = float(arg(argv, "--secs", "300"))
     wet = "--wet" in argv
+    # AUDIO-WIRE v1: --audio = звук + события (по умолчанию ВЫКЛ)
+    _AUD["on"] = "--audio" in argv
     cfg = config.load()
     c = dict(cfg.get("cycle") or {})
     # BLOCK-WIRE v1: галочка БЛОК из GUI, дефолт True
@@ -185,9 +242,33 @@ def main():
     say("БЛОК: тап всегда %.0f (0 = как раньше)" % hum.block_always_tap)
     # BLOCK-WAIT-SLEEP v6
     say("БЛОК: сон tap_wait %.0f-%.0f мс (0 = как раньше)" % hum.block_wait_sleep)
+    # BLOCK-SPREAD-BANNER v1
+    say("БЛОК: разброс W %.2f (0 = выкл)" % hum.block_tap_spread)
     # RECOVERY-PAUSE v1
     say("пауза после неудач: %.0f-%.0f с, порог %d (0 = выкл)" % (recover_s[0], recover_s[1], max_fails))
     t0 = time.monotonic()
+    # AUDIO-WIRE v1: старт записи до цикла; шкала событий = T0 (как у say)
+    if _AUD["on"]:
+        import atexit as _ax
+        import os as _ao
+        from app.audiorec import AudioRec as _AR
+        _ar = getattr(config, "ROOT", None)
+        assert _ar, "AUDIO-WIRE: config.ROOT ne opredelyon"
+        _ad = _ao.path.join(_ar, "logs", "audio")
+        _ao.makedirs(_ad, exist_ok=True)
+        _ast = time.strftime("%Y%m%d_%H%M%S")
+        _AUD["wav"] = _ao.path.join(_ad, _ast + ".wav")
+        _AUD["ev"] = _ao.path.join(_ad, _ast + ".events.jsonl")
+        _am = arg(argv, "--audio-device", "alsa_output.pci-0000_02_02.0.analog-stereo.monitor")
+        _AUD["rec"] = _AR({"audio": dict(rate=48000, channels=1, device=_am)}, log=lambda *a, **k: None)
+        _AUD["fh"] = open(_AUD["ev"], "w", encoding="utf-8")
+        _ax.register(_aud_finish)
+        _AUD["t0"] = time.monotonic()
+        _aok = _AUD["rec"].start()
+        say("AUDIO-WIRE v1: звук %s · mono 48000 · %s" % ("ВКЛ" if _aok else "НЕ ЗАПУСТИЛСЯ", _am))
+        say("AUDIO-log: %s" % _AUD["ev"])
+        say("AUDIO-scale: цикл t0 %+.1f мс · parec %+.1f мс (от T0)" % ((t0 - T0) * 1000.0, (_AUD["t0"] - T0) * 1000.0))
+        assert _aok, "AUDIO-WIRE: parec ne zapustilsya"
     state = "CAST"
     fails = 0
     stat = dict(casts=0, catches=0, strikes=0, fly_fail=0, no_bite=0,
@@ -550,6 +631,9 @@ def main():
         % (stat["fly_fail"], stat["no_bite"], stat["lost_bobber"],
            stat["miss_strike"], stat["mini_fail"]))
     print("кнопка отпущена, выход")
+    # AUDIO-WIRE v1: закрыть запись на нормальном выходе (atexit — страховка)
+    if _AUD["on"]:
+        _aud_finish()
 
 
 if __name__ == "__main__":
