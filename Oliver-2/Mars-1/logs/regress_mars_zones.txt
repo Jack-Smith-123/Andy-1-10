@@ -1,0 +1,5 @@
+shots/game_red_zones.png {"red_zones_present": true, "blue_zones_present": false, "red_frac": 0.0121, "blue_frac": 0.0057}
+shots/game_blue_zones.png {"red_zones_present": false, "blue_zones_present": true, "red_frac": 0.0, "blue_frac": 0.0339}
+shots/game_no_zones.png {"red_zones_present": false, "blue_zones_present": false, "red_frac": 0.0, "blue_frac": 0.0048}
+shots/game_cooldown.png {"red_zones_present": true, "blue_zones_present": false, "red_frac": 0.0015, "blue_frac": 0.0122}
+shots/game_buffs.png {"red_zones_present": true, "blue_zones_present": true, "red_frac": 0.0032, "blue_frac": 0.032}
