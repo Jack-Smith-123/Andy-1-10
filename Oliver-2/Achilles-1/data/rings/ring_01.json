@@ -1,0 +1,7 @@
+{
+  "image_w": 1024,
+  "image_h": 768,
+  "reviewed": true,
+  "negative": true,
+  "rois": {}
+}
