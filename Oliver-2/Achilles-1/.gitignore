@@ -1,0 +1,21 @@
+# бэкапы патчей (локально для rollback, в git не нужны)
+*.pre_*
+*.pre_*/
+
+# архивы
+*.tgz
+*.tar.gz
+
+# python
+__pycache__/
+*.pyc
+
+# отладочные кропы (локально для глаз, в git не нужны)
+shots/big_*.png
+shots/dbg_*.png
+shots/cc_*.png
+shots/rc_*.png
+shots/rd_*.png
+
+# venv
+venv/
