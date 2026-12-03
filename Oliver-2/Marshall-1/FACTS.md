@@ -1,0 +1,110 @@
+# FACTS [MH] — журнал разведки (только сверенное)
+
+2026-12-03. Источник: вывод терминала, не память.
+
+## Разведка-1
+- Marshall-1/ отсутствовал (создан сегодня); ~/Apps/MH-upload нет.
+- Имена старые: Margaret-1/margaret, Mars-1/mars. Odysseus-1/Achilles-1 нет.
+- app/navloop.py, app/combatloop.py нет -> день X не начат.
+- Margaret-1/act есть, Mars-1/act нет -> единый исполнитель у Margaret.
+- tools/cycle_live.py: маркер OLIVER-CYCLE-LIVE v17.
+
+## Разведка-2
+- argparse нет: флаги вручную через arg(argv,...) (:23).
+- Флаги (полный инвентарь): --secs(300) --wet --audio --human
+  --hold-min --hold-max --audio-device. --dry НЕТ -> dry по умолчанию.
+- margaret: bump geom map nav pix wasd zone; классы Nav, WASDController, BumpMem.
+- mars: cast policy probe state zones; классов НЕТ.
+- Сигнатуры: map.read(im, p=None, shore=False);
+  Nav.feed(self, t_ms, pos, reds, exits);
+  read_castbar(im); read_zones(im); read_state(im, rois).
+
+## Разведка-3
+- map.read: im — PIL (im.convert("RGB")). Ветки return None есть.
+  Успешный return обрезан на :66 — НЕ СВЕРЕН.
+- Nav.__init__(p): обязательные p["grid"], p["N"];
+  опциональные rmax, path_len, arrive_cells, max_px, A.
+- Nav.feed: базовый out = {click, state, goal, wp, duv, dist};
+  ниже добавляется "snap" -> НАБОР КЛЮЧЕЙ НЕПОСТОЯНЕН.
+  Состояния видимые: no_data, start_blocked, no_goal, no_path (хвост обрезан :104).
+- mars/policy.py: decide(state, zones) :12; selftest() :23 (свой тест уже есть).
+- read_state: ключи combat, damage, enemy, hp_player, hp_player_pct,
+  hp_critical_30/20/10, hp_over, skills_ready (обрезано :56 — НЕ СВЕРЕН хвост).
+  rois обязательные: combat_ring, enemy_frame, hp_player, hp_over;
+  опциональные: enemy_hp + ключи SKILLS.
+- __init__.py: margaret — только docstring; mars — пустой. Импорт безопасен.
+- shots/ есть у обоих; полные кадры для combat не подтверждены.
+
+## Открытые вопросы
+- Где rois для read_state (Mars-1/data? tools?).
+- Откуда grid/N для Nav(p) (Margaret-1/config.json?).
+- Хвосты map.read / Nav.feed / read_state.
+- Хвост паспорта §28.5-§29.
+
+## Разведка-4
+- state.py: MARS-STATE v3; статус-кружки status_enemy/status_player; пороги заморожены 03.12.
+- im у боя — PIL (from PIL import Image); numpy тоже импортирован.
+- rois: Mars-1/data/rois_mars.json; канон загрузки (replay_policy): json.load(...)["rois"].
+- Margaret config.json: "grid" и "N" ОТСУТСТВУЮТ (grep пуст) -> источник p другой.
+- shots: Margaret 27, Mars 75.
+
+## Разведка-5
+- Моя ошибка: tail -1 -q -> invalid context; контроль хвостов перенесён на tail -n 1.
+- Mars tools полный: class_stat, label_rings(+.pre_v2..v4), replay_cast, replay_policy,
+  replay_state, replay_zones, shot_watch. tools/mars_state.py НЕТ, хотя docstring
+  state.py ссылается на него -> расхождение объявлено/факт (чужой файл не правлю).
+- replay_policy.py = готовый гейт кадр->state+zones->policy (MARS-REPLAY-POLICY v1).
+  EXPECTED: 8 кадров shots/game_*.png -> idle/fight/retreat. Харнесс переиспользует, не дублирует.
+- read_state хвост сверен: условные ключи hp_enemy (enemy и enemy_hp in rois),
+  status_enemy_present/status_player_present (если roi есть) -> набор ключей непостоянен.
+  state.selftest() есть в модуле.
+- zone.json: "N": 256 (:2); "grid" в zone.json нет.
+- Nav строят: mapbench.py:177 (grid,N,rmax,path_len,arrive_cells,max_px,A),
+  navtest.py:20/30, gate_nav_config.py (mk). navtest.py:30 передаёт look=,
+  а Nav.__init__ читает path_len -> ключ игнорируется (default 8). Кандидат в расхождения.
+- Открыто: извлечение verdict в replay_policy, сборка p в navtest, return map.read.
+
+## Разведка-6 + поправки
+- Целостность скелета подтверждена: tail -n 1 совпал с исходником (3/3).
+- ПОПРАВКА (моя, разведка-4): im у боя НЕ PIL. Канон replay_policy:
+  im = np.array(Image.open(...).convert("RGB")) -> numpy uint8.
+  map.read (Margaret) ждёт PIL (im.convert). РАЗНЫЕ конвенции входа у модулей.
+- replay_policy: decide(st, zn) -> потребляемые ключи dec["action"], dec["reason"].
+  __main__ guard :46 -> импорт EXPECTED безопасен, переиспользую.
+- navtest.py БЕЗ __main__ guard -> не импортирую (выполнится при импорте), рецепт копирую.
+- grid/N найдены: Margaret-1/shots/zone.npz (d["grid"], d["N"]).
+  pos = zone.json["player_uv"]; exits = [t["uv"] for t in zone.json["exits_nav"]].
+  cfg: zone_rmax, nav.path_len / arrive_cells / max_px / A.
+- map.read успех-литерал: base = para, corners, player, exits, reds, shore, water.
+  player = None | dict(x,y,n,uv); exits = [[u,v],...]. Хвост после :96 не сверен.
+- Подтверждено: navtest.py:30 look= vs Nav path_len -> effective look = 8 (default).
+  Чужой файл не правлю; харнесс замеряет оба варианта.
+- mh_common.py сверен: 42 строки; FACTS был 65; хвосты целы.
+
+## Прогон харнесса (задачи 1-2)
+- Среды: M1/MS numpy 2.5.5, PIL 13.0.0 идентичны; bot-venv без numpy (ошибка запуска исправлена).
+- NAV: ctor 1.738 ms; feed 24.526 ms state=moving; 7/7 ключей, snap present, missing=[].
+  no_data ветка ok. map.read None-ветка ok (4.321 ms). big_full.png success 193.116 ms,
+  7/7 ключей, exits=6, player=None -> покрытие player дыра.
+- look: cfg path_len=3; effective_with_look=8; effective_with_path_len=3 -> баг вызова с эффектом.
+- COMBAT: 8/8 verdicts == канон REPLAY OK. im 1024x768x3 uint8.
+  zones: blue_frac, blue_zones_present, red_frac, red_zones_present (кадр 0).
+  state base ok везде; условные по правилам; decide extra = hp стабильно 8/8.
+- Бюджет: map.read 193 ms hotspot nav; read_zones ~28.6 ms/кадр hotspot combat (~97%).
+  Замер одиночный; критерий против бюджета цикла заблокирован (бюджет не объявлен).
+- Таблица: Marshall-1/ARBITER_TABLE.md.
+
+## Разведка-7 (поиск хвоста паспорта)
+- ~/Apps без venv: passport/prompt28 -> пусто. ~/*.md, ~/Downloads/*.md -> только /home/jack/README.md.
+- /mnt/c/Users depth3 -> пусто (ошибки подавлены, вывод неполный).
+- CDN-ссылки из экспорта -> 403 Forbidden (denied by Referer ACL).
+- Экспорт содержит только 3 первых хода: хвоста §28.5-§29 в нём НЕТ.
+- ИТОГ: задача 3 заблокирована ИСТОЧНИКОМ. Нужен текст §28.5 от Джека.
+
+## Арбитр v1 (задача 3)
+- Создан Marshall-1/arbiter/: __init__.py, decide.py, test_decide.py.
+- decide(nav, combat, fishing, t_ms) -> {owner, action, reason, t_ms}.
+- Приоритеты по prompt28 §8: castbar/danger > hp<20 > бой > mini > rod_banned > nav > рыбалка.
+- Тест на выдуманных входах: 8/8 ok, fails=[].
+- Исполнитель один на тик (паспорт §28.6): O2 act/mouse, OD act/click+keys. Третий не писать.
+- Открыто: имена ключей входа (mini_active, rod_banned) — контракт Оливера §28.7 ещё не определён.
