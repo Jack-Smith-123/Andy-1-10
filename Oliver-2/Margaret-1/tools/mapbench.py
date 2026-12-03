@@ -1,4 +1,4 @@
-# MARGARET-MAPBENCH v2 HUD
+# MARGARET-MAPBENCH v6 KEYS
 """SUHOJ bench s OKNOM PREVYU. BOT NE KLIKAET i ne zhmyot klavish.
 Bolshaya ZHYOLTAYA TOCHKA = zona klika. Hodit polzovatel.
 PREVYU STROGO VNE OKNA IGRY: inache zahvat vidit sam sebya.
@@ -19,8 +19,16 @@ sys.path.insert(0, R)
 sys.path.insert(0, os.path.join(R, "tools"))
 from live import win
 from margaret import map as vmap, nav, zone, geom
+from act.click import Clicker
+from act.keys import Keys
 SECS = 180
 HZ = 12
+CLICK_FLAG = "--click" in sys.argv
+KEYS_FLAG = "--keys" in sys.argv
+CLICK_MS = 2500
+CLICK_HOLD = 60
+CLICK_BOX = (64, 64, 880, 640)
+CLICK_ST = {"c": None, "last": -1e9, "n": 0, "ref": {}}
 for i, a in enumerate(sys.argv):
     if a == "--secs" and i + 1 < len(sys.argv):
         SECS = int(sys.argv[i + 1])
@@ -74,6 +82,30 @@ CX = GX + WW / 2.0
 CY = GY + WH / 2.0
 MX = roi[0] * WW - WW / 2.0
 MY = roi[1] * WH - WH / 2.0
+POLY = [(float(c[0]) + bx0, float(c[1]) + by0) for c in cfg["map_corners"]]
+def polcross(px, py):
+    out = []
+    n = len(POLY)
+    for i in range(n):
+        ax, ay = POLY[i]
+        bx, by = POLY[(i + 1) % n]
+        out.append((bx - ax) * (py - ay) - (by - ay) * (px - ax))
+    return out
+def inpoly(px, py):
+    cr = polcross(px, py)
+    return all(v >= 0.0 for v in cr) or all(v <= 0.0 for v in cr)
+def polclear(px, py):
+    best = 1e9
+    n = len(POLY)
+    for i in range(n):
+        ax, ay = POLY[i]
+        bx, by = POLY[(i + 1) % n]
+        ex, ey = bx - ax, by - ay
+        L2 = ex * ex + ey * ey
+        t = 0.0 if L2 <= 0 else max(0.0, min(1.0, ((px - ax) * ex + (py - ay) * ey) / L2))
+        qx, qy = ax + t * ex, ay + t * ey
+        best = min(best, math.hypot(px - qx, py - qy))
+    return best
 if GX < 0 or GY < 0 or GX + WW > SW or GY + WH > SH:
     sys.exit("WINDOW OUT OF SCREEN - zapusti tools/winfit.py")
 strips = [(0, 0, GX, SH), (GX + WW, 0, SW - GX - WW, SH), (0, GY + WH, SW, SH - GY - WH), (0, 0, SW, GY)]
@@ -81,8 +113,8 @@ strips = [s for s in strips if s[2] >= 300 and s[3] >= 620]
 if not strips:
     sys.exit("NET MESTA VNE IGRY - sdvin okno igry vpravo (tools/winfit.py)")
 STP = max(strips, key=lambda s: s[2] * s[3])
-HUDW = min(400, STP[2] - 12)
-HUDX = STP[0] + (STP[2] - HUDW) // 2
+HUDW = min(370, STP[2] - 44)
+HUDX = STP[0] + 8
 HUDY = STP[1] + 8
 AVH = STP[3] - 16
 SCMAX = max(0.18, min(0.60, round(min((HUDW - 20) / float(WW), (AVH - 470) / float(WH)), 3)))
@@ -100,7 +132,7 @@ DOT0 = "#ffd21f"
 RU = dict(moving="КЛИКНИ В ЖЁЛТУЮ ТОЧКУ", arrived="ПРИШЛИ К ВЫХОДУ", start_blocked="СТАРТ ЗАБЛОКИРОВАН",
  no_path="НЕТ ПУТИ", no_goal="НЕТ ЦЕЛИ", uncalibrated="НЕТ КАЛИБРОВКИ", no_data="НЕТ ДАННЫХ",
  out_of_grid="ВНЕ СЕТКИ", no_player="ИГРОК НЕ ВИДЕН")
-S = dict(scale=SC0, dot=26.0, dim=1.0, pulse=55.0, hz=float(HZ), mirror=True, line=True,
+S = dict(scale=SC0, dot=12.0, dim=1.0, pulse=55.0, hz=float(HZ), mirror=True, line=True,
  trail=True, zone=True, grid=True, pause=False, dotcol=DOT0, theme="Уголь")
 STOP = threading.Event()
 OVER = threading.Event()
@@ -108,7 +140,7 @@ Q = queue.Queue(maxsize=3)
 ev = []
 rows = []
 ticks = []
-CNT = dict(clamp=0, haz=0, outw=0, oog=0, snap=0, snapmax=0.0, over=0, gerr=0, nofp=0)
+CNT = dict(clamp=0, haz=0, hazbox=0, outw=0, oog=0, snap=0, snapmax=0.0, over=0, gerr=0, nofp=0, clearmin=1e9)
 ST = {}
 BAS = dict(done=False, ok=False, err=-1.0)
 T0 = time.monotonic()
@@ -117,7 +149,7 @@ r0 = dict(core_requests=(0, 0), core_replies=(0, 0))
 r0["ext_requests"] = (0, 0, 0, 0)
 r0["ext_replies"] = (0, 0, 0, 0)
 r0["delivered_events"] = (0, 0)
-r0["device_events"] = (X.ButtonPress, X.ButtonRelease)
+r0["device_events"] = (X.KeyPress, X.ButtonRelease)
 r0["errors"] = (0, 0)
 r0["client_started"] = False
 r0["client_died"] = False
@@ -130,6 +162,8 @@ def cb(reply):
         e, data = rq.EventField(None).parse_binary_value(data, rec_dpy.display, None, None)
         if e.type in (X.ButtonPress, X.ButtonRelease):
             ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="press" if e.type == X.ButtonPress else "release", b=int(e.detail), x=int(e.root_x), y=int(e.root_y)))
+        elif e.type in (X.KeyPress, X.KeyRelease):
+            ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="key", dn=1 if e.type == X.KeyPress else 0, d=int(e.detail)))
 th = threading.Thread(target=rec_dpy.record_enable_context, args=(ctx, cb), daemon=True)
 th.start()
 def worker():
@@ -138,6 +172,21 @@ def worker():
     p = dict(cfg.get("detector", {}))
     p["corners"] = cfg["map_corners"]
     nvo = nav.Nav(dict(grid=g, N=N, rmax=RMAX, path_len=LOOK, arrive_cells=ARR, max_px=MAXPX, A=Aeff.tolist()))
+    if KEYS_FLAG:
+        keys = Keys()
+        clicker = Clicker()
+        def keys_worker():
+            time.sleep(2.0)
+            cx = int(GX + WW / 2.0)
+            cy = int(GY + WH / 2.0)
+            clicker.click(cx, cy)
+            ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="click_focus", x=cx, y=cy))
+            time.sleep(1.0)
+            for kc, name in ((25, "W"), (40, "D"), (39, "S"), (38, "A")):
+                keys.press(kc, 2000)
+                ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="key_attempt", key=name, keycode=kc, ok=True))
+                time.sleep(0.5)
+        threading.Thread(target=keys_worker, daemon=True).start()
     try:
         while not STOP.is_set() and time.monotonic() - T0 < SECS:
             tw = time.monotonic()
@@ -202,12 +251,51 @@ def worker():
                             CNT["clamp"] += 1
                         dx = float(r["click"][0])
                         dy = float(r["click"][1])
-                        if dx >= MX and dy >= MY:
+                        hpx = CX + dx
+                        hpy = CY + dy
+                        if inpoly(hpx, hpy):
                             CNT["haz"] += 1
+                        if dx >= MX and dy >= MY:
+                            CNT["hazbox"] += 1
+                        CNT["clearmin"] = min(CNT["clearmin"], polclear(hpx, hpy))
                         if abs(dx) > WW / 2.0 or abs(dy) > WH / 2.0:
                             CNT["outw"] += 1
                         rec.update(click=[int(dx), int(dy)], raw=round(ln, 1),
                                    hint=[round(CX + dx, 1), round(CY + dy, 1)])
+                        if CLICK_FLAG:
+                            tn = time.monotonic() * 1000.0
+                            why = ""
+                            if tn - CLICK_ST["last"] < CLICK_MS:
+                                why = "rate"
+                            elif inpoly(hpx, hpy):
+                                why = "romb"
+                            elif not (CLICK_BOX[0] <= hpx - GX <= CLICK_BOX[2]):
+                                why = "box"
+                            elif not (CLICK_BOX[1] <= hpy - GY <= CLICK_BOX[3]):
+                                why = "box"
+                            else:
+                                dv = np.linalg.inv(Aeff) @ np.array([dx, dy], float)
+                                cu = [pos[0] + dv[0], pos[1] + dv[1]]
+                                ins = (0.0 <= cu[0] < 1.0 and 0.0 <= cu[1] < 1.0)
+                                cc = zone.cell_of(cu, N) if ins else None
+                                if cc is None:
+                                    why = "out_grid"
+                                elif int(g[cc[0], cc[1]]) < 0:
+                                    why = "cell"
+                            ok = False
+                            if why == "":
+                                try:
+                                    if CLICK_ST["c"] is None:
+                                        CLICK_ST["c"] = Clicker()
+                                    ck = CLICK_ST["c"]
+                                    ok = bool(ck.click(int(hpx), int(hpy), hold_ms=CLICK_HOLD))
+                                    CLICK_ST["last"] = tn
+                                    CLICK_ST["n"] += 1
+                                except Exception:
+                                    why = "x_err"
+                            if why:
+                                CLICK_ST["ref"][why] = CLICK_ST["ref"].get(why, 0) + 1
+                            rec["bot"] = [int(hpx), int(hpy), int(ok), why]
             else:
                 CNT["nofp"] += 1
                 rec["state"] = "no_player"
@@ -263,6 +351,7 @@ class Hud:
         root.configure(bg=P["bg"])
         root.geometry("+%d+%d" % (HUDX, HUDY))
         root.resizable(False, False)
+        root.maxsize(int(HUDW), int(AVH))
         root.attributes("-topmost", True)
         self.sty = ttk.Style(root)
         self.sty.theme_use("clam")
@@ -289,10 +378,10 @@ class Hud:
         self.ldir.grid(row=1, column=0, sticky="w", padx=8)
         self.reg.append((self.ldir, "warm"))
         self.lnum = tk.Label(hud, text="dist — · клик — px", bg=P["surf"], fg=P["txt"], font=F10, anchor="e")
-        self.lnum.grid(row=1, column=1, columnspan=2, sticky="e", padx=8)
+        self.lnum.grid(row=2, column=0, columnspan=3, sticky="w", padx=8)
         self.reg.append((self.lnum, "txt"))
         self.lmet = tk.Label(hud, text="тик — мс · clamp 0 · твой клик —", bg=P["surf"], fg=P["mut"], font=F9, anchor="w")
-        self.lmet.grid(row=2, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6))
+        self.lmet.grid(row=3, column=0, columnspan=3, sticky="w", padx=8, pady=(0, 6))
         self.reg.append((self.lmet, "mut"))
         ctl = tk.Frame(root, bg=P["surf"])
         ctl.pack(fill="x", padx=8, pady=6)
@@ -335,7 +424,7 @@ class Hud:
         fw = tk.Frame(root, bg=P["surf"])
         fw.pack(fill="both", expand=True, padx=8, pady=(0, 8))
         self.reg.append((fw, "surf"))
-        self.feed = tk.Text(fw, height=5, bg=P["over"], fg=P["mut"], font=("DejaVu Sans Mono", 8), bd=0, highlightthickness=0, state="disabled", wrap="none")
+        self.feed = tk.Text(fw, height=5, width=12, bg=P["over"], fg=P["mut"], font=("DejaVu Sans Mono", 8), bd=0, highlightthickness=0, state="disabled", wrap="none")
         self.feed.pack(side="left", fill="both", expand=True, padx=(6, 0), pady=6)
         self.reg.append((self.feed, "text"))
         self.sb = ttk.Scrollbar(fw, orient="vertical", command=self.feed.yview, style="Hud.Vertical.TScrollbar")
@@ -360,7 +449,8 @@ class Hud:
         self.gtxt = []
         for t in ("ВВЕРХ", "ВНИЗ", "ЛЕВО", "ПРАВО"):
             self.gtxt.append(c.create_text(0, 0, text=t, fill=P["mut"], font=("DejaVu Sans", 7)))
-        self.zon = c.create_rectangle(0, 0, 0, 0, outline=BADC, width=2, dash=(4, 3), fill=BADC, stipple="gray12")
+        self.zon = c.create_rectangle(0, 0, 0, 0, outline=P["mut"], width=1, dash=(2, 3), fill="", state="hidden")
+        self.zonp = c.create_polygon(0, 0, 0, 0, 0, 0, 0, 0, outline=BADC, width=2, dash=(4, 3), fill=BADC, stipple="gray12")
         self.zont = c.create_text(0, 0, text="НЕ КЛИКАТЬ", fill=BADC, font=("DejaVu Sans", 7, "bold"))
         self.trail = [c.create_oval(0, 0, 0, 0, fill=P["acc"], outline="", state="hidden") for i in range(10)]
         self.aim = c.create_line(0, 0, 0, 0, fill=P["acc"], width=2, dash=(7, 4), arrow="last", arrowshape=(11, 13, 5))
@@ -370,8 +460,11 @@ class Hud:
         self.ctr2 = c.create_line(0, 0, 0, 0, fill=P["cool"], width=1)
         self.rips = [c.create_oval(0, 0, 0, 0, outline="#ffffff", width=2, state="hidden") for i in range(4)]
         self.glow = c.create_oval(0, 0, 0, 0, outline="#fff27a", width=3)
-        self.dot = c.create_oval(0, 0, 0, 0, fill=DOT0, outline="#2a1e00", width=2)
+        self.dot = c.create_oval(0, 0, 0, 0, fill=DOT0, outline="#2a1e00", width=1, stipple="gray50")
         self.core = c.create_oval(0, 0, 0, 0, fill="#fffbe0", outline="")
+        self.cur1 = c.create_line(0,0,0,0, fill="#ffffff", width=2, state="hidden")
+        self.cur2 = c.create_line(0,0,0,0, fill="#ffffff", width=2, state="hidden")
+        self.curw = c.create_text(0,0, text="КУРСОР ВНЕ ИГРЫ - КЛИК НЕ ДОЙДЁТ", fill=BADC, font=("DejaVu Sans",10,"bold"), state="hidden")
         self.dtx = c.create_text(0, 0, text="", fill="#1a1200", font=("DejaVu Sans", 9, "bold"))
         self.dtx2 = c.create_text(0, 0, text="", fill="#fff6c9", font=("DejaVu Sans", 9, "bold"))
         self.ban = c.create_rectangle(0, 0, 0, 0, fill="#000000", outline=P["acc"], stipple="gray50", state="hidden")
@@ -439,6 +532,16 @@ class Hud:
                 break
             ns = round(max(0.18, S["scale"] - 0.02), 3)
             self.svals["scale"].set(int(ns * 100))
+        self.root.update_idletasks()
+        for i in range(14):
+            if self.root.winfo_reqwidth() <= HUDW or S["scale"] <= 0.18:
+                break
+            ns = round(max(0.18, S["scale"] - 0.02), 3)
+            self.svals["scale"].set(int(ns * 100))
+            self.root.update_idletasks()
+        self.root.update_idletasks()
+        hh = min(int(self.root.winfo_reqheight()), int(AVH))
+        self.root.geometry("%dx%d+%d+%d" % (int(HUDW), hh, int(HUDX), int(HUDY)))
         self.root.update_idletasks()
     def theme(self, name):
         S["theme"] = name
@@ -566,9 +669,14 @@ class Hud:
             self.cv.itemconfig(it, state="normal" if on else "hidden")
         zx0, zy0, zx1, zy1 = MOX * sc, MOY * sc, (MOX + MW) * sc, (MOY + MH) * sc
         self.cv.coords(self.zon, zx0, zy0, zx1, zy1)
-        self.cv.coords(self.zont, (zx0 + zx1) / 2, zy0 + 9)
-        self.cv.itemconfig(self.zon, state="normal" if S["zone"] else "hidden",
-                           fill=BADC if S["zone"] else "", stipple="gray12" if S["zone"] else "")
+        pflat = []
+        for pc in POLY:
+            pflat.append((pc[0] - GX) * sc)
+            pflat.append((pc[1] - GY) * sc)
+        self.cv.coords(self.zonp, *pflat)
+        self.cv.coords(self.zont, (POLY[0][0] - GX) * sc, (POLY[0][1] - GY) * sc + 12)
+        self.cv.itemconfig(self.zon, state="hidden")
+        self.cv.itemconfig(self.zonp, state="normal" if S["zone"] else "hidden", fill=BADC if S["zone"] else "", stipple="gray12" if S["zone"] else "")
         self.cv.itemconfig(self.zont, state="normal" if S["zone"] else "hidden")
         self.cv.coords(self.ctr, cx - 6, cy - 6, cx + 6, cy + 6)
         self.cv.coords(self.ctr2, cx - 11, cy, cx + 11, cy)
@@ -634,13 +742,28 @@ class Hud:
             self.cv.itemconfig(self.bant, state="hidden")
     def animate(self):
         t = time.monotonic()
+        wx, wy = self.root.winfo_pointerxy()
+        sc = S["scale"]
+        if GX <= wx <= GX + WW and GY <= wy <= GY + WH:
+            px = (wx - GX) * sc
+            py = (wy - GY) * sc
+            self.cv.coords(self.cur1, px-14, py, px+14, py)
+            self.cv.coords(self.cur2, px, py-14, px, py+14)
+            self.cv.itemconfig(self.cur1, state="normal")
+            self.cv.itemconfig(self.cur2, state="normal")
+            self.cv.itemconfig(self.curw, state="hidden")
+        else:
+            self.cv.itemconfig(self.cur1, state="hidden")
+            self.cv.itemconfig(self.cur2, state="hidden")
+            self.cv.coords(self.curw, self.mw/2.0, 20)
+            self.cv.itemconfig(self.curw, state="normal")
         if getattr(self, "has", False) and not S["pause"]:
             sp = S["pulse"] / 100.0
             k = 1.0 + 0.16 * sp * math.sin(t * (2.0 + 7.0 * sp))
             rr = S["dot"] * k
             px, py = self.px, self.py
             self.cv.coords(self.dot, px - rr, py - rr, px + rr, py + rr)
-            gr = rr + 6 + 4 * sp * (0.5 + 0.5 * math.sin(t * (2.0 + 7.0 * sp) + 1.2))
+            gr = rr + 3 + 2 * sp * (0.5 + 0.5 * math.sin(t * (2.0 + 7.0 * sp) + 1.2))
             self.cv.coords(self.glow, px - gr, py - gr, px + gr, py + gr)
             self.cv.coords(self.core, px - rr * 0.26, py - rr * 0.34, px + rr * 0.10, py - rr * 0.02)
             self.cv.coords(self.dtx, px + 1, py + rr + 12)
@@ -685,9 +808,14 @@ class Hud:
         y = self.root.winfo_rooty()
         ww = self.root.winfo_width()
         hh = self.root.winfo_height()
+        geo = (int(x), int(y), int(ww), int(hh))
+        if geo != getattr(self, "geo", None):
+            self.geo = geo
+            ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="geom", x=geo[0], y=geo[1], w=geo[2], h=geo[3]))
         bad = not (x + ww <= GX or x >= GX + WW or y + hh <= GY or y >= GY + WH)
         if bad != self.ovl:
             self.ovl = bad
+            ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="ovl", v=int(bad), x=geo[0], y=geo[1], w=geo[2], h=geo[3]))
             if bad:
                 OVER.set()
                 self.say("ПРЕВЮ НАКРЫЛО ИГРУ — ОТОДВИНЬ ОКНО", "bad")
@@ -710,6 +838,25 @@ class Hud:
         if item and not S["pause"]:
             self.apply(item[0], item[1])
         self.animate()
+        if not hasattr(self, "cur1"):
+            self.cur1 = self.cv.create_line(0,0,0,0, fill="#ffffff", width=2)
+            self.cur2 = self.cv.create_line(0,0,0,0, fill="#ffffff", width=2)
+            self.curw = self.cv.create_text(0,0,text="", fill=BADC, font=("DejaVu Sans",9,"bold"))
+        wx, wy = self.root.winfo_pointerxy()
+        sc = S["scale"]
+        if GX <= wx <= GX + WW and GY <= wy <= GY + WH:
+            px = (wx - GX) * sc
+            py = (wy - GY) * sc
+            self.cv.coords(self.cur1, px-10, py, px+10, py)
+            self.cv.coords(self.cur2, px, py-10, px, py+10)
+            self.cv.itemconfig(self.cur1, state="normal")
+            self.cv.itemconfig(self.cur2, state="normal")
+            self.cv.itemconfig(self.curw, text="")
+        else:
+            self.cv.itemconfig(self.cur1, state="hidden")
+            self.cv.itemconfig(self.cur2, state="hidden")
+            self.cv.coords(self.curw, self.mw/2.0, 12)
+            self.cv.itemconfig(self.curw, text="КУРСОР ВНЕ ИГРЫ - КЛИК НЕ ДОЙДЁТ")
         self.checkover()
         self.root.after(16, self.pump)
 root = tk.Tk()
@@ -740,15 +887,15 @@ name = "logs/mapbench_%s.jsonl" % time.strftime("%Y%m%d_%H%M%S")
 meta = dict(k="meta", win=w, mm_box=[bx0, by0, bx1, by1], corners=cfg["map_corners"], center=[CX, CY],
             frame_k=K, frame_t=T.tolist(), look=LOOK, max_px=MAXPX, rmax=RMAX, arrive=ARR, snap=SNAP,
             A_eff=Aeff.tolist(), exits_nav=enav, main_cells=int(reach.sum()), ref=REF, secs=SECS,
-            hud=dict(strip=STP, scale=S["scale"], basis_ok=BAS["ok"], basis_err=BAS["err"], theme=S["theme"]))
+            hud=dict(strip=STP, scale=S["scale"], basis_ok=BAS["ok"], basis_err=BAS["err"], theme=S["theme"], geo=list(getattr(hud, "geo", ())), hudw=int(HUDW), poly=POLY))
 with open(name, "w") as f:
     f.write(json.dumps(meta) + "\n")
     for r in sorted(ev + rows, key=lambda q: q["t"]):
         f.write(json.dumps(r) + "\n")
 dists = [r["dist"] for r in rows if r.get("dist") is not None]
 print("TICKS %d with_player %d states %s" % (len(rows), sum(1 for r in rows if r.get("uv")), ST))
-print("CLAMP %d mm_roi %d outside %d out_of_grid %d snap %d max %.1f" % (CNT["clamp"], CNT["haz"], CNT["outw"], CNT["oog"], CNT["snap"], CNT["snapmax"]))
-print("HUD overlap %d grab_err %d no_player %d basis_ok %s err %.2f exports %d" % (CNT["over"], CNT["gerr"], CNT["nofp"], BAS["ok"], BAS["err"], hud.exp))
+print("CLAMP %d mm_romb %d mm_box %d clear_min %.1f outside %d out_of_grid %d snap %d max %.1f" % (CNT["clamp"], CNT["haz"], CNT["hazbox"], min(CNT["clearmin"], 9999.0), CNT["outw"], CNT["oog"], CNT["snap"], CNT["snapmax"]))
+print("HUD overlap %d geo %s grab_err %d no_player %d basis_ok %s err %.2f exports %d" % (CNT["over"], getattr(hud, "geo", None), CNT["gerr"], CNT["nofp"], BAS["ok"], BAS["err"], hud.exp))
 if dists:
     print("DIST first %d last %d min %d" % (dists[0], dists[-1], min(dists)))
 print("CLICKS LMB %d" % sum(1 for e in ev if e["k"] == "press" and e["b"] == 1))
