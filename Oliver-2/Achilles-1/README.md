@@ -22,3 +22,18 @@ zones.py + replay_zones.py + regress_mars_zones.txt ПАРКОВАНЫ в logs/m
 PUBLISH-V1 03.12: в git — код, data/*.json, logs/regress_*.txt, манифест, candidates, README, 14 кадров регрессии.
 Локально припарковано: venv, __pycache__, бекапы *.pre_*, ring_*.png, кропы dbg_/big_/cc_/rc_/rd_, остальные logs.
 data/rings/*.json ссылается на ring_*.png — их в git нет, датасет кругов живёт локально.
+
+REGRESS-NEGATIVES-V1 04.12: regress_mars_state.txt 5->7 (no_zones/blue_zones = zhestkie negativy enemy=false).
+STATE_ENEMY_FIX_V1: enemy_fb 0.70 + enemy_hr 0.50; DIFF old=new na 5 kadrah, na 2 novyh tolko enemy/hp_enemy.
+Manifest chestno: frozen 7 / candidates 3, puti achilles/. Bekapy: .pre_negatives .pre_honest2 .pre_paths
+
+MANIFEST-CAST10-V1 04.12: cast-gate 9->10 kadrov (+game_red_zones=False: tele est, kasta net).
+CAST_NEGATIVE_10_V1 v tools/replay_cast.py; DETECT-FP ab167f49c37ab513 ne izmenilsja, cast.py CEL.
+Hash replay_cast.py perevystavlen posle zelenogo gejta (10 ok). Bekap: logs/mars_frozen_manifest.txt.pre_cast10
+DOLG KOSMETIKA: docstring replay_cast.py govorit 9 kadrov (fakt 10).
+DOLG KOSMETIKA: state.py docstring ssylaetsja na tools/mars_state.py (tula net, est replay_state.py).
+
+POLICY-FROZEN-V1 04.12: policy.py + replay_policy.py zamorozheny.
+Pravilo: castbar -> dodge (top), hp<0.20 -> retreat, combat+enemy -> fight, else idle.
+Manifest: frozen 9 (probe, state, cast, policy, replay_state, replay_cast, replay_policy, rois_mars, regress_state).
+Bekap: logs/mars_frozen_manifest.txt.pre_policy_freeze

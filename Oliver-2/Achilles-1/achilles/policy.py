@@ -9,8 +9,10 @@
 MARS_POLICY_V1 = "MARS-POLICY v1"
 
 
-def decide(state, zones):
+def decide(state, zones, castbar=False):
     hp = state.get("hp_player_pct", 1.0)
+    if castbar:
+        return {"action": "dodge", "reason": "castbar", "hp": hp}
     if hp < 0.20:
         return {"action": "retreat", "reason": "hp_critical_20", "hp": hp}
     if zones.get("red_zones_present", False):
@@ -53,3 +55,5 @@ def selftest():
 
 if __name__ == "__main__":
     selftest()
+
+POLICY_DODGE_V1 = "castbar -> dodge top priority"

@@ -8,6 +8,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from achilles.state import read_state
 from achilles.zones import read_zones
+from achilles.cast import read_castbar
 from achilles.policy import decide
 
 MARS_REPLAY_POLICY_V1 = "MARS-REPLAY-POLICY v1"
@@ -21,6 +22,8 @@ EXPECTED = {
     "shots/game_red_zones.png": "retreat",
     "shots/game_blue_zones.png": "idle",
     "shots/game_no_zones.png": "idle",
+    "shots/cast_02.png": "dodge",
+    "shots/cast_03.png": "dodge",
 }
 
 
@@ -32,7 +35,8 @@ def main():
         im = np.array(Image.open(os.path.join(root, name)).convert("RGB"))
         st = read_state(im, rois)
         zn = read_zones(im)
-        dec = decide(st, zn)
+        cb = read_castbar(im)["castbar_present"]
+        dec = decide(st, zn, castbar=cb)
         if dec["action"] == exp_action:
             print("ok %s -> %s" % (name, dec["action"]))
         else:
@@ -45,3 +49,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+REPLAY_POLICY_CAST_V1 = "added castbar to replay_policy"

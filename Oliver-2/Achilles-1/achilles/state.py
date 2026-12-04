@@ -1,8 +1,8 @@
 """MARS-STATE v3 — детектор состояния боя по кадру+ROI (DRY, replay).
 v3: кружки статусов (status_enemy/status_player, fill_b>=0.20).
 Пороги заморожены по диффу покой/бой/cooldown/lowhp/buffs 2026-12-03.
-Запуск: venv/bin/python tools/mars_state.py --png logs/game_idle.png --json logs/rois_mars.json
-Гейт:  venv/bin/python tools/mars_state.py --selftest
+Запуск: venv/bin/python tools/replay_state.py --png logs/game_idle.png --json logs/rois_mars.json
+Гейт:  venv/bin/python tools/replay_state.py --selftest
 """
 import argparse
 import json
@@ -16,8 +16,9 @@ from achilles.probe import masks, frac, fill
 
 MARS_STATE_V3 = "MARS-STATE v3"
 MARS_STATE_V3_1 = "MARS-STATE v3.1 status-warm"
+STATE_ENEMY_FIX_V1 = "enemy_fb 0.50->0.70 + enemy_hr 0.50 (voda 0.562 otschena)"
 
-THR = {"combat_o": 0.08, "damage_r": 0.15, "enemy_fb": 0.50,
+THR = {"combat_o": 0.08, "damage_r": 0.15, "enemy_fb": 0.70, "enemy_hr": 0.50,
        "hp_full_r": 0.94, "hp_full_y": 0.93, "skill_o": 0.70,
        "hp_crit_30": 0.30, "hp_crit_20": 0.20, "hp_crit_10": 0.10,
        "status_warm": 0.10}
@@ -38,7 +39,7 @@ def read_state(im, rois):
     st["damage"] = bool(frac(cr["r"]) >= THR["damage_r"])
     
     ef = fill(masks(crop(im, rois["enemy_frame"]))["b"]) >= THR["enemy_fb"]
-    eh = ("enemy_hp" in rois) and (fill(masks(crop(im, rois["enemy_hp"]))["r"]) >= THR["enemy_fb"])
+    eh = ("enemy_hp" in rois) and (fill(masks(crop(im, rois["enemy_hp"]))["r"]) >= THR["enemy_hr"])
     st["enemy"] = bool(ef or eh)
     
     hp_player_raw = fill(masks(crop(im, rois["hp_player"]))["r"]) / THR["hp_full_r"]
@@ -132,3 +133,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+STATE_DOC_FIX_V1 = "docstring: mars_state -> replay_state"

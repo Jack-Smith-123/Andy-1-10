@@ -9,6 +9,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from achilles.cast import read_castbar
 MARS_REPLAY_CAST_V1 = "MARS-REPLAY-CAST v1"
+CAST_NEGATIVE_10_V1 = "cast replay +game_red_zones=False"
 EXPECTED = {
     "shots/cast_01.png": False,
     "shots/cast_02.png": True,
@@ -19,6 +20,7 @@ EXPECTED = {
     "shots/game_buffs.png": False,
     "shots/game_mob_marker.png": False,
     "shots/game_cooldown.png": False,
+    "shots/game_red_zones.png": False,
 }
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
