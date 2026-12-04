@@ -1,0 +1,292 @@
+{
+ "tool": "MH-PROBE-INDEX v1",
+ "src": "/home/jack/Apps/Oliver-2/logs/probe",
+ "count": 40,
+ "n_min": 1,
+ "n_max": 40,
+ "gaps": [],
+ "other_fail": [],
+ "total_bytes": 1481012,
+ "files": [
+  {
+   "n": 1,
+   "name": "fail_s1.png",
+   "bytes": 33911,
+   "sha256": "0ff255b9af014921db507fe95216d639870a9ed015c7d1d7f1c0d703eb90d5b6",
+   "mtime": "2026-12-03 18:31:44"
+  },
+  {
+   "n": 2,
+   "name": "fail_s2.png",
+   "bytes": 34131,
+   "sha256": "de12f0396f1d3833f668def1762ef9aaacb7b342a9f4c06bf548b4ca8306dc12",
+   "mtime": "2026-12-03 18:31:51"
+  },
+  {
+   "n": 3,
+   "name": "fail_s3.png",
+   "bytes": 34028,
+   "sha256": "97aa334c125fc95fe8369518a62d83200c6a82ee88ba8be399e98e4ea4244c91",
+   "mtime": "2026-12-03 18:31:56"
+  },
+  {
+   "n": 4,
+   "name": "fail_s4.png",
+   "bytes": 33955,
+   "sha256": "fc11fd5798675baf7c72283d82416df392bbef447813cbb014679e36df1dd3a0",
+   "mtime": "2026-12-03 18:32:05"
+  },
+  {
+   "n": 5,
+   "name": "fail_s5.png",
+   "bytes": 34014,
+   "sha256": "b31dbd6e7a1b66c758931cc7ed992ce71d6279571f89d89f9fdc7077abf09ce7",
+   "mtime": "2026-12-03 18:32:11"
+  },
+  {
+   "n": 6,
+   "name": "fail_s6.png",
+   "bytes": 34144,
+   "sha256": "3a442e76c81360845ce8cce443a7677b44c86f84295488eedd2a215adaa99e73",
+   "mtime": "2026-12-03 18:32:22"
+  },
+  {
+   "n": 7,
+   "name": "fail_s7.png",
+   "bytes": 34204,
+   "sha256": "518fc1844db2345ff67290ca7f1bb8244aafefee4a765d14c249288b4a1a06e1",
+   "mtime": "2026-12-03 18:32:30"
+  },
+  {
+   "n": 8,
+   "name": "fail_s8.png",
+   "bytes": 33798,
+   "sha256": "a29c2a15143c35db6b909715c9b28e5a2c59a8403bd99754fd0bb13afd363a26",
+   "mtime": "2026-12-03 18:32:38"
+  },
+  {
+   "n": 9,
+   "name": "fail_s9.png",
+   "bytes": 38991,
+   "sha256": "073c2058903632d5803c9057cf4fa7634afc4601ae4704af996d4bae60641887",
+   "mtime": "2026-12-03 14:41:33"
+  },
+  {
+   "n": 10,
+   "name": "fail_s10.png",
+   "bytes": 38991,
+   "sha256": "8b1905894c5253fbeb6314f84afbf2ab14f00ec9008fa548bb5f6223970c8c3a",
+   "mtime": "2026-12-03 14:41:42"
+  },
+  {
+   "n": 11,
+   "name": "fail_s11.png",
+   "bytes": 38914,
+   "sha256": "0f5072ecae984efc520a4e7640ba6039b3f6148d20d5f9dfe4902684e9875f84",
+   "mtime": "2026-12-03 14:41:49"
+  },
+  {
+   "n": 12,
+   "name": "fail_s12.png",
+   "bytes": 38979,
+   "sha256": "f67282516e972b46430e4a56bd7bfe89542908c298191a9aab19b212cd3f1f5d",
+   "mtime": "2026-12-03 14:41:57"
+  },
+  {
+   "n": 13,
+   "name": "fail_s13.png",
+   "bytes": 38885,
+   "sha256": "e0ac4b5493bb837e3e76fbeb3e482125fa18e95c90d43978bb855c09d08ad65d",
+   "mtime": "2026-12-03 14:42:03"
+  },
+  {
+   "n": 14,
+   "name": "fail_s14.png",
+   "bytes": 37118,
+   "sha256": "2be900d213163867049b02908c7d891fdfaf858949e41021ea8677dacfec0013",
+   "mtime": "2026-12-03 14:15:47"
+  },
+  {
+   "n": 15,
+   "name": "fail_s15.png",
+   "bytes": 37150,
+   "sha256": "4800446a521123deeb2bc486108cdb1a898044fc92d327d273c57302b7a91047",
+   "mtime": "2026-12-03 14:15:53"
+  },
+  {
+   "n": 16,
+   "name": "fail_s16.png",
+   "bytes": 37188,
+   "sha256": "6270b982af89a4c86156144a1e063dc4bb165129436c38f669ef3689951f8d1f",
+   "mtime": "2026-12-03 14:16:03"
+  },
+  {
+   "n": 17,
+   "name": "fail_s17.png",
+   "bytes": 37220,
+   "sha256": "2a9f6a69206c04534b204cc6e3afac0fdd6d4c47da99f5794dcf906357af11b5",
+   "mtime": "2026-12-03 14:16:13"
+  },
+  {
+   "n": 18,
+   "name": "fail_s18.png",
+   "bytes": 37303,
+   "sha256": "ad3a149eb4d1211ceaf5729559b8cb5453632efa991de1aa129c4ea6078a3083",
+   "mtime": "2026-12-03 14:16:22"
+  },
+  {
+   "n": 19,
+   "name": "fail_s19.png",
+   "bytes": 37367,
+   "sha256": "efb3088a49ee610a4159b84117e33b2a26cb4a5c81ab0575e464c012857c8dd2",
+   "mtime": "2026-12-03 14:16:29"
+  },
+  {
+   "n": 20,
+   "name": "fail_s20.png",
+   "bytes": 37347,
+   "sha256": "d39fe829c4baeac38d56942ff8053734ecb35dca011a6f8aa2f912be5d3ad980",
+   "mtime": "2026-12-03 14:16:39"
+  },
+  {
+   "n": 21,
+   "name": "fail_s21.png",
+   "bytes": 37510,
+   "sha256": "56f5fd0a0bcbe952577fb1517dc94d3db07c836580ac69e28b7b59cabbe1147a",
+   "mtime": "2026-12-03 14:16:48"
+  },
+  {
+   "n": 22,
+   "name": "fail_s22.png",
+   "bytes": 37401,
+   "sha256": "5791183924fc4f05ca24e7bba22b892e59f18ec22aca74e06c908a399b345896",
+   "mtime": "2026-12-03 14:16:56"
+  },
+  {
+   "n": 23,
+   "name": "fail_s23.png",
+   "bytes": 37390,
+   "sha256": "07387715029c32fbdcb81c466258c73c8fb62e919a18705728b4409d6008223c",
+   "mtime": "2026-12-03 14:17:01"
+  },
+  {
+   "n": 24,
+   "name": "fail_s24.png",
+   "bytes": 37400,
+   "sha256": "67d68d4ee6f8d414659e7e4577de382404f4d5b826c5e400a42d65e64350c12b",
+   "mtime": "2026-12-03 14:17:06"
+  },
+  {
+   "n": 25,
+   "name": "fail_s25.png",
+   "bytes": 37394,
+   "sha256": "f0de8ca40dc74b3e18aaefb708f97984defa7f449a689d567c996373b74b0bcf",
+   "mtime": "2026-12-03 14:17:15"
+  },
+  {
+   "n": 26,
+   "name": "fail_s26.png",
+   "bytes": 37443,
+   "sha256": "139fad9a9b74f2e3bcd7046f66549d753f9d414a9a8630753b0caf0adaff438a",
+   "mtime": "2026-12-03 14:17:26"
+  },
+  {
+   "n": 27,
+   "name": "fail_s27.png",
+   "bytes": 37605,
+   "sha256": "f936c92d55ff62ee2b0d9ea1de794699bcb80939a3f7cab5023e16b6261ed071",
+   "mtime": "2026-12-03 14:17:32"
+  },
+  {
+   "n": 28,
+   "name": "fail_s28.png",
+   "bytes": 37547,
+   "sha256": "64bbeaffabe2181f51f3e6ce6b17d2dac83d8ea662a66b2c7dabfb5709703672",
+   "mtime": "2026-12-03 14:17:40"
+  },
+  {
+   "n": 29,
+   "name": "fail_s29.png",
+   "bytes": 37619,
+   "sha256": "d4609afbfcd9d99d2d0b92af5f22c8970dad487a4d93369c3e32a2241e89eda9",
+   "mtime": "2026-12-03 14:17:50"
+  },
+  {
+   "n": 30,
+   "name": "fail_s30.png",
+   "bytes": 37711,
+   "sha256": "38a8e771adfd18c832c12cf0195b85a10caff4db99a9475b953c36160fcc558b",
+   "mtime": "2026-12-03 14:17:56"
+  },
+  {
+   "n": 31,
+   "name": "fail_s31.png",
+   "bytes": 37587,
+   "sha256": "a044ff477d0aa9acfdc9d45661ffe49355749709f67740ed30c4028ead7a3606",
+   "mtime": "2026-12-03 14:18:02"
+  },
+  {
+   "n": 32,
+   "name": "fail_s32.png",
+   "bytes": 37737,
+   "sha256": "d2ec28c1a7b76b7dd2b39922fbf29b51c84f6bd9e08ee4a4b0b3f6eff7121ff3",
+   "mtime": "2026-12-03 14:18:10"
+  },
+  {
+   "n": 33,
+   "name": "fail_s33.png",
+   "bytes": 37758,
+   "sha256": "331efc9155facfaa7d9714259d1f2aea622fa77398c1ce62059ec1f342e5ba61",
+   "mtime": "2026-12-03 14:18:17"
+  },
+  {
+   "n": 34,
+   "name": "fail_s34.png",
+   "bytes": 37960,
+   "sha256": "848f41939188d936f1f10013026ae47795f5d7048ab5b73d8d9b174bdf4a331f",
+   "mtime": "2026-12-03 14:18:23"
+  },
+  {
+   "n": 35,
+   "name": "fail_s35.png",
+   "bytes": 37837,
+   "sha256": "ea279aec364ef7a1e722312970468883d7990540d6a48bf3591eed63e9c1886a",
+   "mtime": "2026-12-03 14:18:28"
+  },
+  {
+   "n": 36,
+   "name": "fail_s36.png",
+   "bytes": 37856,
+   "sha256": "5974df6872f2ae83801e2abacc58dcb41b9028561c58c4ed5ac2d186b6b6f76b",
+   "mtime": "2026-12-03 14:18:37"
+  },
+  {
+   "n": 37,
+   "name": "fail_s37.png",
+   "bytes": 37788,
+   "sha256": "c158e3ebbf037ccc0298eb8c784a94d82e673cac343c882d234303045745c285",
+   "mtime": "2026-12-03 14:18:46"
+  },
+  {
+   "n": 38,
+   "name": "fail_s38.png",
+   "bytes": 37840,
+   "sha256": "4ccded7728db33990e3612e4791ec8127640f3f041efcd4cfc4ff7d2097f6f47",
+   "mtime": "2026-12-03 14:18:52"
+  },
+  {
+   "n": 39,
+   "name": "fail_s39.png",
+   "bytes": 37933,
+   "sha256": "c17e84dbb95b2a49b0614ca4c68942bcd6c1d8069b92955ae3fdc3e34c2c9dc6",
+   "mtime": "2026-12-03 14:19:00"
+  },
+  {
+   "n": 40,
+   "name": "fail_s40.png",
+   "bytes": 38058,
+   "sha256": "520f59b946ecc9125fc3c258e299d3b824079059021f45e3367e68efd1ad7f36",
+   "mtime": "2026-12-03 14:19:10"
+  }
+ ]
+}

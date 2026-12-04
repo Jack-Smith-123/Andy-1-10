@@ -108,3 +108,25 @@
 - Тест на выдуманных входах: 8/8 ok, fails=[].
 - Исполнитель один на тик (паспорт §28.6): O2 act/mouse, OD act/click+keys. Третий не писать.
 - Открыто: имена ключей входа (mini_active, rod_banned) — контракт Оливера §28.7 ещё не определён.
+
+## Индекс артефактов (задача 5) — ЗАКРЫТА
+- Инструмент: Marshall-1/tools/probe_index.py (MH-PROBE-INDEX v1, 47 стр, stdlib).
+- Запуск: системный python3 — bot-venv не нужен, numpy не используется.
+- Факт: COUNT=40 RANGE=s1..s40 GAPS=[] OTHER=[] BYTES=1481012 (~1.4 МиБ).
+- Паспорт ред.29 (§10/§28.3): ">=30, s1..s39" — снимок устарел.
+  Локалка: полная серия s1..s40, 40 шт, пропусков нет. Истина = свежий замер.
+- Отчёты: reports/probe_index.json (sha256+mtime по каждому) + probe_index.md (таблица для [O2]).
+- Прежний find|head -30 создавал видимость пропусков — артефакт обрезки, опровергнуто.
+
+## Структурная чистка: канон арбитра (довесок к задаче 3)
+- Найден дубль: arbiter/decide.py и marshall/arbiter.py, ОБА с маркером MH-ARBITER v1,
+  но контракты разные: порядок аргументов, ключи боя, экшены (mini_continue vs continue_mini),
+  дефолт (fish vs idle). Вариант в marshall/ ел выход policy, его selftest ни разу не прогонялся.
+- Канон логики по §28.5 = decide.py (7 строк таблицы). Канон пути по §28.1/§28.2 = marshall.arbiter.decide.
+- Решение A: логика decide.py перенесена в marshall/arbiter.py БАЙТ-В-БАЙТ (cmp: BYTE_IDENTICAL).
+- Тест: marshall/test_arbiter.py, изменена ровно 1 строка (:7 from decide -> from arbiter).
+- Гейт: 8/8, вердикты 1:1 с прогоном до переезда; from marshall.arbiter import decide работает.
+- Парковка (ничего не удалено): _parking/arbiter_dual_20261204/{arbiter/, marshall_arbiter_variant.py}.
+- Для паспорта ред.30: §28.5 путь -> Marshall-1/marshall/arbiter.py;
+  §28.3 список файлов -> marshall/ вместо arbiter/, плюс tools/ и reports/probe_index.*.
+- Долг закрыт: маркер-коллизия снята, в живом коде один MH-ARBITER v1.
