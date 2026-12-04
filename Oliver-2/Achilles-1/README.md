@@ -37,3 +37,6 @@ POLICY-FROZEN-V1 04.12: policy.py + replay_policy.py zamorozheny.
 Pravilo: castbar -> dodge (top), hp<0.20 -> retreat, combat+enemy -> fight, else idle.
 Manifest: frozen 9 (probe, state, cast, policy, replay_state, replay_cast, replay_policy, rois_mars, regress_state).
 Bekap: logs/mars_frozen_manifest.txt.pre_policy_freeze
+
+MANIFEST-DOC-V1 04.12: hash state.py perevystavlen posle doc-fix (STATE_DOC_FIX_V1).
+Docstring-only, povedenie prezhnee. Bekap: mars_frozen_manifest.txt.pre_doc_manifest
