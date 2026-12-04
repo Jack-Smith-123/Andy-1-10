@@ -130,3 +130,13 @@
 - Для паспорта ред.30: §28.5 путь -> Marshall-1/marshall/arbiter.py;
   §28.3 список файлов -> marshall/ вместо arbiter/, плюс tools/ и reports/probe_index.*.
 - Долг закрыт: маркер-коллизия снята, в живом коде один MH-ARBITER v1.
+
+## Индекс артефактов (задача 5)
+- Собран список logs/probe/fail_sN.png для [O2] (анализ деградации).
+- Отчёты: Marshall-1/reports/probe_index.json и probe_index.md.
+- Включает: N, имя, размер, mtime, sha256, проверку пропусков (gaps).
+
+## Индекс артефактов (задача 5) — ЗАКРЫТА
+- Полный перебор logs/probe/fail_s*.png дал: COUNT=40, RANGE=s1..s40, GAPS=[].
+- Серия ПОЛНАЯ, пропусков нет. Прежние оценки (s1..s39) были артефактом `find | head`.
+- Отчёты reports/probe_index.json и probe_index.md готовы для передачи [O2].
