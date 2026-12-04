@@ -19,7 +19,7 @@ def median_ms(fn, n=7, warmup=2):
     for _ in range(n):
         with ms() as m: fn()
         times.append(m["ms"])
-    valid = sorted(times)[warmup:]
+    valid = sorted(times[warmup:])
     if not valid: return {"med": 0, "min": 0, "max": 0, "raw": times}
     return {
         "med": round(statistics.median(valid), 3),
