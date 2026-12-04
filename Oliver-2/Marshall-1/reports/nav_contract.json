@@ -17,7 +17,16 @@
     "missing_base": [],
     "unexpected": []
   },
-  "feed_ms": 24.526,
+  "feed_ms_max": 0.139,
+  "feed_ms_median": 0.069,
+  "feed_ms_min": 0.063,
+  "feed_ms_raw": [
+    25.994,
+    0.113,
+    0.069,
+    0.139,
+    0.063
+  ],
   "feed_no_data": {
     "keys": {
       "conditional_present": [],
@@ -37,13 +46,7 @@
   },
   "feed_state": "moving",
   "findings": [],
-  "harness": "MH-NAV-CONTRACT v1",
-  "look_diagnostic": {
-    "cfg_path_len": 3,
-    "effective_with_look": 8,
-    "effective_with_path_len": 3,
-    "note": "navtest.py:30 передаёт look=; Nav читает path_len -> default 8"
-  },
+  "harness": "MH-NAV-CONTRACT v2",
   "map_frame": {
     "exists": true,
     "keys": {
@@ -61,17 +64,26 @@
       "missing_base": [],
       "unexpected": []
     },
-    "ms": 193.116,
+    "ms_max": 254.79,
+    "ms_median": 239.436,
+    "ms_min": 224.783,
+    "ms_raw": [
+      263.119,
+      241.592,
+      224.783,
+      254.79,
+      239.436
+    ],
     "n_exits": 6,
     "path": "/home/jack/Apps/Oliver-2/Margaret-1/shots/big_full.png",
     "player_present": false,
     "returned_none": false
   },
   "map_none_branch": {
-    "ms": 4.321,
+    "ms": 4.916,
     "returned_none": true
   },
   "module_root": "/home/jack/Apps/Oliver-2/Margaret-1",
-  "nav_ctor_ms": 1.738,
+  "nav_ctor_ms": 2.536,
   "package": "margaret"
 }
