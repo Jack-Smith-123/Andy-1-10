@@ -175,3 +175,10 @@
 - Методология: map.read в v2 меряется ВМЕСТЕ с Image.open (I/O внутри таймера) ->
   цифры выше, чем у budget_nav (чистый map.read). Выравнивание — отдельный долг.
 - Долг «v2 закоммичен, но не проверялся» ЗАКРЫТ. Отчёт nav_contract.json обновлён.
+
+## Наблюдение: EXPECTED боя 8/10 (долг [AC])
+- Харнесс [MH] дал 8/10 на каноне [AC].
+- Причина: на кадрах cast_02.png и cast_03.png state.read_state возвращает castbar_active=None.
+- Policy [AC] корректно выбирает fight (т.к. combat=True, enemy=True, danger=None).
+- Это дефект детектора каст-бара [AC] (или качества кадров), а не логики арбитра или харнесса.
+- Кадры game_red_zones (retreat) и game_combat (fight) отработали верно.
