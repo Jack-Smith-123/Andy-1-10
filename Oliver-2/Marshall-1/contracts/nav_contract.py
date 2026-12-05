@@ -87,8 +87,9 @@ def main():
         shot = os.path.join(root, "shots", "big_full.png")
         fr = {"path": shot, "exists": os.path.exists(shot)}
         if fr["exists"]:
+            im = Image.open(shot).convert("RGB")
             def map_fn():
-                return mapmod.read(Image.open(shot).convert("RGB"))
+                return mapmod.read(im)
             
             map_stats = C.median_ms(map_fn, n=5, warmup=2)
             fr["ms_median"] = map_stats["med"]

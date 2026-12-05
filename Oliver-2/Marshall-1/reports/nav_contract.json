@@ -17,15 +17,15 @@
     "missing_base": [],
     "unexpected": []
   },
-  "feed_ms_max": 0.194,
-  "feed_ms_median": 0.109,
-  "feed_ms_min": 0.068,
+  "feed_ms_max": 0.09,
+  "feed_ms_median": 0.084,
+  "feed_ms_min": 0.065,
   "feed_ms_raw": [
-    24.327,
-    0.11,
-    0.068,
-    0.109,
-    0.194
+    39.826,
+    0.241,
+    0.09,
+    0.084,
+    0.065
   ],
   "feed_no_data": {
     "keys": {
@@ -64,15 +64,15 @@
       "missing_base": [],
       "unexpected": []
     },
-    "ms_max": 182.554,
-    "ms_median": 180.363,
-    "ms_min": 170.847,
+    "ms_max": 191.231,
+    "ms_median": 185.728,
+    "ms_min": 183.583,
     "ms_raw": [
-      193.493,
-      188.894,
-      182.554,
-      170.847,
-      180.363
+      207.829,
+      196.255,
+      191.231,
+      185.728,
+      183.583
     ],
     "n_exits": 6,
     "path": "/home/jack/Apps/Oliver-2/Odysseus-1/shots/big_full.png",
@@ -80,10 +80,10 @@
     "returned_none": false
   },
   "map_none_branch": {
-    "ms": 3.63,
+    "ms": 2.886,
     "returned_none": true
   },
   "module_root": "/home/jack/Apps/Oliver-2/Odysseus-1",
-  "nav_ctor_ms": 1.854,
+  "nav_ctor_ms": 3.354,
   "package": "odysseus"
 }

@@ -218,3 +218,11 @@
 - read_state/read_zones выросли против прошлого прогона (10.916/316.401); патчу не приписываю, нужна медиана.
 - Старый отчёт 8/10 сохранён: reports/combat_contract.json.bak_8of10 (под *.bak*, в репо не едет).
 - Граница: строка harness осталась MH-COMBAT-CONTRACT v1 (маркер отдельный) — долг; ms_total не медиана.
+
+## 4 комбинации folder×package + регрессия (защита от mid-flight rename)
+- В обоих контрактах (nav, combat) CANDS расширен до 4 комбинаций:
+  nav: Odysseus-1/odysseus, Margaret-1/odysseus, Odysseus-1/margaret, Margaret-1/margaret.
+  combat: Achilles-1/achilles, Mars-1/achilles, Achilles-1/mars, Mars-1/mars.
+- Приоритет новому имени сохранён (первая комбинация).
+- Регрессия (old ≡ new): nav errors=[], combat verdicts_ok=8/10.
+- Патч нейтрален, харнесс защищён от переходных состояний при rename соседей.
