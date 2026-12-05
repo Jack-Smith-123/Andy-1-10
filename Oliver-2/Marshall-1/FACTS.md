@@ -264,3 +264,11 @@ MH-FACTS-RETRACT-SUBPROCESS v1
 - Гейт: test_arbiter 9/9 (было 8/8), prototype 8/8, old≡new на 8 старых кейсах.
 - reason=hp_gap_20_30_combat — новый, явный; [AC] мапит по (action, reason).
 - md5 arbiter.py ИЗМЕНИЛСЯ (осознанно); md5 test_normalize.py НЕ изменился.
+## Строка 2б: зазор hp 0.20-0.30 при бое → AC retreat (ред.38)
+- Дыра безопасности: при combat+enemy и hp 0.20-0.30 арбитр отдавал O2/fish.
+- Бот рыбачил с 25% HP под атакой моба. 8/8 проходило, т.к. кейса на зазор не было.
+- Решение META (ред.38, §31.5): строка 2б между строками 2 и 3 таблицы.
+- Патч: новая ветка в arbiter.py + кейс hp_gap в test_arbiter.py + обновление ожидания в прототипе.
+- Гейт: test_arbiter 9/9 (было 8/8), prototype 8/8, old≡new на 8 старых кейсах.
+- reason=hp_gap_20_30_combat — новый, явный; [AC] мапит по (action, reason).
+- md5 arbiter.py ИЗМЕНИЛСЯ (осознанно); md5 test_normalize.py НЕ изменился.
