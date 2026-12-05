@@ -12,7 +12,7 @@ from PIL import Image
 import mh_common as C
 
 OLIVER = os.path.dirname(C.ROOT)
-CANDS = [("Margaret-1", "margaret"), ("Odysseus-1", "odysseus")]
+CANDS = [("Odysseus-1", "odysseus"), ("Margaret-1", "margaret")]
 FEED_BASE = ["click", "state", "goal", "wp", "duv", "dist"]
 FEED_COND = ["snap"]
 MAP_BASE = ["para", "corners", "player", "exits", "reds", "shore", "water"]
