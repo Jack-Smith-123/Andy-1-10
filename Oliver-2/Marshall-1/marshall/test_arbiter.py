@@ -1,6 +1,6 @@
 """MH-ARBITER-TEST v1 — на выдуманных входах (паспорт §28.3).
-Критерий ДО: все 8 кейсов ок, покрыта каждая ветка приоритета.
-Запуск: cd Marshall-1/arbiter && python test_decide.py
+Критерий ДО: все 9 кейсов ок, покрыта каждая ветка приоритета.
+Запуск: ~/Apps/Oliver-2/Achilles-1/venv/bin/python marshall/test_arbiter.py
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +15,7 @@ cases = [
     ("rod_banned",    {}, {}, {"rod_banned": True},                      "O2", "wait"),
     ("nav_goal",      {"goal": [0.5, 0.5], "click": (10, 20)}, {}, {},  "OD", "move"),
     ("default_fish",  {}, {}, {},                                         "O2", "fish"),
+    ("hp_gap",        {}, {"combat": True, "enemy": True, "hp_player": 0.25}, {}, "AC", "retreat"),
 ]
 
 ok = 0

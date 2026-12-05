@@ -3,6 +3,7 @@
 Приоритеты (prompt28 §8, согласовано):
 1. castbar/danger -> AC
 2. hp<20 -> AC (retreat)
+2б. combat+enemy+0.20<=hp<0.30 -> AC (retreat)
 3. combat+enemy+hp>=0.30 -> AC (fight)
 4. mini_active (НЕ прерывать) -> O2
 5. rod_banned (НЕ кликать воду) -> O2 wait
@@ -31,6 +32,11 @@ def decide(nav=None, combat=None, fishing=None, t_ms=None):
     if hp < 0.20:
         return {"owner": "AC", "action": "retreat",
                 "reason": "hp_below_20", "t_ms": t_ms}
+
+    # MH-ARBITER-GAP2B v1
+    if c.get("combat") and c.get("enemy") and 0.20 <= hp < 0.30:
+        return {"owner": "AC", "action": "retreat",
+                "reason": "hp_gap_20_30_combat", "t_ms": t_ms}
 
     if c.get("combat") and c.get("enemy") and hp >= 0.30:
         return {"owner": "AC", "action": "fight",

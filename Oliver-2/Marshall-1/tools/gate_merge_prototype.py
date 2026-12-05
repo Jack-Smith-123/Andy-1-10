@@ -11,7 +11,7 @@ cases = [
     ({"goal": None, "click": None}, {"hp_player": 1.0, "combat": False}, {"mini_active": False, "rod_banned": False}, "explicit false/none"),
     (None, {"castbar_active": False, "danger": False}, None, "explicit danger false"),
     ({"goal": [0.5, 0.5]}, {"combat": True}, {}, "goal without click -> fish"),
-    ({}, {"combat": True, "enemy": True, "hp_player": 0.29}, {}, "hp < 0.30 but combat -> fish"),
+    ({}, {"combat": True, "enemy": True, "hp_player": 0.29}, {}, "hp 0.20-0.30 + combat -> AC retreat (NOT fish)"),
     ({}, {"combat": True, "enemy": False, "hp_player": 0.99}, {}, "no enemy -> fish"),
     ({}, {"hp_player": 0.19}, {}, "hp < 0.20 -> AC retreat (NOT fish)"),
 ]
