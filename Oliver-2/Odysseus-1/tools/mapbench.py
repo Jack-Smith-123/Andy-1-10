@@ -29,6 +29,10 @@ KEYS_FLAG = "--keys" in sys.argv
 WASD_FLAG = "--wasd" in sys.argv
 WASD_TGT = "wp" if "--target-wp" in sys.argv else "fixed"
 ARRIVE_UV = 0.010
+STALL_FLAG = "--stall" in sys.argv
+STALL_WIN = 1500.0
+STALL_RANGE = 1.5
+BYPASS_MS = 700.0
 KEY_HOLD = 2000
 CLICK_MS = 2500
 CLICK_HOLD = 60
@@ -58,6 +62,7 @@ mref = json.loads(open(REF).readline())
 assert mref["corners"] == cfg["map_corners"], "map_corners != zapis #3 -> A nevalidna"
 print("CFG look %d max_px %.0f rmax %d snap %d k %.5f CORNERS_OK" % (LOOK, MAXPX, RMAX, SNAP, K))
 print("WASD target %s arrive_uv %.4f" % (WASD_TGT, ARRIVE_UV))
+print("STALL bypass %s win %.0f ms hold %.0f ms" % ("on" if STALL_FLAG else "off", STALL_WIN, BYPASS_MS))
 z = np.load("shots/zone.npz")
 g = z["grid"]
 N = int(z["N"])
@@ -238,6 +243,11 @@ def worker():
         wasd_done = False
         last_decision = {"t": -1e9, "key": None}
         last_target = {"uv": None}
+        focus_at = {"t": 0.0}
+        stall_hist = []
+        bypass_until = 0.0
+        sent_kcs = ()
+        stall_step = 0
         steer_q = queue.Queue()
         threading.Thread(target=steer_worker, args=(keys, steer_q, STOP, ev, T0), daemon=True).start()
         # WASD-FOCUS v9b1
@@ -250,6 +260,7 @@ def worker():
             cy = int(GY + WH / 2.0)
             clicker.click(cx, cy)
             ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="wasd_focus", x=cx, y=cy))
+            focus_at["t"] = time.monotonic() * 1000
         threading.Thread(target=wasd_focus, daemon=True).start()
 
     if KEYS_FLAG:
@@ -385,40 +396,84 @@ def worker():
             if WASD_FLAG and rec.get("uv") and not wasd_done:
                 current = rec["uv"]
                 tn = time.monotonic() * 1000
-                # NAV-TARGET v9b2
-                if WASD_TGT == "wp":
-                    wpc = rec.get("wp")
-                    if wpc:
-                        wpu = [(wpc[1] + 0.5) / N, (wpc[0] + 0.5) / N]
-                        target_uv = [float(K * wpu[0] + T[0]), float(K * wpu[1] + T[1])]
-                        if target_uv != last_target["uv"]:
-                            last_target["uv"] = target_uv
-                            ev.append(dict(t=rec["t"], k="wasd_target", uv=target_uv, src="wp", cell=list(wpc)))
-                    else:
-                        target_uv = None
-                        if last_target["uv"] is not None:
-                            last_target["uv"] = None
-                            steer_q.put(((), "idle"))
-                            ev.append(dict(t=rec["t"], k="wasd_nowp", state=rec.get("state")))
-                elif target_uv is None:
-                    # цель = 8 клеток на север от старта
-                    target_uv = [current[0], current[1] - 0.031]
-                    ev.append(dict(t=rec["t"], k="wasd_target", uv=target_uv, src="fixed"))
-                if target_uv is not None and tn - last_decision["t"] >= 2500:
-                    res = controller.decide8(current, target_uv, arrive_uv=ARRIVE_UV)
-                    if res:
-                        kcs, name = res
-                        steer_q.put((kcs, name))
-                        ev.append(dict(t=rec["t"], k="wasd_attempt", keys=list(kcs), name=name))
-                        last_decision["t"] = tn
-                        last_decision["key"] = name
-                    else:
-                        if WASD_TGT == "wp":
-                            steer_q.put(((), "idle"))
-                            ev.append(dict(t=rec["t"], k="wasd_wpreach"))
+                # STALL-DETECT v9b3
+                # STALL-BYPASS v9b4
+                is_stalled = False
+                if STALL_FLAG:
+                    if rec.get("dist") is not None:
+                        stall_hist.append((tn, rec["dist"]))
+                        while stall_hist and tn - stall_hist[0][0] > STALL_WIN:
+                            stall_hist.pop(0)
+                    if bypass_until > 0.0:
+                        if tn >= bypass_until:
+                            bypass_until = 0.0
+                            sent_kcs = ()
+                            steer_q.put(((), "bypass_end"))
+                            ev.append(dict(t=rec["t"], k="wasd_bypass_end"))
                         else:
-                            wasd_done = True
-                            steer_q.put(((), "arrived"))
+                            is_stalled = True
+                    if (not is_stalled and focus_at["t"] > 0.0
+                        and tn - focus_at["t"] >= STALL_WIN
+                        and target_uv is not None and len(stall_hist) >= 2
+                        and tn - stall_hist[0][0] >= STALL_WIN * 0.9):
+                        bp_dvals = [d for _, d in stall_hist]
+                        if max(bp_dvals) - min(bp_dvals) < STALL_RANGE:
+                            bp_du = [target_uv[0] - current[0], target_uv[1] - current[1]]
+                            bp_rank = sorted(controller.dirs, key=lambda z: -(bp_du[0] * z[2][0] + bp_du[1] * z[2][1]))
+                            bp_pool = [bp_rank[1], bp_rank[2]]
+                            for bp_i in (3, 4):
+                                bp_v = bp_rank[bp_i][2]
+                                if bp_du[0] * bp_v[0] + bp_du[1] * bp_v[1] >= 0.0:
+                                    bp_pool.insert(1, bp_rank[bp_i])
+                                    break
+                            bp_cand = [z for z in bp_pool if set(z[0]) != set(sent_kcs)]
+                            if bp_cand:
+                                bp_pick = bp_cand[stall_step % len(bp_cand)]
+                                stall_step += 1
+                                bp_kcs, bp_name = bp_pick[0], bp_pick[1]
+                                bypass_until = tn + BYPASS_MS + random.uniform(-150.0, 150.0)
+                                sent_kcs = tuple(bp_kcs)
+                                is_stalled = True
+                                steer_q.put((bp_kcs, "bypass"))
+                                ev.append(dict(t=rec["t"], k="wasd_blocked", reason="dist_stall", dist=rec.get("dist")))
+                                ev.append(dict(t=rec["t"], k="wasd_steer", name=bp_name, keys=list(bp_kcs), step=stall_step))
+                                stall_hist = []
+                if not is_stalled:
+                    # NAV-TARGET v9b2
+                    if WASD_TGT == "wp":
+                        wpc = rec.get("wp")
+                        if wpc:
+                            wpu = [(wpc[1] + 0.5) / N, (wpc[0] + 0.5) / N]
+                            target_uv = [float(K * wpu[0] + T[0]), float(K * wpu[1] + T[1])]
+                            if target_uv != last_target["uv"]:
+                                last_target["uv"] = target_uv
+                                ev.append(dict(t=rec["t"], k="wasd_target", uv=target_uv, src="wp", cell=list(wpc)))
+                        else:
+                            target_uv = None
+                            if last_target["uv"] is not None:
+                                last_target["uv"] = None
+                                steer_q.put(((), "idle"))
+                                ev.append(dict(t=rec["t"], k="wasd_nowp", state=rec.get("state")))
+                    elif target_uv is None:
+                        # цель = 8 клеток на север от старта
+                        target_uv = [current[0], current[1] - 0.031]
+                        ev.append(dict(t=rec["t"], k="wasd_target", uv=target_uv, src="fixed"))
+                    if target_uv is not None and tn - last_decision["t"] >= 2500:
+                        res = controller.decide8(current, target_uv, arrive_uv=ARRIVE_UV)
+                        if res:
+                            kcs, name = res
+                            steer_q.put((kcs, name))
+                            sent_kcs = tuple(kcs)
+                            ev.append(dict(t=rec["t"], k="wasd_attempt", keys=list(kcs), name=name))
+                            last_decision["t"] = tn
+                            last_decision["key"] = name
+                        else:
+                            if WASD_TGT == "wp":
+                                steer_q.put(((), "idle"))
+                                ev.append(dict(t=rec["t"], k="wasd_wpreach"))
+                            else:
+                                wasd_done = True
+                                steer_q.put(((), "arrived"))
             rows.append(rec)
             ticks.append((time.monotonic() - tw) * 1000)
             if frame is not None and S["mirror"]:
