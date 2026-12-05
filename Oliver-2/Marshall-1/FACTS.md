@@ -182,3 +182,9 @@
 - Policy [AC] корректно выбирает fight (т.к. combat=True, enemy=True, danger=None).
 - Это дефект детектора каст-бара [AC] (или качества кадров), а не логики арбитра или харнесса.
 - Кадры game_red_zones (retreat) и game_combat (fight) отработали верно.
+
+## CANDS swap: приоритет новому имени (адаптация к rename)
+- В обоих контрактах (nav, combat) старое имя шло первым, что нарушало §28.1.
+- Исправлено: Odysseus-1 и Achilles-1 теперь первые в списке CANDS (4 комбинации folder×package).
+- Регрессия (old ≡ new): nav errors=[], combat verdicts_ok=8/10 (ровно как до правки).
+- Отчёт nav_contract.json успешно перепрогнан и снова зелёный (долг красного отчёта закрыт).

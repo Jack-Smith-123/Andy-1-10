@@ -27,9 +27,9 @@
         3
       ],
       "ms": {
-        "decide": 0.005,
-        "read_state": 0.886,
-        "read_zones": 33.391
+        "decide": 0.003,
+        "read_state": 0.889,
+        "read_zones": 28.877
       },
       "reason": "no_threat",
       "state_keys": {
@@ -92,8 +92,8 @@
       ],
       "ms": {
         "decide": 0.005,
-        "read_state": 1.547,
-        "read_zones": 30.145
+        "read_state": 0.888,
+        "read_zones": 26.263
       },
       "reason": "combat_enemy",
       "state_keys": {
@@ -158,8 +158,8 @@
       ],
       "ms": {
         "decide": 0.004,
-        "read_state": 0.791,
-        "read_zones": 29.702
+        "read_state": 1.053,
+        "read_zones": 25.525
       },
       "reason": "no_threat",
       "state_keys": {
@@ -222,8 +222,8 @@
       ],
       "ms": {
         "decide": 0.004,
-        "read_state": 2.079,
-        "read_zones": 37.445
+        "read_state": 0.801,
+        "read_zones": 30.955
       },
       "reason": "hp_critical_20",
       "state_keys": {
@@ -287,9 +287,9 @@
         3
       ],
       "ms": {
-        "decide": 0.004,
-        "read_state": 0.831,
-        "read_zones": 26.611
+        "decide": 0.003,
+        "read_state": 1.428,
+        "read_zones": 28.446
       },
       "reason": "combat_enemy",
       "state_keys": {
@@ -354,8 +354,8 @@
       ],
       "ms": {
         "decide": 0.003,
-        "read_state": 0.74,
-        "read_zones": 26.356
+        "read_state": 0.767,
+        "read_zones": 28.363
       },
       "reason": "red_zones",
       "state_keys": {
@@ -419,9 +419,9 @@
         3
       ],
       "ms": {
-        "decide": 0.003,
-        "read_state": 0.754,
-        "read_zones": 27.056
+        "decide": 0.004,
+        "read_state": 0.733,
+        "read_zones": 38.11
       },
       "reason": "no_threat",
       "state_keys": {
@@ -483,9 +483,9 @@
         3
       ],
       "ms": {
-        "decide": 0.006,
-        "read_state": 0.697,
-        "read_zones": 33.219
+        "decide": 0.004,
+        "read_state": 1.152,
+        "read_zones": 38.927
       },
       "reason": "no_threat",
       "state_keys": {
@@ -547,9 +547,9 @@
         3
       ],
       "ms": {
-        "decide": 0.008,
-        "read_state": 1.441,
-        "read_zones": 34.892
+        "decide": 0.004,
+        "read_state": 2.16,
+        "read_zones": 37.437
       },
       "reason": "combat_enemy",
       "state_keys": {
@@ -613,9 +613,9 @@
         3
       ],
       "ms": {
-        "decide": 0.006,
-        "read_state": 1.066,
-        "read_zones": 27.601
+        "decide": 0.004,
+        "read_state": 1.045,
+        "read_zones": 33.498
       },
       "reason": "combat_enemy",
       "state_keys": {
@@ -659,9 +659,9 @@
   "im_convention": "numpy uint8 RGB (канон replay_policy)",
   "module_root": "/home/jack/Apps/Oliver-2/Achilles-1",
   "ms_total": {
-    "decide": 0.048,
-    "read_state": 10.832,
-    "read_zones": 306.418
+    "decide": 0.038,
+    "read_state": 10.916,
+    "read_zones": 316.401
   },
   "package": "achilles",
   "verdicts_ok": 8,

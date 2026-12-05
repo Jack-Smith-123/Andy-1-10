@@ -16,7 +16,12 @@ from PIL import Image
 import mh_common as C
 
 OLIVER = os.path.dirname(C.ROOT)
-CANDS = [("Achilles-1", "achilles"), ("Mars-1", "mars")]
+CANDS = [
+    ("Achilles-1", "achilles"),
+    ("Mars-1", "achilles"),
+    ("Achilles-1", "mars"),
+    ("Mars-1", "mars"),
+]
 STATE_BASE = ["combat", "damage", "enemy", "hp_player", "hp_player_pct",
               "hp_critical_30", "hp_critical_20", "hp_critical_10",
               "hp_over", "skills_ready"]
