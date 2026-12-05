@@ -4,6 +4,8 @@
   "frames": [
     {
       "action": "idle",
+      "castbar_present": false,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -27,9 +29,10 @@
         3
       ],
       "ms": {
-        "decide": 0.003,
-        "read_state": 0.889,
-        "read_zones": 28.877
+        "decide": 0.006,
+        "read_castbar": 68.153,
+        "read_state": 4.314,
+        "read_zones": 79.3
       },
       "reason": "no_threat",
       "state_keys": {
@@ -68,6 +71,8 @@
     },
     {
       "action": "fight",
+      "castbar_present": false,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -91,9 +96,10 @@
         3
       ],
       "ms": {
-        "decide": 0.005,
-        "read_state": 0.888,
-        "read_zones": 26.263
+        "decide": 0.009,
+        "read_castbar": 54.726,
+        "read_state": 1.316,
+        "read_zones": 44.432
       },
       "reason": "combat_enemy",
       "state_keys": {
@@ -134,6 +140,8 @@
     },
     {
       "action": "idle",
+      "castbar_present": false,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -157,9 +165,10 @@
         3
       ],
       "ms": {
-        "decide": 0.004,
-        "read_state": 1.053,
-        "read_zones": 25.525
+        "decide": 0.006,
+        "read_castbar": 65.899,
+        "read_state": 4.066,
+        "read_zones": 49.646
       },
       "reason": "no_threat",
       "state_keys": {
@@ -198,6 +207,8 @@
     },
     {
       "action": "retreat",
+      "castbar_present": false,
+      "danger": true,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -221,9 +232,10 @@
         3
       ],
       "ms": {
-        "decide": 0.004,
-        "read_state": 0.801,
-        "read_zones": 30.955
+        "decide": 0.006,
+        "read_castbar": 93.326,
+        "read_state": 1.72,
+        "read_zones": 34.164
       },
       "reason": "hp_critical_20",
       "state_keys": {
@@ -264,6 +276,8 @@
     },
     {
       "action": "fight",
+      "castbar_present": false,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -287,9 +301,10 @@
         3
       ],
       "ms": {
-        "decide": 0.003,
-        "read_state": 1.428,
-        "read_zones": 28.446
+        "decide": 0.006,
+        "read_castbar": 46.141,
+        "read_state": 1.711,
+        "read_zones": 38.416
       },
       "reason": "combat_enemy",
       "state_keys": {
@@ -330,6 +345,8 @@
     },
     {
       "action": "retreat",
+      "castbar_present": false,
+      "danger": true,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -353,9 +370,10 @@
         3
       ],
       "ms": {
-        "decide": 0.003,
-        "read_state": 0.767,
-        "read_zones": 28.363
+        "decide": 0.006,
+        "read_castbar": 43.689,
+        "read_state": 1.519,
+        "read_zones": 32.844
       },
       "reason": "red_zones",
       "state_keys": {
@@ -396,6 +414,8 @@
     },
     {
       "action": "idle",
+      "castbar_present": false,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -419,9 +439,10 @@
         3
       ],
       "ms": {
-        "decide": 0.004,
-        "read_state": 0.733,
-        "read_zones": 38.11
+        "decide": 0.006,
+        "read_castbar": 38.015,
+        "read_state": 7.363,
+        "read_zones": 54.791
       },
       "reason": "no_threat",
       "state_keys": {
@@ -460,6 +481,8 @@
     },
     {
       "action": "idle",
+      "castbar_present": false,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -483,9 +506,10 @@
         3
       ],
       "ms": {
-        "decide": 0.004,
-        "read_state": 1.152,
-        "read_zones": 38.927
+        "decide": 0.005,
+        "read_castbar": 38.043,
+        "read_state": 0.82,
+        "read_zones": 30.805
       },
       "reason": "no_threat",
       "state_keys": {
@@ -523,7 +547,9 @@
       }
     },
     {
-      "action": "fight",
+      "action": "dodge",
+      "castbar_present": true,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -547,11 +573,12 @@
         3
       ],
       "ms": {
-        "decide": 0.004,
-        "read_state": 2.16,
-        "read_zones": 37.437
+        "decide": 0.006,
+        "read_castbar": 34.721,
+        "read_state": 0.969,
+        "read_zones": 31.107
       },
-      "reason": "combat_enemy",
+      "reason": "castbar",
       "state_keys": {
         "conditional_present": [
           "hp_enemy",
@@ -577,7 +604,7 @@
         "missing_base": [],
         "unexpected": []
       },
-      "verdict_ok": false,
+      "verdict_ok": true,
       "zones_fact": {
         "keys": [
           "blue_frac",
@@ -589,7 +616,9 @@
       }
     },
     {
-      "action": "fight",
+      "action": "dodge",
+      "castbar_present": true,
+      "danger": false,
       "decide_keys": {
         "conditional_present": [],
         "is_dict": true,
@@ -613,11 +642,12 @@
         3
       ],
       "ms": {
-        "decide": 0.004,
-        "read_state": 1.045,
-        "read_zones": 33.498
+        "decide": 0.005,
+        "read_castbar": 38.717,
+        "read_state": 1.564,
+        "read_zones": 27.106
       },
-      "reason": "combat_enemy",
+      "reason": "castbar",
       "state_keys": {
         "conditional_present": [
           "hp_enemy",
@@ -643,7 +673,7 @@
         "missing_base": [],
         "unexpected": []
       },
-      "verdict_ok": false,
+      "verdict_ok": true,
       "zones_fact": {
         "keys": [
           "blue_frac",
@@ -659,11 +689,12 @@
   "im_convention": "numpy uint8 RGB (канон replay_policy)",
   "module_root": "/home/jack/Apps/Oliver-2/Achilles-1",
   "ms_total": {
-    "decide": 0.038,
-    "read_state": 10.916,
-    "read_zones": 316.401
+    "decide": 0.061,
+    "read_castbar": 521.43,
+    "read_state": 25.362,
+    "read_zones": 422.611
   },
   "package": "achilles",
-  "verdicts_ok": 8,
+  "verdicts_ok": 10,
   "verdicts_total": 10
 }

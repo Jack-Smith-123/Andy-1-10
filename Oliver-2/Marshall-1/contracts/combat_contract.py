@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 import mh_common as C
+MH_COMBAT_CASTBAR_WIRING_V1 = "MH-COMBAT-CASTBAR-WIRING v1"
 
 OLIVER = os.path.dirname(C.ROOT)
 CANDS = [
@@ -50,6 +51,7 @@ def main():
         state = importlib.import_module(pkg + ".state")
         zones = importlib.import_module(pkg + ".zones")
         policy = importlib.import_module(pkg + ".policy")
+        cast = importlib.import_module(pkg + ".cast")
         rp = importlib.import_module("replay_policy")
         expected = dict(rp.EXPECTED)
         rep["expected_source"] = "replay_policy.EXPECTED (переиспользовано)"
@@ -69,9 +71,13 @@ def main():
             with C.ms() as m2:
                 zn = zones.read_zones(im)
             with C.ms() as m3:
-                dec = policy.decide(st, zn)
+                cb = cast.read_castbar(im)["castbar_present"]
+            with C.ms() as m4:
+                dec = policy.decide(st, zn, castbar=cb)
+            row["castbar_present"] = cb
+            row["danger"] = zn["red_zones_present"]
             row["ms"] = {"read_state": m1["ms"], "read_zones": m2["ms"],
-                         "decide": m3["ms"]}
+                         "read_castbar": m3["ms"], "decide": m4["ms"]}
             row["state_keys"] = C.check_keys(st, STATE_BASE, STATE_COND)
             row["zones_fact"] = {"type": type(zn).__name__,
                                  "keys": sorted(zn) if isinstance(zn, dict) else None}
@@ -81,7 +87,7 @@ def main():
             row["verdict_ok"] = row["action"] == exp
             rep["frames"].append(row)
         rep["ms_total"] = {k: round(sum(f["ms"][k] for f in rep["frames"] if "ms" in f), 3)
-                           for k in ("read_state", "read_zones", "decide")}
+                           for k in ("read_state", "read_zones", "read_castbar", "decide")}
         rep["verdicts_ok"] = sum(1 for f in rep["frames"] if f.get("verdict_ok"))
         rep["verdicts_total"] = len(expected)
     except Exception as e:

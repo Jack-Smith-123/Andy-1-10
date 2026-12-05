@@ -177,6 +177,7 @@
 - Долг «v2 закоммичен, но не проверялся» ЗАКРЫТ. Отчёт nav_contract.json обновлён.
 
 ## Наблюдение: EXPECTED боя 8/10 (долг [AC])
+> ОПРОВЕРГНУТО ред.35: дефект был в проводке [MH], не в [AC]. См. секцию «Снятие диагноза castbar» ниже.
 - Харнесс [MH] дал 8/10 на каноне [AC].
 - Причина: на кадрах cast_02.png и cast_03.png state.read_state возвращает castbar_active=None.
 - Policy [AC] корректно выбирает fight (т.к. combat=True, enemy=True, danger=None).
@@ -200,3 +201,20 @@
 - Изоляция: приехал 7433be1 [AC] rotation v1; tree-hash Marshall-1 b87d87b8... ДО ff == ПОСЛЕ ff при РАЗНЫХ базах.
 - Опровергнуто: "sed [OD] тронул 8 файлов Marshall-1" — в 6200232..2e332bb только 3 моих [MH] коммита; 8 = мои же файлы.
 - Граница: из 4 комбинаций прогоняны 2 сценария на модуль; новая-папка/старый-пакет и старая/старый — только структурно.
+
+## Снятие диагноза castbar + проводка харнесса (ред.35)
+- СНЯТ диагноз «дефект детектора каст-бара [AC]», записанный выше и опубликованный в adcda7f. Он НЕВЕРЕН.
+- Встречный замер [AC]: tools/contract_mh.py -> CONTRACT OK 10/10, cb=True на cast_02/03.
+- Ключа castbar_active в read_state НЕТ вообще; сигнал живёт в cast.read_castbar()[castbar_present].
+- Мой харнесс звал decide(st, zn) БЕЗ castbar (строка 72) -> policy законно отвечал fight. Дефект МОЙ.
+- Починка: маркер MH-COMBAT-CASTBAR-WIRING v1; грузится pkg.cast; cb под таймером m3; decide(..., castbar=cb) под m4.
+- В отчёт добавлены row[castbar_present] и row[danger] (= red_zones_present), прямой индекс, не .get().
+- Гейт: verdicts_ok 10/10 (было 8/10), errors=[], 4 ключа ms_total, cb/danger не None ни на одном кадре.
+- Изменились ровно 2 кадра: cast_02/03 fight -> dodge/castbar. Остальные 8 вердиктов прежние (old==new).
+- game_lowhp: danger=True, но reason=hp_critical_20 — приоритет hp<0.20 выше red_zones, порядок верный.
+- ms_total за 10 кадров (СУММА, один проход, НЕ медиана): read_state 25.362, read_zones 422.611, read_castbar 521.43, decide 0.061.
+- На кадр: 2.536 / 42.261 / 52.143 / 0.0061 мс; итого ~96.9 мс против тика BITE 53-55 мс.
+- read_castbar — САМАЯ дорогая перцепция (~52 мс ≈ тик). Место ей в медленной полосе, не в тике BITE.
+- read_state/read_zones выросли против прошлого прогона (10.916/316.401); патчу не приписываю, нужна медиана.
+- Старый отчёт 8/10 сохранён: reports/combat_contract.json.bak_8of10 (под *.bak*, в репо не едет).
+- Граница: строка harness осталась MH-COMBAT-CONTRACT v1 (маркер отдельный) — долг; ms_total не медиана.
