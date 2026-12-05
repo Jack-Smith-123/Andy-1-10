@@ -31,8 +31,20 @@ def main():
     if not wavs:
         print("FCLIP_FAIL нет WAV в %s" % d)
         return 1
-    step_map = {1:2, 2:2, 3:2, 4:2, 5:2, 6:2, 7:6, 8:6, 9:6, 10:7, 11:7, 12:7}
-    kind_map = {2:"cast", 6:"cast", 7:"wait"}
+    # LAB-FCLIP-FIX1
+    lab_path = os.path.expanduser("~/Apps/Andy-8/report/foreign_labels.json")
+    # LAB-FCLIP-FIX2
+    labels = {}
+    if os.path.isfile(lab_path):
+        with open(lab_path) as fh:
+            lab_rows = json.load(fh)
+        for r in lab_rows:
+            assert "file" in r and "step" in r and "kind" in r and "label" in r, "LABELS SCHEMA BAD"
+            assert isinstance(r["step"], int), "LABELS STEP NOT INT"
+            labels[r["file"]] = (r["step"], r["kind"], r["label"])
+        print("LABELS_FILE %s (%d)" % (os.path.basename(lab_path), len(labels)))
+    else:
+        print("LABELS_FILE_MISSING %s" % lab_path)
     print("=== ANDY-FCLIP v1 | %d клипов | THR %.0f ===" % (len(wavs), THR))
     print("имя                      шаг kind  n20 n10  n5  span biggap last")
     rows = []
@@ -41,18 +53,24 @@ def main():
         if rec is None:
             print("%s ПРОПУСК (формат)" % f)
             continue
-        step = step_map.get(i, 0)
-        kind = kind_map.get(step, "?")
-        rec.update(idx=i, step=step, kind=kind)
+        hit = f in labels
+        step, kind, ear = labels[f] if hit else (0, "?", "?")
+        rec.update(idx=i, step=step, kind=kind, label=ear, label_src=("ears" if hit else "none"))
         print("%-24s %3d %-5s %4d %3d %3d %5d %6d %4d" % (
             f, step, kind, rec.get("n20",0), rec.get("n10",0), rec.get("n5",0),
             rec.get("span",0), rec.get("biggap",0), rec.get("last",0)))
         rows.append(rec)
     out = os.path.expanduser("~/Apps/Andy-8/report")
     os.makedirs(out, exist_ok=True)
-    dst = os.path.join(out, "foreign_clips.json")
+    tag = os.path.basename(os.path.normpath(d))
+    dst = os.path.join(out, "fclip_%s.json" % tag)
+    if os.path.isfile(dst):
+        os.replace(dst, dst + ".prev")
+        print("PREV_SAVED %s" % os.path.basename(dst + ".prev"))
     json.dump(dict(thr=THR, wins=list(WINS), rows=rows), open(dst, "w"), ensure_ascii=False, indent=1)
     print("отчёт: %s" % dst)
+    print("LABELS ears=%d none=%d" % (sum(1 for r in rows if r["label_src"] == "ears"), sum(1 for r in rows if r["label_src"] == "none")))
+    print("EAR " + " ".join("%s=%d" % (k, sum(1 for r in rows if r["label"] == k)) for k in ("b", "c", "r", "o", "?")))
     print("FCLIP_OK")
     return 0
 if __name__ == "__main__":
