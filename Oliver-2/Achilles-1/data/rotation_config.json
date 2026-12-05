@@ -1,0 +1,34 @@
+{
+  "enabled": true,
+  "order": "12346",
+  "pre_spam_ms": 300,
+  "spam_step_ms": 180,
+  "tap_ms": 100,
+  "skills": {
+    "1": {
+      "cooldown_ms": 2000,
+      "cast_ms": 0,
+      "jitter_ms": 150
+    },
+    "2": {
+      "cooldown_ms": 2000,
+      "cast_ms": 0,
+      "jitter_ms": 150
+    },
+    "3": {
+      "cooldown_ms": 2000,
+      "cast_ms": 0,
+      "jitter_ms": 150
+    },
+    "4": {
+      "cooldown_ms": 2000,
+      "cast_ms": 0,
+      "jitter_ms": 150
+    },
+    "6": {
+      "cooldown_ms": 2000,
+      "cast_ms": 0,
+      "jitter_ms": 150
+    }
+  }
+}
