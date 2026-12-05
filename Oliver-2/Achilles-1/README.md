@@ -48,3 +48,8 @@ Nichego ne nazhimaet, otdajot plan pressa. SELFTEST OK 24/24.
 AC-ROTATION-REPLAY-V1 05.12: tools/replay_rotation.py - sudja, lenta 20 s / 400 tikov.
 22 ok (11 proverok x A/B) + 6 negativov pojmany -> ROTATION REPLAY OK.
 CONTRACT-MH v1: tools/contract_mh.py, CONTRACT OK 10/10, opublikovano 7433be1.
+
+AC-ROTATION-SPEC-V1 05.12: data/rotation_spec_for_o2.md - speka kljuchej vkladki Boj dlja [O2].
+Setki polzunkov: spam_step_ms 50..1000, tap_ms 30..500 - UX-granicy, ne pravila validatora.
+AC-SPEC-OPEN-Q1: tri otkrytyh voprosa - vladelec konfiga, setki vs validator, zaglushki KD.
+Vkladku delaet [O2] otdelnym soglasovannym shagom; [AC] ee ne pravil.
