@@ -40,3 +40,11 @@ Bekap: logs/mars_frozen_manifest.txt.pre_policy_freeze
 
 MANIFEST-DOC-V1 04.12: hash state.py perevystavlen posle doc-fix (STATE_DOC_FIX_V1).
 Docstring-only, povedenie prezhnee. Bekap: mars_frozen_manifest.txt.pre_doc_manifest
+
+AC-ROTATION-V1 05.12: rotation.py + data/rotation_config.json - shema, defolty, validator.
+Defolty 2000/0/150 - zaglushki, ne zamer. SELFTEST OK 8/8. Opublikovano 7433be1.
+AC-ROTATION-PLANNER-V1 05.12: rotation_planner.py - chistaja step(), vremja i RNG snaruzhi.
+Nichego ne nazhimaet, otdajot plan pressa. SELFTEST OK 24/24.
+AC-ROTATION-REPLAY-V1 05.12: tools/replay_rotation.py - sudja, lenta 20 s / 400 tikov.
+22 ok (11 proverok x A/B) + 6 negativov pojmany -> ROTATION REPLAY OK.
+CONTRACT-MH v1: tools/contract_mh.py, CONTRACT OK 10/10, opublikovano 7433be1.
