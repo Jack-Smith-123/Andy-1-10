@@ -27,6 +27,8 @@ HZ = 12
 CLICK_FLAG = "--click" in sys.argv
 KEYS_FLAG = "--keys" in sys.argv
 WASD_FLAG = "--wasd" in sys.argv
+WASD_TGT = "wp" if "--target-wp" in sys.argv else "fixed"
+ARRIVE_UV = 0.010
 KEY_HOLD = 2000
 CLICK_MS = 2500
 CLICK_HOLD = 60
@@ -39,6 +41,8 @@ for i, a in enumerate(sys.argv):
         HZ = int(sys.argv[i + 1])
     if a == "--hold" and i + 1 < len(sys.argv):
         KEY_HOLD = max(200, min(10000, int(sys.argv[i + 1])))
+    if a == "--arrive-uv" and i + 1 < len(sys.argv):
+        ARRIVE_UV = max(0.002, min(0.050, float(sys.argv[i + 1])))
 cfg = json.load(open("config.json"))
 nv = cfg["nav"]
 K = float(nv["frame_k"])
@@ -53,6 +57,7 @@ REF = "logs/navrec_20261202_133217.jsonl"
 mref = json.loads(open(REF).readline())
 assert mref["corners"] == cfg["map_corners"], "map_corners != zapis #3 -> A nevalidna"
 print("CFG look %d max_px %.0f rmax %d snap %d k %.5f CORNERS_OK" % (LOOK, MAXPX, RMAX, SNAP, K))
+print("WASD target %s arrive_uv %.4f" % (WASD_TGT, ARRIVE_UV))
 z = np.load("shots/zone.npz")
 g = z["grid"]
 N = int(z["N"])
@@ -172,40 +177,53 @@ def cb(reply):
 th = threading.Thread(target=rec_dpy.record_enable_context, args=(ctx, cb), daemon=True)
 th.start()
 def steer_worker(keys_obj, steer_queue, stop_event, ev_list, T0_val):
+    # STOP-AWARE v9b0
     held = set()
+    def release_held():
+        for kc in sorted(held):
+            keys_obj.up(kc)
+            ev_list.append(dict(t=round((time.monotonic() - T0_val)*1000), k="wasd_up", d=kc))
+        held.clear()
     while not stop_event.is_set():
         try:
             item = steer_queue.get(timeout=0.1)
         except queue.Empty:
             continue
-        if item is None: break
+        if item is None:
+            break
+        if stop_event.is_set():
+            break
         kcs, name = item
         desired = set(kcs)
-        if desired == held: continue
+        if desired == held:
+            continue
         to_press = desired - held
-        to_release = held - desired
         if not (desired & held) and held:
-            for kc in held:
+            for kc in sorted(held):
                 keys_obj.up(kc)
                 ev_list.append(dict(t=round((time.monotonic() - T0_val)*1000), k="wasd_up", d=kc))
             held.clear()
             time.sleep(random.uniform(0.04, 0.09))
-        for kc in to_press:
+            if stop_event.is_set():
+                break
+        for kc in sorted(to_press):
+            if stop_event.is_set():
+                break
             keys_obj.down(kc)
             ev_list.append(dict(t=round((time.monotonic() - T0_val)*1000), k="wasd_down", d=kc))
+            held.add(kc)
             if len(to_press) > 1:
                 time.sleep(random.uniform(0.02, 0.06))
-        for kc in to_release:
+        if stop_event.is_set():
+            break
+        for kc in sorted(held - desired):
             keys_obj.up(kc)
             ev_list.append(dict(t=round((time.monotonic() - T0_val)*1000), k="wasd_up", d=kc))
-        held = desired
+            held.discard(kc)
         if name == "arrived":
             ev_list.append(dict(t=round((time.monotonic() - T0_val)*1000), k="wasd_arrived"))
-            for kc in list(held):
-                keys_obj.up(kc)
-                ev_list.append(dict(t=round((time.monotonic() - T0_val)*1000), k="wasd_up", d=kc))
-            held.clear()
             break
+    release_held()
 
 def worker():
     MSS = getattr(mss, "MSS", None) or mss.mss
@@ -219,8 +237,20 @@ def worker():
         target_uv = None
         wasd_done = False
         last_decision = {"t": -1e9, "key": None}
+        last_target = {"uv": None}
         steer_q = queue.Queue()
         threading.Thread(target=steer_worker, args=(keys, steer_q, STOP, ev, T0), daemon=True).start()
+        # WASD-FOCUS v9b1
+        clicker = Clicker()
+        def wasd_focus():
+            time.sleep(2.0)
+            if STOP.is_set():
+                return
+            cx = int(GX + WW / 2.0)
+            cy = int(GY + WH / 2.0)
+            clicker.click(cx, cy)
+            ev.append(dict(t=round((time.monotonic() - T0) * 1000), k="wasd_focus", x=cx, y=cy))
+        threading.Thread(target=wasd_focus, daemon=True).start()
 
     if KEYS_FLAG:
         keys = Keys()
@@ -355,12 +385,27 @@ def worker():
             if WASD_FLAG and rec.get("uv") and not wasd_done:
                 current = rec["uv"]
                 tn = time.monotonic() * 1000
-                if target_uv is None:
+                # NAV-TARGET v9b2
+                if WASD_TGT == "wp":
+                    wpc = rec.get("wp")
+                    if wpc:
+                        wpu = [(wpc[1] + 0.5) / N, (wpc[0] + 0.5) / N]
+                        target_uv = [float(K * wpu[0] + T[0]), float(K * wpu[1] + T[1])]
+                        if target_uv != last_target["uv"]:
+                            last_target["uv"] = target_uv
+                            ev.append(dict(t=rec["t"], k="wasd_target", uv=target_uv, src="wp", cell=list(wpc)))
+                    else:
+                        target_uv = None
+                        if last_target["uv"] is not None:
+                            last_target["uv"] = None
+                            steer_q.put(((), "idle"))
+                            ev.append(dict(t=rec["t"], k="wasd_nowp", state=rec.get("state")))
+                elif target_uv is None:
                     # цель = 8 клеток на север от старта
                     target_uv = [current[0], current[1] - 0.031]
-                    ev.append(dict(t=rec["t"], k="wasd_target", uv=target_uv))
-                if tn - last_decision["t"] >= 2500:
-                    res = controller.decide8(current, target_uv, arrive_uv=0.010)
+                    ev.append(dict(t=rec["t"], k="wasd_target", uv=target_uv, src="fixed"))
+                if target_uv is not None and tn - last_decision["t"] >= 2500:
+                    res = controller.decide8(current, target_uv, arrive_uv=ARRIVE_UV)
                     if res:
                         kcs, name = res
                         steer_q.put((kcs, name))
@@ -368,8 +413,12 @@ def worker():
                         last_decision["t"] = tn
                         last_decision["key"] = name
                     else:
-                        wasd_done = True
-                        steer_q.put(((), "arrived"))
+                        if WASD_TGT == "wp":
+                            steer_q.put(((), "idle"))
+                            ev.append(dict(t=rec["t"], k="wasd_wpreach"))
+                        else:
+                            wasd_done = True
+                            steer_q.put(((), "arrived"))
             rows.append(rec)
             ticks.append((time.monotonic() - tw) * 1000)
             if frame is not None and S["mirror"]:
@@ -417,7 +466,7 @@ class Hud:
         self.lst = ""
         self.ovl = False
         self.exp = 0
-        root.title("M1 — КУДА КЛИКАТЬ")
+        root.title("OD — КУДА КЛИКАТЬ")
         root.configure(bg=P["bg"])
         root.geometry("+%d+%d" % (HUDX, HUDY))
         root.resizable(False, False)
@@ -708,7 +757,7 @@ class Hud:
             dr.line([cx, cy, px, py], fill=hx(P["acc"]), width=3)
             dr.ellipse([px - rr, py - rr, px + rr, py + rr], fill=hx(S["dotcol"]), outline=(42, 30, 0), width=3)
             dr.text((px + rr + 6, py - 6), "%d px" % int(r.get("raw", 0)), fill=(255, 246, 201))
-        dr.text((8, 8), "M1 mapbench  state=%s  dist=%s" % (r.get("state"), r.get("dist")), fill=hx(P["txt"]))
+        dr.text((8, 8), "OD mapbench  state=%s  dist=%s" % (r.get("state"), r.get("dist")), fill=hx(P["txt"]))
         os.makedirs("shots", exist_ok=True)
         name = "shots/hud_%s.png" % time.strftime("%Y%m%d_%H%M%S")
         img.save(name)
